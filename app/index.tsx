@@ -10,12 +10,12 @@ type Props = {};
 
 const index = (props: Props) => {
 	return (
-		<SafeAreaProvider style={styles.background}>
-			<SafeAreaView>
+		<SafeAreaProvider>
+			<SafeAreaView style={styles.background}>
 				<View style={styles.topMenu}>
-					<FontAwesome5 style={styles.topMenuIcon} name="shopping-cart" size={24} color="black" />
-					<Ionicons style={styles.topMenuIcon} name="volume-high" size={24} color="black" />
-					<Ionicons style={styles.topMenuIcon} name="settings-sharp" size={24} color="black" />
+					<FontAwesome5 style={[styles.menuIcon, styles.leftAligned]} name="shopping-cart" size={24} />
+					<Ionicons style={styles.menuIcon} name="volume-high" size={24} />
+					<Ionicons style={styles.menuIcon} name="settings-sharp" size={24} />
 				</View>
 				<View style={styles.centreCanvas}>
 					<Text>Frog avatar here!</Text>
@@ -34,14 +34,17 @@ const styles = StyleSheet.create(
   	{
 		background: {
 			flex: 1,
-			alignItems: "center",
-            justifyContent: "center",
+			alignItems: "stretch",
+			justifyContent: "center",
 			backgroundColor: "#EDFFF5"
 		},
 		centreCanvas: {
-			height: "75%",
-			width: "100%",
-			backgroundColor: "#C5DDC5"
+			height: "80%",
+			backgroundColor: "#C5DDC5",
+			alignItems: "center"
+		},
+		menuIcon: {
+			padding: 10
 		},
 		topMenu: {
 			flexDirection: "row"
@@ -49,7 +52,11 @@ const styles = StyleSheet.create(
 		topMenuIcon: {
 			padding: 10
 		},
+		leftAligned: {
+			marginLeft: 0
+		},
 		bottomMenu: {
+			padding: 10,
 			flexDirection: "row"
 		}
 	}
