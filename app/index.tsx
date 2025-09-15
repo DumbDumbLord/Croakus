@@ -9,21 +9,33 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 type Props = {};
 
 const topMenuIconSize: number = 36;
+const bottomMenuFontSize: number = 24;
+
+const mushroomStalkColour: string = "#ece4dbff"
 
 const index = (props: Props) => {
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
 				<View style={styles.topMenu}>
-					<FontAwesome5 style={[styles.menuIcon, styles.shopIcon]} name="shopping-cart" size={topMenuIconSize} />
-					<Ionicons style={styles.menuIcon} name="volume-high" size={topMenuIconSize} />
-					<Ionicons style={styles.menuIcon} name="settings-sharp" size={topMenuIconSize} />
+					<FontAwesome5 style={[styles.menuIcon, styles.shopIcon]} color={mushroomStalkColour} name="shopping-cart" size={topMenuIconSize} />
+					<Ionicons style={styles.menuIcon} color={mushroomStalkColour} name="volume-high" size={topMenuIconSize} />
+					<Ionicons style={styles.menuIcon} color={mushroomStalkColour} name="settings-sharp" size={topMenuIconSize} />
 				</View>
 				<View style={styles.centreCanvas}>
 					<Text>Frog avatar here!</Text>
 				</View>
-				<View style={styles.bottomMenu}>
+				<View style={[styles.bottomMenu, {paddingTop: 10}]}>
 					<Link style={styles.bottomMenuIcon} href="/focusMenu">Focus</Link>
+					<Link style={styles.bottomMenuIcon} href="/focusMenu">Plan</Link>
+					<Link style={styles.bottomMenuIcon} href="/focusMenu">Relax</Link>
+					<Link style={styles.bottomMenuIcon} href="/focusMenu">Sleep</Link>
+				</View>
+				<View style={styles.bottomMenu}>
+					<View style={styles.bottomMenuStalk}></View>
+					<View style={styles.bottomMenuStalk}></View>
+					<View style={styles.bottomMenuStalk}></View>
+					<View style={styles.bottomMenuStalk}></View>
 				</View>
 			</SafeAreaView>
 		</SafeAreaProvider>
@@ -38,11 +50,11 @@ const styles = StyleSheet.create(
 			flex: 1,
 			alignItems: "stretch",
 			justifyContent: "center",
-			backgroundColor: "#EDFFF5"
+			backgroundColor: "#085b2dff"
 		},
 		centreCanvas: {
 			height: "80%",
-			backgroundColor: "#C5DDC5",
+			backgroundColor: "#467946ff",
 			alignItems: "center"
 		},
 		menuIcon: {
@@ -58,13 +70,40 @@ const styles = StyleSheet.create(
 			flex: 5
 		},
 		bottomMenu: {
-			padding: 10,
-			flexDirection: "row"
+			flexDirection: "row",
+			alignItems: "center"
 		},
 		bottomMenuIcon: {
-			borderRadius: "2px",
-			borderColor: "black",
-			backgroundColor: "white"
+			borderTopLeftRadius: 32,
+			borderTopRightRadius: 32,
+			borderBottomLeftRadius: 10,
+			borderBottomRightRadius: 10,
+			borderColor: mushroomStalkColour,
+			color: mushroomStalkColour,
+			backgroundColor: "#EF1535",
+			fontSize: bottomMenuFontSize,
+			paddingBottom: 4,
+			paddingTop: 12,
+			marginLeft: 5,
+			marginRight: 5,
+			marginBottom: 0,
+			flex: 1,
+			textAlign: "center"
+		},
+		bottomMenuStalk: {
+			borderTopLeftRadius: 0,
+			borderTopRightRadius: 0,
+			borderBottomLeftRadius: 10,
+			borderBottomRightRadius: 10,
+			borderColor: mushroomStalkColour,
+			color: mushroomStalkColour,
+			backgroundColor: mushroomStalkColour,
+			paddingBottom: 4,
+			marginTop: 0,
+			paddingTop: 20,
+			flex: 1,
+			marginLeft: "5%",
+			marginRight: "5%"
 		}
 	}
 );
