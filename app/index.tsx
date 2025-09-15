@@ -11,11 +11,13 @@ const index = (props: Props) => {
 	return (
 		<SafeAreaProvider style={styles.background}>
 			<SafeAreaView>
+				<View style={styles.topMenu}>
+					<FontAwesome5 style={styles.topMenuIcon} name="shopping-cart" size={24} color="black" />
+					<Ionicons style={styles.topMenuIcon} name="volume-high" size={24} color="black" />
+					<Ionicons style={styles.topMenuIcon} name="settings-sharp" size={24} color="black" />
+				</View>
 				<View style={styles.centreCanvas}>
-					<FontAwesome5 name="shopping-cart" size={24} color="black" />
-					<Ionicons name="volume-high" size={24} color="black" />
-					<Ionicons name="settings-sharp" size={24} color="black" />
-					<Text>Hello, world!</Text>
+					<Text>Frog avatar here!</Text>
 				</View>
 			</SafeAreaView>
 		</SafeAreaProvider>
@@ -36,6 +38,12 @@ const styles = StyleSheet.create(
 			height: "75%",
 			width: "100%",
 			backgroundColor: "#C5DDC5"
+		},
+		topMenu: {
+			flexDirection: "row"
+		},
+		topMenuIcon: {
+			padding: 10
 		}
 	}
 );
