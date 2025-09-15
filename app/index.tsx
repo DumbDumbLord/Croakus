@@ -8,20 +8,22 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 
 type Props = {};
 
+const topMenuIconSize: number = 36;
+
 const index = (props: Props) => {
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
 				<View style={styles.topMenu}>
-					<FontAwesome5 style={[styles.menuIcon, styles.leftAligned]} name="shopping-cart" size={24} />
-					<Ionicons style={styles.menuIcon} name="volume-high" size={24} />
-					<Ionicons style={styles.menuIcon} name="settings-sharp" size={24} />
+					<FontAwesome5 style={[styles.menuIcon, styles.shopIcon]} name="shopping-cart" size={topMenuIconSize} />
+					<Ionicons style={styles.menuIcon} name="volume-high" size={topMenuIconSize} />
+					<Ionicons style={styles.menuIcon} name="settings-sharp" size={topMenuIconSize} />
 				</View>
 				<View style={styles.centreCanvas}>
 					<Text>Frog avatar here!</Text>
 				</View>
 				<View style={styles.bottomMenu}>
-					<Link href="/focusMenu">Focus</Link>
+					<Link style={styles.bottomMenuIcon} href="/focusMenu">Focus</Link>
 				</View>
 			</SafeAreaView>
 		</SafeAreaProvider>
@@ -52,12 +54,17 @@ const styles = StyleSheet.create(
 		topMenuIcon: {
 			padding: 10
 		},
-		leftAligned: {
-			marginLeft: 0
+		shopIcon: {
+			flex: 5
 		},
 		bottomMenu: {
 			padding: 10,
 			flexDirection: "row"
+		},
+		bottomMenuIcon: {
+			borderRadius: "2px",
+			borderColor: "black",
+			backgroundColor: "white"
 		}
 	}
 );

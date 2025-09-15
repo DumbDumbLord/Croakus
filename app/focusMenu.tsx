@@ -7,19 +7,19 @@ import Entypo from '@expo/vector-icons/Entypo';
 
 type Props = {};
 
+const topMenuIconSize: number = 36;
+
 const focusMenu = (props: Props) => {
 	return (
-		<SafeAreaProvider style={styles.background}>
-			<SafeAreaView>
+		<SafeAreaProvider>
+			<SafeAreaView style={styles.background}>
 				<View style={styles.topMenu}>
-					<Link href="/">
-                        <Entypo style={styles.menuIcon} name="home" size={24} color="black" />
+					<Link style={styles.menuIcon} href="/">
+                        <Entypo name="home" size={topMenuIconSize} color="black" />
                     </Link>
 				</View>
 				<View style={styles.centreCanvas}>
 					<Text>Focus options here!</Text>
-				</View>
-				<View style={styles.bottomMenu}>
 				</View>
 			</SafeAreaView>
 		</SafeAreaProvider>
@@ -49,13 +49,6 @@ const styles = StyleSheet.create(
 		},
 		topMenuIcon: {
 			padding: 10
-		},
-		leftAligned: {
-			marginLeft: 0
-		},
-		bottomMenu: {
-			padding: 10,
-			flexDirection: "row"
 		}
 	}
 );
