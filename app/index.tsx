@@ -1,5 +1,6 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { Link } from "expo-router";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
@@ -18,6 +19,9 @@ const index = (props: Props) => {
 				</View>
 				<View style={styles.centreCanvas}>
 					<Text>Frog avatar here!</Text>
+				</View>
+				<View style={styles.bottomMenu}>
+					<Link href="/focusMenu">Focus</Link>
 				</View>
 			</SafeAreaView>
 		</SafeAreaProvider>
@@ -44,6 +48,9 @@ const styles = StyleSheet.create(
 		},
 		topMenuIcon: {
 			padding: 10
+		},
+		bottomMenu: {
+			flexDirection: "row"
 		}
 	}
 );
