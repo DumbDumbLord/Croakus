@@ -19,7 +19,7 @@ const music = (props: Props) => {
 				</View>
 				<View style={styles.centreCanvas}>
 					<Text>Music options here!</Text>
-                    <AudioPlayer></AudioPlayer>
+                    <AudioPlayer trackId={0} ></AudioPlayer>
 				</View>
 			</SafeAreaView>
 		</SafeAreaProvider>
@@ -34,11 +34,11 @@ const styles = StyleSheet.create(
 			flex: 1,
 			alignItems: "stretch",
 			justifyContent: "center",
-			backgroundColor: "#EDFFF5"
+			backgroundColor: "#085b2dff"
 		},
 		centreCanvas: {
 			height: "80%",
-			backgroundColor: "#C5DDC5",
+			backgroundColor: "#467946ff",
 			alignItems: "center"
 		},
 		menuIcon: {
@@ -49,6 +49,13 @@ const styles = StyleSheet.create(
 		},
 		topMenuIcon: {
 			padding: 10
+		},
+		shopIcon: {
+			flex: 5
+		},
+		bottomMenu: {
+			flexDirection: "row",
+			alignItems: "center"
 		}
 	}
 );

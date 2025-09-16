@@ -1,14 +1,21 @@
-import { Button, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import React, { useState, useEffect } from "react";
-import Ionicons from '@expo/vector-icons/Ionicons';
-import AntDesign from '@expo/vector-icons/AntDesign';
 import { useAudioPlayer } from 'expo-audio';
 
-type Props = {};
+import Ionicons from '@expo/vector-icons/Ionicons';
+import AntDesign from '@expo/vector-icons/AntDesign';
 
-const audioSource = require('../assets/Test.mp3'); // TODO - make dynamic
+type Props = {
+    trackId: number
+};
+
+const trackResources = [
+    require("../assets/Test.mp3"),
+    require("../assets/The Town.mp3")
+];
 
 const AudioPlayer = (props: Props) => {
+    const audioSource = trackResources[props.trackId];
     const player = useAudioPlayer(audioSource);
     const [audioDuration, setDuration] = useState(player.currentTime);
     useEffect(() => {
@@ -38,19 +45,9 @@ const AudioPlayer = (props: Props) => {
     }
     return (
         <View style={styles.background}>
-            {/* <Text style={styles.text}>Hello, world!</Text> */}
-            {/* <View style={styles.button}>
-                <Button
-                    title="Click"
-                    onPress={onButtonPress}
-                    accessibilityLabel="Press the button to increase the count"
-                >
-                </Button>
-            </View> */}
-            {/* <Text style={styles.text}>{count}</Text> */}
             <View style={styles.playbackOptions}>
                 <Ionicons name={playPauseIcon} size={32} color="white" onPress={() => playPause(player)} />
-                <AntDesign name="banckward" size={32} color="white" onPress={() => startOfSong(player)} />
+                <AntDesign name="backward" size={32} color="white" onPress={() => startOfSong(player)} />
                 <AntDesign name="forward" size={32} color="white" onPress={() => player.seekTo(player.duration)} />
                 <Text>{audioDuration}</Text>
                 <Text>{Math.round(player.duration)}</Text>
@@ -62,22 +59,31 @@ const AudioPlayer = (props: Props) => {
 export default AudioPlayer;
 
 const styles = StyleSheet.create(
-    {
-        background: {
-            flex: 1, // background colour should fill the whole screen
-            alignItems: "center",
-            justifyContent: "center",
-            backgroundColor: "darkblue"
-        },
-        text: {
-            color: "white"
-        },
-        button: {
-            backgroundColor: "blue"
-        },
+  	{
+		background: {
+			flex: 1,
+			alignItems: "stretch",
+			justifyContent: "center",
+			backgroundColor: "#085b2dff"
+		},
+		centreCanvas: {
+			height: "80%",
+			backgroundColor: "#467946ff",
+			alignItems: "center"
+		},
         playbackOptions: {
-            backgroundColor: "blue",
-            color: "white"
-        }
-    }
+			height: "80%",
+			backgroundColor: "#467946ff",
+			alignItems: "center"
+		},
+		menuIcon: {
+			padding: 10
+		},
+		topMenu: {
+			flexDirection: "row"
+		},
+		topMenuIcon: {
+			padding: 10
+		}
+	}
 );

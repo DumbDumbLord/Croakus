@@ -21,7 +21,9 @@ const index = (props: Props) => {
 			<SafeAreaView style={styles.background}>
 				<View style={styles.topMenu}>
 					<FontAwesome5 style={[styles.menuIcon, styles.shopIcon]} color={mushroomStalkColour} name="shopping-cart" size={topMenuIconSize} />
-					<Ionicons style={styles.menuIcon} color={mushroomStalkColour} name="volume-high" size={topMenuIconSize} />
+					<Link style={styles.menuIcon} href="/music">
+						<Ionicons color={mushroomStalkColour} name="volume-high" size={topMenuIconSize} />
+					</Link>
 					<Ionicons style={styles.menuIcon} color={mushroomStalkColour} name="settings-sharp" size={topMenuIconSize} />
 				</View>
 				<View style={styles.centreCanvas}>

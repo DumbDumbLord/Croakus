@@ -34,11 +34,11 @@ const styles = StyleSheet.create(
 			flex: 1,
 			alignItems: "stretch",
 			justifyContent: "center",
-			backgroundColor: "#EDFFF5"
+			backgroundColor: "#085b2dff"
 		},
 		centreCanvas: {
 			height: "80%",
-			backgroundColor: "#C5DDC5",
+			backgroundColor: "#467946ff",
 			alignItems: "center"
 		},
 		menuIcon: {
