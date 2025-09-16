@@ -6,6 +6,8 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import Ionicons from '@expo/vector-icons/Ionicons';
 
+import MushroomIcon from "../components/MushroomIcon";
+
 type Props = {};
 
 const topMenuIconSize: number = 36;
@@ -26,16 +28,10 @@ const index = (props: Props) => {
 					<Text>Frog avatar here!</Text>
 				</View>
 				<View style={[styles.bottomMenu, {paddingTop: 10}]}>
-					<Link style={styles.bottomMenuIcon} href="/focusMenu">Focus</Link>
-					<Link style={styles.bottomMenuIcon} href="/focusMenu">Plan</Link>
-					<Link style={styles.bottomMenuIcon} href="/focusMenu">Relax</Link>
-					<Link style={styles.bottomMenuIcon} href="/focusMenu">Sleep</Link>
-				</View>
-				<View style={styles.bottomMenu}>
-					<View style={styles.bottomMenuStalk}></View>
-					<View style={styles.bottomMenuStalk}></View>
-					<View style={styles.bottomMenuStalk}></View>
-					<View style={styles.bottomMenuStalk}></View>
+					<MushroomIcon link="/focusMenu" text="Focus" />
+					<MushroomIcon link="/focusMenu" text="Plan" />
+					<MushroomIcon link="/focusMenu" text="Relax" />
+					<MushroomIcon link="/focusMenu" text="Sleep" />
 				</View>
 			</SafeAreaView>
 		</SafeAreaProvider>
@@ -72,38 +68,6 @@ const styles = StyleSheet.create(
 		bottomMenu: {
 			flexDirection: "row",
 			alignItems: "center"
-		},
-		bottomMenuIcon: {
-			borderTopLeftRadius: 32,
-			borderTopRightRadius: 32,
-			borderBottomLeftRadius: 10,
-			borderBottomRightRadius: 10,
-			borderColor: mushroomStalkColour,
-			color: mushroomStalkColour,
-			backgroundColor: "#EF1535",
-			fontSize: bottomMenuFontSize,
-			paddingBottom: 4,
-			paddingTop: 12,
-			marginLeft: 5,
-			marginRight: 5,
-			marginBottom: 0,
-			flex: 1,
-			textAlign: "center"
-		},
-		bottomMenuStalk: {
-			borderTopLeftRadius: 0,
-			borderTopRightRadius: 0,
-			borderBottomLeftRadius: 10,
-			borderBottomRightRadius: 10,
-			borderColor: mushroomStalkColour,
-			color: mushroomStalkColour,
-			backgroundColor: mushroomStalkColour,
-			paddingBottom: 4,
-			marginTop: 0,
-			paddingTop: 20,
-			flex: 1,
-			marginLeft: "5%",
-			marginRight: "5%"
 		}
 	}
 );
