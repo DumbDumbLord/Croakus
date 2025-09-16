@@ -19,7 +19,7 @@ const music = (props: Props) => {
 				</View>
 				<View style={styles.centreCanvas}>
 					<Text>Music options here!</Text>
-                    <AudioPlayer trackId={0} ></AudioPlayer>
+                    <AudioPlayer trackId={1} ></AudioPlayer>
 				</View>
 			</SafeAreaView>
 		</SafeAreaProvider>

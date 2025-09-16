@@ -17,11 +17,12 @@ const trackResources = [
 const AudioPlayer = (props: Props) => {
     const audioSource = trackResources[props.trackId];
     const player = useAudioPlayer(audioSource);
-    const [audioDuration, setDuration] = useState(player.currentTime);
+    const [audioDuration, setDuration] = useState(String(Math.floor(Math.round(player.currentTime)/60))+":"+String(Math.round(player.currentTime%60)));
     useEffect(() => {
         const interval = setInterval(() => {
-        setDuration(Math.round(player.currentTime));
-    }, 500);
+            setDuration(String(Math.floor(Math.round(player.currentTime)/60))+":"+String(Math.round(player.currentTime%60)));
+        }, 500
+    );
     return () => clearInterval(interval);
     }, [])
     const [playPauseIcon, setPlayPauseIcon] = useState("play");
@@ -41,15 +42,24 @@ const AudioPlayer = (props: Props) => {
         } else {
             player.seekTo(0);
         }
-        setDuration(Math.round(player.currentTime));
+        setDuration(String(Math.floor(Math.round(player.currentTime)/60))+":"+String(Math.round(player.currentTime%60)));
     }
     return (
-        <View style={styles.playbackOptions}>
-            <AntDesign name="backward" size={32} color="white" onPress={() => startOfSong()} />
-            <Ionicons name={playPauseIcon} size={32} color="white" onPress={() => playPause()} />
-            <AntDesign name="forward" size={32} color="white" onPress={() => player.seekTo(player.duration)} />
-            <Text>{audioDuration}</Text>
-            <Text>{Math.round(player.duration)}</Text>
+        <View style={styles.mainView}>
+            <View style={styles.playbackOptions}>
+                <AntDesign name="backward" size={32} color="white" onPress={() => startOfSong()} />
+                <Ionicons name={playPauseIcon} size={32} color="white" onPress={() => playPause()} />
+                <AntDesign name="forward" size={32} color="white" onPress={() => player.seekTo(player.duration)} />
+            </View>
+            <View style={styles.durationView}>
+                <View style={[styles.durationBar, styles.played, {flex: Math.round(player.currentTime)}]}></View>
+                <View style={[styles.durationBar, styles.unplayed, {flex: player.duration-Math.round(player.currentTime)}]}></View>
+            </View>
+            <View style={styles.durationView}>
+                <Text>{audioDuration}</Text>
+                <View style={styles.durationView}></View>
+                <Text>{String(Math.floor(Math.round(player.duration)/60))+":"+String(Math.round(player.duration%60))}</Text>
+            </View>
         </View>
     );
 }
@@ -58,11 +68,26 @@ export default AudioPlayer;
 
 const styles = StyleSheet.create(
   	{
+        mainView: {
+        },
         playbackOptions: {
 			height: "80%",
             opacity: 0.8,
 			backgroundColor: "#467946ff",
             flexDirection: "row"
-		}
+		},
+        durationView: {
+            flexDirection: "row",
+            width: "40%"
+        },
+        durationBar: {
+            height: 1
+        },
+        played: {
+            backgroundColor: "black"
+        },
+        unplayed: {
+            backgroundColor: "white"
+        }
 	}
 );
