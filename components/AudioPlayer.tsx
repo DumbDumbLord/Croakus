@@ -25,7 +25,7 @@ const AudioPlayer = (props: Props) => {
     return () => clearInterval(interval);
     }, [])
     const [playPauseIcon, setPlayPauseIcon] = useState("play");
-    const playPause = (props: Props) => {
+    const playPause = () => {
         if (player.playing) {
             player.pause();
             setPlayPauseIcon("play");
@@ -34,7 +34,7 @@ const AudioPlayer = (props: Props) => {
             setPlayPauseIcon("pause");
         }
     }
-    const startOfSong = (props: Props) => {
+    const startOfSong = () => {
         if (player.playing) {
             player.seekTo(0);
             player.play();
@@ -44,14 +44,12 @@ const AudioPlayer = (props: Props) => {
         setDuration(Math.round(player.currentTime));
     }
     return (
-        <View style={styles.background}>
-            <View style={styles.playbackOptions}>
-                <Ionicons name={playPauseIcon} size={32} color="white" onPress={() => playPause(player)} />
-                <AntDesign name="backward" size={32} color="white" onPress={() => startOfSong(player)} />
-                <AntDesign name="forward" size={32} color="white" onPress={() => player.seekTo(player.duration)} />
-                <Text>{audioDuration}</Text>
-                <Text>{Math.round(player.duration)}</Text>
-            </View>
+        <View style={styles.playbackOptions}>
+            <AntDesign name="backward" size={32} color="white" onPress={() => startOfSong()} />
+            <Ionicons name={playPauseIcon} size={32} color="white" onPress={() => playPause()} />
+            <AntDesign name="forward" size={32} color="white" onPress={() => player.seekTo(player.duration)} />
+            <Text>{audioDuration}</Text>
+            <Text>{Math.round(player.duration)}</Text>
         </View>
     );
 }
@@ -60,30 +58,11 @@ export default AudioPlayer;
 
 const styles = StyleSheet.create(
   	{
-		background: {
-			flex: 1,
-			alignItems: "stretch",
-			justifyContent: "center",
-			backgroundColor: "#085b2dff"
-		},
-		centreCanvas: {
-			height: "80%",
-			backgroundColor: "#467946ff",
-			alignItems: "center"
-		},
         playbackOptions: {
 			height: "80%",
+            opacity: 0.8,
 			backgroundColor: "#467946ff",
-			alignItems: "center"
-		},
-		menuIcon: {
-			padding: 10
-		},
-		topMenu: {
-			flexDirection: "row"
-		},
-		topMenuIcon: {
-			padding: 10
+            flexDirection: "row"
 		}
 	}
 );
