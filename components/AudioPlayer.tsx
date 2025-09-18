@@ -91,9 +91,9 @@ const AudioPlayer = (props: Props) => {
     return (
         <View style={styles.mainView}>
             <View style={styles.playbackOptions}>
-                <AntDesign name="backward" size={32} color="white" onPress={() => startOfSong()} />
-                <Ionicons name={playPauseIcon} size={32} color="white" onPress={() => playPause()} />
-                <AntDesign name="forward" size={32} color="white" onPress={() => advanceForward()} />
+                <AntDesign name="backward" size={48} color="white" onPress={() => startOfSong()} />
+                <Ionicons name={playPauseIcon} size={48} color="white" onPress={() => playPause()} />
+                <AntDesign name="forward" size={48} color="white" onPress={() => advanceForward()} />
             </View>
             <View style={styles.durationView}>
                 <View style={[styles.durationBar, styles.played, {flex: playedBar[0]}]}></View>
@@ -114,22 +114,23 @@ const styles = StyleSheet.create(
         mainView: {
             justifyContent: "flex-end",
             alignItems: "center",
-			backgroundColor: "#ffb1e4ff",
+			backgroundColor: "#085b2dff",
             borderRadius: "10%",
             paddingTop: 12,
             paddingBottom: 12,
-            marginTop: "5%",
-            marginBottom: "5%"
+            marginBottom: "5%",
+            marginTop: "-50%",
+            opacity: 0.7
         },
         playbackOptions: {
-            opacity: 0.8,
             flexDirection: "row",
             marginLeft: "20%",
             marginRight: "20%"
 		},
         durationView: {
             flexDirection: "row",
-            width: "40%"
+            width: "40%",
+            marginBottom: 2
         },
         durationBar: {
             height: 5,
@@ -147,10 +148,12 @@ const styles = StyleSheet.create(
             borderBottomRightRadius: 4
         },
         currentTime: {
-            marginRight: "auto"
+            marginRight: "auto",
+            color: "white"
         },
         duration: {
-            marginLeft: "auto"
+            marginLeft: "auto",
+            color: "white"
         }
 	}
 );

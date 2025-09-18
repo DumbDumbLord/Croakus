@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, Image } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import AudioPlayer from "../components/AudioPlayer";
 import { LinearGradient } from "expo-linear-gradient";
@@ -16,9 +16,7 @@ const music = (props: Props) => {
 			<SafeAreaView style={styles.background}>
 				<Header />
 				<View style={styles.centreCanvas}>
-					<View style={{flex: 1}}>
-						<Text>To do: allow track selection</Text>
-					</View>
+					<Image source={require("../assets/monet-morning-on-the-seine.jpg")} style={styles.canvasImage} />
 					<AudioPlayer trackId={1} ></AudioPlayer>
 				</View>
 			</SafeAreaView>
@@ -40,6 +38,10 @@ const styles = StyleSheet.create(
 			flex: 1,
 			backgroundColor: "#467946ff",
 			alignItems: "center"
+		},
+		canvasImage: {
+			flex: 1,
+			height: "100%"
 		}
 	}
 );
