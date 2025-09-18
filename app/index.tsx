@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Link } from "expo-router";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
@@ -21,15 +21,17 @@ const index = (props: Props) => {
 			<SafeAreaView style={styles.background}>
 				<View style={styles.topMenu}>
 					<FontAwesome5 style={[styles.menuIcon, styles.shopIcon]} color={mushroomStalkColour} name="shopping-cart" size={topMenuIconSize} />
-					<Link style={styles.menuIcon} href="/music">
-						<Ionicons color={mushroomStalkColour} name="volume-high" size={topMenuIconSize} />
+					<Link href="/music">
+						<Pressable style={styles.menuIcon}>
+							<Ionicons color={mushroomStalkColour} name="volume-high" size={topMenuIconSize} />
+						</Pressable>
 					</Link>
 					<Ionicons style={styles.menuIcon} color={mushroomStalkColour} name="settings-sharp" size={topMenuIconSize} />
 				</View>
 				<View style={styles.centreCanvas}>
 					<Text>Frog avatar here!</Text>
 				</View>
-				<View style={[styles.bottomMenu, {paddingTop: 10}]}>
+				<View style={[styles.bottomMenu, { paddingTop: 10 }]}>
 					<MushroomIcon link="/focusMenu" text="Focus" />
 					<MushroomIcon link="/focusMenu" text="Plan" />
 					<MushroomIcon link="/focusMenu" text="Relax" />
@@ -43,7 +45,7 @@ const index = (props: Props) => {
 export default index;
 
 const styles = StyleSheet.create(
-  	{
+	{
 		background: {
 			flex: 1,
 			alignItems: "stretch",
