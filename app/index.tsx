@@ -23,7 +23,7 @@ const index = (props: Props) => {
 			<View style={[styles.bottomMenu, { paddingTop: 10 }]}>
 				<MushroomIcon link="/focusMenu" text="Focus" />
 				<MushroomIcon link="/focusMenu" text="Plan" />
-				<MushroomIcon link="/focusMenu" text="Relax" />
+				<MushroomIcon link="(break)/reminder" text="Relax" />
 				<MushroomIcon link="/focusMenu" text="Sleep" />
 			</View>
 		</SafeAreaView>
@@ -41,7 +41,7 @@ const styles = StyleSheet.create(
 			backgroundColor: "#085b2dff"
 		},
 		centreCanvas: {
-			height: "80%",
+			flex: 1,
 			backgroundColor: "#467946ff",
 			alignItems: "center"
 		},
