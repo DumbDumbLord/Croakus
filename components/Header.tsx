@@ -2,7 +2,6 @@ import React from "react"
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { Link } from "expo-router";
-import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Entypo from "@expo/vector-icons/Entypo";
 
@@ -22,7 +21,9 @@ const Header = (props: Props) => {
                 <Link style={styles.menuIcon} href="/music">
                     <Ionicons color={mushroomStalkColour} name="volume-high" size={topMenuIconSize} />
                 </Link>
-                <Ionicons style={styles.menuIcon} color={mushroomStalkColour} name="settings-sharp" size={topMenuIconSize} />
+                <Link style={styles.menuIcon} href="/settings">
+                    <Ionicons style={styles.menuIcon} color={mushroomStalkColour} name="settings-sharp" size={topMenuIconSize} />
+                </Link>
             </View>
         );
     }

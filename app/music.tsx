@@ -1,10 +1,11 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Link } from "expo-router";
+import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import AudioPlayer from "../components/AudioPlayer";
 
 import Entypo from '@expo/vector-icons/Entypo';
+
+import Header from "../components/Header";
 
 type Props = {};
 
@@ -12,11 +13,7 @@ const music = (props: Props) => {
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
-				<View style={styles.topMenu}>
-					<Link style={styles.menuIcon} href="/">
-						<Entypo name="home" size={24} color="black" />
-					</Link>
-				</View>
+				<Header />
 				<View style={styles.centreCanvas}>
 					<Text>Music options here!</Text>
 					<AudioPlayer trackId={1} ></AudioPlayer>
