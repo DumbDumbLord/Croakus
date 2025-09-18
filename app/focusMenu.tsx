@@ -74,16 +74,6 @@ const styles = StyleSheet.create(
 			alignItems: "center",
 			justifyContent: "center"
 		},
-		menuIcon: {
-			padding: 10
-		},
-		topMenu: {
-			flexDirection: "row"
-		},
-		topMenuIcon: {
-			padding: 10
-		}
-		,
 		button: {
 			borderRadius: 20,
 			padding: 10,

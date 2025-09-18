@@ -46,18 +46,6 @@ const styles = StyleSheet.create(
 			backgroundColor: "#467946ff",
 			alignItems: "center"
 		},
-		menuIcon: {
-			padding: 10
-		},
-		topMenu: {
-			flexDirection: "row"
-		},
-		topMenuIcon: {
-			padding: 10
-		},
-		shopIcon: {
-			flex: 5
-		},
 		bottomMenu: {
 			flexDirection: "row",
 			paddingLeft: 5,
