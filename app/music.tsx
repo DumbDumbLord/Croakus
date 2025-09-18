@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import AudioPlayer from "../components/AudioPlayer";
+import { LinearGradient } from "expo-linear-gradient";
 
 import Entypo from '@expo/vector-icons/Entypo';
 
@@ -15,6 +16,9 @@ const music = (props: Props) => {
 			<SafeAreaView style={styles.background}>
 				<Header />
 				<View style={styles.centreCanvas}>
+					<View style={{flex: 1}}>
+						<Text>To do: allow track selection</Text>
+					</View>
 					<AudioPlayer trackId={1} ></AudioPlayer>
 				</View>
 			</SafeAreaView>

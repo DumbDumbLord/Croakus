@@ -82,12 +82,17 @@ const styles = StyleSheet.create(
         mainView: {
             width: "50%",
             height: "10%",
-            justifyContent: "flex-end"
+            justifyContent: "flex-end",
+            alignItems: "center",
+			backgroundColor: "#ffb1e4ff",
+            borderRadius: "10%",
+            paddingTop: 12,
+            paddingBottom: 12,
+            marginBottom: "5%"
         },
         playbackOptions: {
 			height: "80%",
             opacity: 0.8,
-			backgroundColor: "#467946ff",
             flexDirection: "row"
 		},
         durationView: {
