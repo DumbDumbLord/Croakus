@@ -9,6 +9,17 @@ type Props = {
     trackId: number
 };
 
+const CurrentDurationFormatted = (props: {timeInSeconds: number}) => {
+    let currentDurationSeconds = props.timeInSeconds;
+    let minutes = String(Math.floor(Math.round(currentDurationSeconds)/60));
+    let seconds = String(Math.floor(Math.round(currentDurationSeconds)%60));
+    if (seconds.length === 1) {
+        return minutes+":0"+seconds;
+    } else {
+        return minutes+":"+seconds;
+    }
+}
+
 const trackResources = [
     require("../assets/Test.mp3"),
     require("../assets/The Town.mp3")
@@ -17,10 +28,10 @@ const trackResources = [
 const AudioPlayer = (props: Props) => {
     const audioSource = trackResources[props.trackId];
     const player = useAudioPlayer(audioSource);
-    const [audioDuration, setDuration] = useState(String(Math.floor(Math.round(player.currentTime)/60))+":"+String(Math.round(player.currentTime%60)));
+    const [audioDuration, setDuration] = useState(CurrentDurationFormatted({timeInSeconds: player.currentTime}));
     useEffect(() => {
         const interval = setInterval(() => {
-            setDuration(String(Math.floor(Math.round(player.currentTime)/60))+":"+String(Math.round(player.currentTime%60)));
+            setDuration(CurrentDurationFormatted({timeInSeconds: player.currentTime}));
         }, 500
     );
     return () => clearInterval(interval);
@@ -42,7 +53,7 @@ const AudioPlayer = (props: Props) => {
         } else {
             player.seekTo(0);
         }
-        setDuration(String(Math.floor(Math.round(player.currentTime)/60))+":"+String(Math.round(player.currentTime%60)));
+        setDuration(CurrentDurationFormatted({timeInSeconds: player.currentTime}));
     }
     return (
         <View style={styles.mainView}>
@@ -58,7 +69,7 @@ const AudioPlayer = (props: Props) => {
             <View style={styles.durationView}>
                 <Text>{audioDuration}</Text>
                 <View style={styles.durationView}></View>
-                <Text>{String(Math.floor(Math.round(player.duration)/60))+":"+String(Math.round(player.duration%60))}</Text>
+                <Text>{CurrentDurationFormatted({timeInSeconds: player.duration})}</Text>
             </View>
         </View>
     );

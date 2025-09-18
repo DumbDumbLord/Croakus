@@ -15,7 +15,6 @@ const music = (props: Props) => {
 			<SafeAreaView style={styles.background}>
 				<Header />
 				<View style={styles.centreCanvas}>
-					<Text>Music options here!</Text>
 					<AudioPlayer trackId={1} ></AudioPlayer>
 				</View>
 			</SafeAreaView>
