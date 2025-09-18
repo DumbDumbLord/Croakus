@@ -25,13 +25,17 @@ const trackResources = [
     require("../assets/The Town.mp3")
 ];
 
+const nextTracks = []; // TODO: allow queuing of other songs, for now should always be empty
+
 const AudioPlayer = (props: Props) => {
     const audioSource = trackResources[props.trackId];
-    const player = useAudioPlayer(audioSource);
+    let player = useAudioPlayer(audioSource);
     const [audioDuration, setDuration] = useState(CurrentDurationFormatted({timeInSeconds: player.currentTime}));
+    const [playedBar, setPlayedBar] = useState([0,1]);
     useEffect(() => {
         const interval = setInterval(() => {
             setDuration(CurrentDurationFormatted({timeInSeconds: player.currentTime}));
+            setPlayedBar([Math.round(player.currentTime), player.duration-Math.round(player.currentTime)]);
         }, 500
     );
     return () => clearInterval(interval);
@@ -42,6 +46,11 @@ const AudioPlayer = (props: Props) => {
             player.pause();
             setPlayPauseIcon("play");
         } else {
+            console.log(player.duration);
+            if (nextTracks.length === 0 && Math.floor(player.currentTime) === Math.floor(player.duration)) {
+                console.log("Can't press play at the end of a track with no queued tracks; replay from start.");
+                startOfSong();
+            }
             player.play();
             setPlayPauseIcon("pause");
         }
@@ -55,21 +64,44 @@ const AudioPlayer = (props: Props) => {
         }
         setDuration(CurrentDurationFormatted({timeInSeconds: player.currentTime}));
     }
+    const advanceForward = () => {
+        console.log("Advancing");
+        if (nextTracks.length === 0) {
+            player.seekTo(player.duration);
+            player.pause();
+            setPlayPauseIcon("play");
+            console.log("No other tracks to play, skipping to end and pausing");
+        } else {
+            if (player.playing) {
+                player = useAudioPlayer(audioSource); // TODO: set to next track
+                player.seekTo(0);
+                player.play();
+                setPlayPauseIcon("pause");
+                console.log("Another track to play, go to next and then play");
+            } else {
+                player = useAudioPlayer(audioSource); // TODO: set to next track
+                player.seekTo(0);
+                player.pause();
+                setPlayPauseIcon("play");
+                console.log("Another track to play, go to next and then stay paused as currently paused");
+            }
+        }
+        setDuration(CurrentDurationFormatted({timeInSeconds: player.currentTime}));
+    }
     return (
         <View style={styles.mainView}>
             <View style={styles.playbackOptions}>
                 <AntDesign name="backward" size={32} color="white" onPress={() => startOfSong()} />
                 <Ionicons name={playPauseIcon} size={32} color="white" onPress={() => playPause()} />
-                <AntDesign name="forward" size={32} color="white" onPress={() => player.seekTo(player.duration)} />
+                <AntDesign name="forward" size={32} color="white" onPress={() => advanceForward()} />
             </View>
             <View style={styles.durationView}>
-                <View style={[styles.durationBar, styles.played, {flex: Math.round(player.currentTime)}]}></View>
-                <View style={[styles.durationBar, styles.unplayed, {flex: player.duration-Math.round(player.currentTime)}]}></View>
+                <View style={[styles.durationBar, styles.played, {flex: playedBar[0]}]}></View>
+                <View style={[styles.durationBar, styles.unplayed, {flex: playedBar[1]}]}></View>
             </View>
             <View style={styles.durationView}>
-                <Text>{audioDuration}</Text>
-                <View style={styles.durationView}></View>
-                <Text>{CurrentDurationFormatted({timeInSeconds: player.duration})}</Text>
+                <Text style={styles.currentTime}>{audioDuration}</Text>
+                <Text style={styles.duration}>{CurrentDurationFormatted({timeInSeconds: player.duration})}</Text>
             </View>
         </View>
     );
@@ -80,33 +112,45 @@ export default AudioPlayer;
 const styles = StyleSheet.create(
   	{
         mainView: {
-            width: "50%",
-            height: "10%",
             justifyContent: "flex-end",
             alignItems: "center",
 			backgroundColor: "#ffb1e4ff",
             borderRadius: "10%",
             paddingTop: 12,
             paddingBottom: 12,
+            marginTop: "5%",
             marginBottom: "5%"
         },
         playbackOptions: {
-			height: "80%",
             opacity: 0.8,
-            flexDirection: "row"
+            flexDirection: "row",
+            marginLeft: "20%",
+            marginRight: "20%"
 		},
         durationView: {
             flexDirection: "row",
             width: "40%"
         },
         durationBar: {
-            height: 1
+            height: 5,
+            marginBottom: 3,
+            marginTop: 7
         },
         played: {
-            backgroundColor: "black"
+            backgroundColor: "black",
+            borderTopLeftRadius: 4,
+            borderBottomLeftRadius: 4
         },
         unplayed: {
-            backgroundColor: "white"
+            backgroundColor: "white",
+            borderTopRightRadius: 4,
+            borderBottomRightRadius: 4
+        },
+        currentTime: {
+            marginRight: "auto"
+        },
+        duration: {
+            marginLeft: "auto"
         }
 	}
 );
