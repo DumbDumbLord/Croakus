@@ -13,10 +13,9 @@ const music = (props: Props) => {
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
 				<View style={styles.topMenu}>
-					<Link href="/">
-						<Pressable style={styles.menuIcon}>
-							<Entypo name="home" size={24} color="black" />
-						</Pressable> </Link>
+					<Link style={styles.menuIcon} href="/">
+						<Entypo name="home" size={24} color="black" />
+					</Link>
 				</View>
 				<View style={styles.centreCanvas}>
 					<Text>Music options here!</Text>
