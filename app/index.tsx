@@ -21,8 +21,10 @@ const index = (props: Props) => {
 			<SafeAreaView style={styles.background}>
 				<View style={styles.topMenu}>
 					<FontAwesome5 style={[styles.menuIcon, styles.shopIcon]} color={mushroomStalkColour} name="shopping-cart" size={topMenuIconSize} />
-					<Link style={styles.menuIcon} href="/music">
-						<Ionicons color={mushroomStalkColour} name="volume-high" size={topMenuIconSize} />
+					<Link href="/music">
+						<Pressable style={styles.menuIcon}>
+							<Ionicons color={mushroomStalkColour} name="volume-high" size={topMenuIconSize} />
+						</Pressable>
 					</Link>
 					<Ionicons style={styles.menuIcon} color={mushroomStalkColour} name="settings-sharp" size={topMenuIconSize} />
 				</View>
@@ -43,7 +45,7 @@ const index = (props: Props) => {
 export default index;
 
 const styles = StyleSheet.create(
-  	{
+	{
 		background: {
 			flex: 1,
 			alignItems: "stretch",

@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Link } from "expo-router";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import AudioPlayer from "../components/AudioPlayer";
@@ -13,13 +13,14 @@ const music = (props: Props) => {
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
 				<View style={styles.topMenu}>
-					<Link style={styles.menuIcon} href="/">
-                        <Entypo name="home" size={24} color="black" />
-                    </Link>
+					<Link href="/">
+						<Pressable style={styles.menuIcon}>
+							<Entypo name="home" size={24} color="black" />
+						</Pressable> </Link>
 				</View>
 				<View style={styles.centreCanvas}>
 					<Text>Music options here!</Text>
-                    <AudioPlayer trackId={1} ></AudioPlayer>
+					<AudioPlayer trackId={1} ></AudioPlayer>
 				</View>
 			</SafeAreaView>
 		</SafeAreaProvider>
@@ -29,7 +30,7 @@ const music = (props: Props) => {
 export default music;
 
 const styles = StyleSheet.create(
-  	{
+	{
 		background: {
 			flex: 1,
 			alignItems: "stretch",
