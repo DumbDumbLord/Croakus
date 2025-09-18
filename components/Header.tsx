@@ -10,7 +10,7 @@ type Props = {
     variant?: string;
 };
 
-const topMenuIconSize: number = 30;
+const topMenuIconSize: number = 36;
 
 const mushroomStalkColour: string = "#ece4dbff"
 
@@ -26,7 +26,6 @@ const Header = (props: Props) => {
             </View>
         );
     }
-
     return (
         <View style={styles.topMenu}>
             <Link href="/" asChild>

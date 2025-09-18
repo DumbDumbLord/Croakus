@@ -22,9 +22,9 @@ const index = (props: Props) => {
 			</View>
 			<View style={[styles.bottomMenu, { paddingTop: 10 }]}>
 				<MushroomIcon link="/focusMenu" text="Focus" />
-				<MushroomIcon link="/focusMenu" text="Plan" />
+				<MushroomIcon link="/planner" text="Plan" />
 				<MushroomIcon link="(break)/reminder" text="Relax" />
-				<MushroomIcon link="/focusMenu" text="Sleep" />
+				<MushroomIcon link="/sleep" text="Sleep" />
 			</View>
 		</SafeAreaView>
 	);
