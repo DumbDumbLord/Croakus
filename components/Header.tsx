@@ -19,10 +19,8 @@ const Header = (props: Props) => {
         return (
             <View style={styles.topMenu}>
                 <FontAwesome5 style={[styles.menuIcon, styles.shopIcon]} color={mushroomStalkColour} name="shopping-cart" size={topMenuIconSize} />
-                <Link href="/music">
-                    <Pressable style={styles.menuIcon}>
-                        <Ionicons color={mushroomStalkColour} name="volume-high" size={topMenuIconSize} />
-                    </Pressable>
+                <Link style={styles.menuIcon} href="/music">
+                    <Ionicons color={mushroomStalkColour} name="volume-high" size={topMenuIconSize} />
                 </Link>
                 <Ionicons style={styles.menuIcon} color={mushroomStalkColour} name="settings-sharp" size={topMenuIconSize} />
             </View>
