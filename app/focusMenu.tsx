@@ -4,7 +4,7 @@ import { Link } from "expo-router";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import LinearGradient from 'react-native-linear-gradient';
 
-import Entypo from '@expo/vector-icons/Entypo';
+import Header from "../components/Header";
 
 type Props = {};
 
@@ -16,13 +16,7 @@ const focusMenu = (props: Props) => {
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
-				<View style={styles.topMenu}>
-					<Link href="/" asChild>
-						<Pressable style={styles.menuIcon}>
-							<Entypo name="home" size={topMenuIconSize} color="black" />
-						</Pressable>
-					</Link>
-				</View>
+				<Header />
 				<View style={styles.centreCanvas}>
 					<Modal
 						animationType="slide"

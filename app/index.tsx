@@ -3,10 +3,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Link } from "expo-router";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
-import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
-import Ionicons from '@expo/vector-icons/Ionicons';
-
 import MushroomIcon from "../components/MushroomIcon";
+import Header from "../components/Header";
 
 type Props = {};
 
@@ -17,6 +15,7 @@ const mushroomStalkColour: string = "#ece4dbff"
 
 const index = (props: Props) => {
 	return (
+<<<<<<< Updated upstream
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
 				<View style={styles.topMenu}>
@@ -37,6 +36,20 @@ const index = (props: Props) => {
 				</View>
 			</SafeAreaView>
 		</SafeAreaProvider>
+=======
+		<SafeAreaView style={styles.background}>
+			<Header variant="home"/>
+			<View style={styles.centreCanvas}>
+				<Text>Frog avatar here!</Text>
+			</View>
+			<View style={[styles.bottomMenu, { paddingTop: 10 }]}>
+				<MushroomIcon link="/focusMenu" text="Focus" />
+				<MushroomIcon link="/focusMenu" text="Plan" />
+				<MushroomIcon link="/focusMenu" text="Relax" />
+				<MushroomIcon link="/focusMenu" text="Sleep" />
+			</View>
+		</SafeAreaView>
+>>>>>>> Stashed changes
 	);
 };
 
