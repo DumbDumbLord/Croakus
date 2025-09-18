@@ -34,7 +34,7 @@ const styles = StyleSheet.create(
 			backgroundColor: "#085b2dff"
 		},
 		centreCanvas: {
-			height: "80%",
+			flex: 1,
 			backgroundColor: "#467946ff",
 			alignItems: "center"
 		}

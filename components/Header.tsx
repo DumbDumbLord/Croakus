@@ -53,9 +53,6 @@ const styles = StyleSheet.create(
         topMenu: {
             flexDirection: "row",
         },
-        topMenuIcon: {
-            padding: 10,
-        },
         shopIcon: {
             flex: 5,
         },

@@ -1,4 +1,4 @@
-import { Button, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import React, { useState, useEffect } from "react";
 import { Link } from "expo-router";
 
@@ -10,12 +10,14 @@ type Props = {
 const MushroomIcon = (props: Props) => {
 	return (
 		<View style={styles.mushroomIcon}>
-			<View style={styles.cap}>
-				<Link href={props.link}>
-					<Text style={styles.capText}>{props.text}</Text>
-				</Link>
-			</View>
-			<View style={styles.stalk}></View>
+			<Link href={props.link} asChild>
+				<Pressable>
+					<View style={styles.cap}>
+						<Text style={styles.capText}>{props.text}</Text>
+					</View>
+					<View style={styles.stalk}></View>
+				</Pressable>
+			</Link>
 		</View>
 	);
 }
