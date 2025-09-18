@@ -69,6 +69,9 @@ export default AudioPlayer;
 const styles = StyleSheet.create(
   	{
         mainView: {
+            width: "50%",
+            height: "10%",
+            justifyContent: "flex-end"
         },
         playbackOptions: {
 			height: "80%",

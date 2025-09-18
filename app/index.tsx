@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Link } from "expo-router";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 
@@ -29,7 +29,7 @@ const index = (props: Props) => {
 				<View style={styles.centreCanvas}>
 					<Text>Frog avatar here!</Text>
 				</View>
-				<View style={[styles.bottomMenu, {paddingTop: 10}]}>
+				<View style={[styles.bottomMenu, { paddingTop: 10 }]}>
 					<MushroomIcon link="/focusMenu" text="Focus" />
 					<MushroomIcon link="/focusMenu" text="Plan" />
 					<MushroomIcon link="/focusMenu" text="Relax" />
@@ -68,8 +68,7 @@ const styles = StyleSheet.create(
 			flex: 5
 		},
 		bottomMenu: {
-			flexDirection: "row",
-			alignItems: "center"
+			flexDirection: "row"
 		}
 	}
 );

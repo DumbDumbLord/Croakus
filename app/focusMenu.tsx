@@ -15,8 +15,8 @@ const focusMenu = (props: Props) => {
 			<SafeAreaView style={styles.background}>
 				<View style={styles.topMenu}>
 					<Link style={styles.menuIcon} href="/">
-                        <Entypo name="home" size={topMenuIconSize} color="black" />
-                    </Link>
+						<Entypo name="home" size={topMenuIconSize} color="black" />
+					</Link>
 				</View>
 				<View style={styles.centreCanvas}>
 					<Text>Focus options here!</Text>
