@@ -32,12 +32,24 @@ const focusMenu = (props: Props) => {
 							setModalVisible(!modalVisible);
 						}}>
 						<View style={styles.centeredView}>
-							<View style={styles.modalView}>
-								<Text style={styles.modalText}>Hello World!</Text>
+							<View style={styles.popup}>
+								<Text style={styles.popupTitle}>Set a Timer</Text>
+								<Text style={styles.popupText}>I'll keep swimming beside you</Text>
+
+								<View style={styles.durationArea}>
+									<View style={styles.durationPill}>
+										<Text style={styles.popupText}>Hours</Text>
+									</View>
+
+									<View style={styles.durationPill}>
+										<Text style={styles.popupText}>Minutes</Text>
+									</View>
+								</View>
+
 								<Pressable
 									style={[styles.button, styles.buttonClose]}
 									onPress={() => setModalVisible(!modalVisible)}>
-									<Text style={styles.textStyle}>Hide Modal</Text>
+									<Text style={styles.textStyle}>Start</Text>
 								</Pressable>
 							</View>
 						</View>
@@ -100,7 +112,8 @@ const styles = StyleSheet.create(
 			justifyContent: 'center',
 			alignItems: 'center',
 		},
-		modalView: {
+		popup: {
+			height: "75%",
 			margin: 20,
 			backgroundColor: 'rgba(255, 255, 255, 0.7)',
 			borderRadius: 20,
@@ -115,10 +128,33 @@ const styles = StyleSheet.create(
 			shadowRadius: 4,
 			elevation: 5,
 		},
-		modalText: {
-			marginBottom: 15,
+		popupTitle: {
 			textAlign: 'center',
+			color: "#3E893E",
+			fontWeight: "bold",
+			fontSize: 28,
 		},
-
+		popupText: {
+			marginBottom: 10,
+			fontSize: 17,
+			color: "#3E893E",
+			fontWeight: "medium",
+		},
+		durationArea: {
+			flexDirection: "column",
+			padding: 10,
+		},
+		durationPill: {
+			height: 50,
+			marginHorizontal: 20,
+			paddingHorizontal: 80,
+			marginVertical: 10,
+			borderRadius: 25,
+			alignItems: "center",
+			justifyContent: "center",
+			backgroundColor: "#CBDBC2",
+			flexDirection: 'row',      // default is 'column', but row works too
+			// horizontal centering
+		}
 	}
 );
