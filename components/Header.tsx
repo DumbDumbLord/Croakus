@@ -10,7 +10,7 @@ type Props = {
     variant?: string;
 };
 
-const topMenuIconSize: number = 36;
+const topMenuIconSize: number = 30;
 
 const mushroomStalkColour: string = "#ece4dbff"
 
@@ -18,7 +18,7 @@ const Header = (props: Props) => {
     if (props.variant === "home") {
         return (
             <View style={styles.topMenu}>
-                <FontAwesome5 style={[styles.menuIcon, styles.shopIcon]} color={mushroomStalkColour} name="shopping-cart" size={topMenuIconSize} />
+                <Ionicons style={[styles.menuIcon, styles.shopIcon]} color={mushroomStalkColour} name="cart" size={topMenuIconSize} />
                 <Link style={styles.menuIcon} href="/music">
                     <Ionicons color={mushroomStalkColour} name="volume-high" size={topMenuIconSize} />
                 </Link>
@@ -31,7 +31,7 @@ const Header = (props: Props) => {
         <View style={styles.topMenu}>
             <Link href="/" asChild>
                 <Pressable style={styles.menuIcon}>
-                    <Entypo name="home" size={topMenuIconSize} color="black" />
+                    <Entypo name="home" size={topMenuIconSize} color={mushroomStalkColour} />
                 </Pressable>
             </Link>
         </View>
@@ -46,19 +46,18 @@ const styles = StyleSheet.create(
             flex: 1,
             alignItems: "stretch",
             justifyContent: "center",
-            backgroundColor: "#085b2dff"
         },
         menuIcon: {
-            padding: 10
+            padding: 10,
         },
         topMenu: {
-            flexDirection: "row"
+            flexDirection: "row",
         },
         topMenuIcon: {
-            padding: 10
+            padding: 10,
         },
         shopIcon: {
-            flex: 5
+            flex: 5,
         },
     }
 );
