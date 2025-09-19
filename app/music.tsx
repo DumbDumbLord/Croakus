@@ -1,7 +1,8 @@
 import React from "react";
-import { StyleSheet, Text, View, Image } from "react-native";
+import { StyleSheet, Text, View, ImageBackground } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import AudioPlayer from "../components/AudioPlayer";
+import Track from "../components/Track";
 import { LinearGradient } from "expo-linear-gradient";
 
 import Entypo from '@expo/vector-icons/Entypo';
@@ -10,15 +11,20 @@ import Header from "../components/Header";
 
 type Props = {};
 
+// TODO: Firebase db to store tracks with their names and durations
+
 const music = (props: Props) => {
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
 				<Header />
-				<View style={styles.centreCanvas}>
-					<Image source={require("../assets/monet-morning-on-the-seine.jpg")} style={styles.canvasImage} />
+				<ImageBackground style={styles.centreCanvas} source={require("../assets/monet-morning-on-the-seine.jpg")}>
+					<View style={styles.trackList}>
+						<Track trackName="The Town" trackDurationInSeconds={145}></Track>
+						<Track trackName="Test" trackDurationInSeconds={650}></Track>
+					</View>
 					<AudioPlayer trackId={1} ></AudioPlayer>
-				</View>
+				</ImageBackground>
 			</SafeAreaView>
 		</SafeAreaProvider>
 	);
@@ -36,12 +42,10 @@ const styles = StyleSheet.create(
 		},
 		centreCanvas: {
 			flex: 1,
-			backgroundColor: "#467946ff",
 			alignItems: "center"
 		},
-		canvasImage: {
-			flex: 1,
-			height: "100%"
+		trackList: {
+			margin: "10%"
 		}
 	}
 );

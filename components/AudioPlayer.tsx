@@ -9,6 +9,9 @@ type Props = {
     trackId: number
 };
 
+const mushroomStalkColour: string = "#ece4dbff";
+const durationViewBorderRadius = 7;
+
 const CurrentDurationFormatted = (props: {timeInSeconds: number}) => {
     let currentDurationSeconds = props.timeInSeconds;
     let minutes = String(Math.floor(Math.round(currentDurationSeconds)/60));
@@ -119,7 +122,9 @@ const styles = StyleSheet.create(
             paddingTop: 12,
             paddingBottom: 12,
             marginBottom: "5%",
-            marginTop: "-50%",
+            marginLeft: "5%",
+            marginRight: "5%",
+            marginTop: "auto",
             opacity: 0.7
         },
         playbackOptions: {
@@ -129,7 +134,7 @@ const styles = StyleSheet.create(
 		},
         durationView: {
             flexDirection: "row",
-            width: "40%",
+            width: "60%",
             marginBottom: 2
         },
         durationBar: {
@@ -139,21 +144,21 @@ const styles = StyleSheet.create(
         },
         played: {
             backgroundColor: "black",
-            borderTopLeftRadius: 4,
-            borderBottomLeftRadius: 4
+            borderTopLeftRadius: durationViewBorderRadius,
+            borderBottomLeftRadius: durationViewBorderRadius
         },
         unplayed: {
-            backgroundColor: "white",
-            borderTopRightRadius: 4,
-            borderBottomRightRadius: 4
+            backgroundColor: mushroomStalkColour,
+            borderTopRightRadius: durationViewBorderRadius,
+            borderBottomRightRadius: durationViewBorderRadius
         },
         currentTime: {
             marginRight: "auto",
-            color: "white"
+            color: mushroomStalkColour
         },
         duration: {
             marginLeft: "auto",
-            color: "white"
+            color: mushroomStalkColour
         }
 	}
 );
