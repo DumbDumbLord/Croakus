@@ -9,7 +9,8 @@ const RootLayout = (props: Props) => {
         <SafeAreaProvider>
             <Stack
                 screenOptions={{ 
-                    headerShown: false 
+                    headerShown: false,
+                    animation: "none"
                 }}
             >
             <Stack.Screen

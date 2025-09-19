@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Alert, Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import { Link } from "expo-router";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import LinearGradient from 'react-native-linear-gradient';
 
@@ -75,16 +74,6 @@ const styles = StyleSheet.create(
 			alignItems: "center",
 			justifyContent: "center"
 		},
-		menuIcon: {
-			padding: 10
-		},
-		topMenu: {
-			flexDirection: "row"
-		},
-		topMenuIcon: {
-			padding: 10
-		}
-		,
 		button: {
 			borderRadius: 20,
 			padding: 10,

@@ -1,26 +1,37 @@
-import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Link } from "expo-router";
+import React, { useState } from "react";
+import { StyleSheet, Text, View, ImageBackground } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import AudioPlayer from "../components/AudioPlayer";
+import Player from "../components/Player";
+import Track from "../components/Track";
 
-import Entypo from '@expo/vector-icons/Entypo';
+import Header from "../components/Header";
 
 type Props = {};
 
+// TODO: Firebase db to store tracks with their names and durations
+
 const music = (props: Props) => {
+	const [currentTrackId, updateCurrentTrackId] = useState(0);
+	function getTrackIdFromTrackComponent(id: number) {
+		updateCurrentTrackId(id);
+	};
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
-				<View style={styles.topMenu}>
-					<Link style={styles.menuIcon} href="/">
-						<Entypo name="home" size={24} color="black" />
-					</Link>
-				</View>
-				<View style={styles.centreCanvas}>
-					<Text>Music options here!</Text>
-					<AudioPlayer trackId={1} ></AudioPlayer>
-				</View>
+				<Header />
+				<ImageBackground style={styles.centreCanvas} source={require("../assets/monet-morning-on-the-seine.jpg")}>
+					<View style={styles.trackList}>
+						<Track
+							updateCurrentTrackId={getTrackIdFromTrackComponent}
+							trackId={0} trackName="Test" trackDurationInSeconds={609}>
+						</Track>
+						<Track
+							updateCurrentTrackId={getTrackIdFromTrackComponent}
+							trackId={1} trackName="The Town" trackDurationInSeconds={145}>
+						</Track>
+					</View>
+					<Player trackId={currentTrackId} ></Player>
+				</ImageBackground>
 			</SafeAreaView>
 		</SafeAreaProvider>
 	);
@@ -37,25 +48,11 @@ const styles = StyleSheet.create(
 			backgroundColor: "#085b2dff"
 		},
 		centreCanvas: {
-			height: "80%",
-			backgroundColor: "#467946ff",
+			flex: 1,
 			alignItems: "center"
 		},
-		menuIcon: {
-			padding: 10
-		},
-		topMenu: {
-			flexDirection: "row"
-		},
-		topMenuIcon: {
-			padding: 10
-		},
-		shopIcon: {
-			flex: 5
-		},
-		bottomMenu: {
-			flexDirection: "row",
-			alignItems: "center"
+		trackList: {
+			margin: "10%"
 		}
 	}
 );
