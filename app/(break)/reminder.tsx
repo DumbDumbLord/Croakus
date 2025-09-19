@@ -5,6 +5,7 @@ import Header from "../../components/Header";
 import ItemCard from "../../components/ItemCard";
 
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { Link } from "expo-router";
 
 const cardIconSize = 20;
 const cardIconColour = "#3E893E"
@@ -26,19 +27,21 @@ const ReminderPage = () => {
                     <ItemCard>
                         <View style={styles.itemCard}>
                             <Ionicons name="leaf" style={styles.cardIcon} size={cardIconSize} color={cardIconColour}/>
-                            <Text style={styles.cardText}>Short walk recommendation to enjoy some fresh air</Text>
+                            <Text style={styles.cardText}>Need some air? Go for a walk!</Text>
                         </View>
                     </ItemCard>
                     <ItemCard>
-                        <View style={styles.itemCard}>
-                            <Ionicons name="musical-notes" style={styles.cardIcon} size={cardIconSize} color={cardIconColour}/>
-                            <Text style={styles.cardText}>Listen to calming sound for a quick mood booster</Text>
-                        </View>
+                        <Link href="../music">
+                            <View style={styles.itemCard}>
+                                <Ionicons name="musical-notes" style={styles.cardIcon} size={cardIconSize} color={cardIconColour}/>
+                                <Text style={styles.cardText}>Listen to calming sounds for a quick mood boost</Text>
+                            </View>
+                        </Link>
                     </ItemCard>
                     <ItemCard>
                         <View style={styles.itemCard}>
                             <Ionicons name="cafe" style={styles.cardIcon} size={cardIconSize} color={cardIconColour}/>
-                            <Text style={styles.cardText}>Nearest Cafe recommendations for a refreshing food or drink</Text>
+                            <Text style={styles.cardText}>Nearby Cafe recommendations</Text>
                         </View>
                     </ItemCard>
                 </View>
@@ -110,7 +113,7 @@ const styles = StyleSheet.create({
     },
     itemCard: {
         flexDirection: "row",
-        alignItems: "center",
+        alignItems: "center"
     },
     cardIcon: {
         // marginRight: 8,
