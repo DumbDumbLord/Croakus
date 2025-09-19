@@ -20,6 +20,7 @@ const mushroomStalkColour: string = "#ece4dbff";
 type Props = {
     trackId: number,
     trackName: string,
+    trackPath: string,
     trackDurationInSeconds: number,
     updateCurrentTrackId: Function
 };
@@ -33,7 +34,8 @@ const Track = (props: Props) => {
     }
     return (
         <Pressable style={styles.mainView} onPress={setCurrentTrack}>
-            <Text style={styles.trackName}>{props.trackName} {durationFormatted}</Text>
+            <Text style={[styles.trackName, {marginRight: "auto"}]}>{props.trackName}</Text>
+            <Text style={[styles.trackName, {marginLeft: "auto"}]}>{durationFormatted}</Text>
         </Pressable>
     );
 }
@@ -44,20 +46,26 @@ const styles = StyleSheet.create(
   	{
         mainView: {
             maxHeight: "20%",
+            minWidth: "100%",
             flex: 1,
+            flexDirection: "row",
             justifyContent: "center",
             alignItems: "center",
 			backgroundColor: "#085b2dff",
-            borderRadius: "10%",
+            borderRadius: "5%",
             paddingTop: 12,
             paddingBottom: 12,
-            marginTop: "10%",
+            marginTop: "5%",
             marginLeft: "5%",
             marginRight: "5%",
-            opacity: 0.8
+            opacity: 0.85
         },
         trackName: {
-            color: mushroomStalkColour
+            color: mushroomStalkColour,
+            paddingLeft: 12,
+            paddingRight: 16,
+            fontSize: 20,
+            fontWeight: "bold"
         }
 	}
 );

@@ -13,11 +13,13 @@ const mushroomStalkColour: string = "#ece4dbff";
 const durationViewBorderRadius = 7;
 
 const trackResources = [
-    require("../assets/Test.mp3"),
-    require("../assets/The Town.mp3")
+    require("../assets/heavy-rain-1.mp3"),
+    require("../assets/thunder-1.mp3"),
+    require("../assets/gymnopedie-no-1-erik-satie.mp3")
 ];
 
 const nextTracks = []; // TODO: allow queuing of other songs, for now should always be empty
+let shouldBePlaying = false;
 
 const Player = (props: Props) => {
     const CurrentDurationFormatted = (props: {timeInSeconds: number}) => {
@@ -35,17 +37,18 @@ const Player = (props: Props) => {
         () => {
             console.log(player);
             console.log(props.trackId);
-            player.pause();
             console.log("Changing selected track in useEffect");
-            setPlayPauseIcon("play");
             startOfSong();
+            if (shouldBePlaying) {
+                setPlayPauseIcon("pause");
+                player.play();
+            }
     },  [props.trackId]);
     const [audioDuration, setDuration] = useState(CurrentDurationFormatted({timeInSeconds: player.currentTime}));
     const [playedBar, setPlayedBar] = useState([0,1]);
     useEffect(
         () => {
-            const intervalId = setInterval(
-                () => {
+            const intervalId = setInterval(() => {
                 try {
                     setDuration(CurrentDurationFormatted({timeInSeconds: player.currentTime}));
                     setPlayedBar([Math.round(player.currentTime), player.duration-Math.round(player.currentTime)]);
@@ -61,7 +64,9 @@ const Player = (props: Props) => {
             player.pause();
             setPlayPauseIcon("play");
             console.log("Pausing track");
+            shouldBePlaying = false;
         } else {
+            shouldBePlaying = true;
             if (nextTracks.length === 0 && Math.floor(player.currentTime) === Math.floor(player.duration)) {
                 console.log("Can't press play at the end of a track with no queued tracks; replay from start.");
                 startOfSong();

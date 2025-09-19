@@ -22,12 +22,16 @@ const music = (props: Props) => {
 				<ImageBackground style={styles.centreCanvas} source={require("../assets/monet-morning-on-the-seine.jpg")}>
 					<View style={styles.trackList}>
 						<Track
-							updateCurrentTrackId={getTrackIdFromTrackComponent}
-							trackId={0} trackName="Test" trackDurationInSeconds={609}>
+							updateCurrentTrackId={getTrackIdFromTrackComponent} trackPath="../assets/heavy-rain-1.mp3"
+							trackId={0} trackName="Heavy Rain" trackDurationInSeconds={600}>
 						</Track>
 						<Track
-							updateCurrentTrackId={getTrackIdFromTrackComponent}
-							trackId={1} trackName="The Town" trackDurationInSeconds={145}>
+							updateCurrentTrackId={getTrackIdFromTrackComponent} trackPath="../assets/thunder-1.mp3"
+							trackId={1} trackName="Thunder" trackDurationInSeconds={300}>
+						</Track>
+						<Track
+							updateCurrentTrackId={getTrackIdFromTrackComponent} trackPath="../assets/gymnopedie-no-1-erik-satie.mp3"
+							trackId={2} trackName="Gymnopedie No. 1 (Erik Satie)" trackDurationInSeconds={238}>
 						</Track>
 					</View>
 					<Player trackId={currentTrackId} ></Player>
