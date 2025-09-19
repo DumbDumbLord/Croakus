@@ -1,6 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
-import React, { useState, useEffect } from "react";
-import { useAudioPlayer } from 'expo-audio';
+import { StyleSheet, Text, Pressable } from "react-native";
+import React, { useState } from "react";
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 import AntDesign from '@expo/vector-icons/AntDesign';
@@ -19,16 +18,23 @@ const CurrentDurationFormatted = (props: {timeInSeconds: number}) => {
 const mushroomStalkColour: string = "#ece4dbff";
 
 type Props = {
+    trackId: number,
     trackName: string,
-    trackDurationInSeconds: number
+    trackDurationInSeconds: number,
+    updateCurrentTrackId: Function
 };
 
 const Track = (props: Props) => {
     const durationFormatted = CurrentDurationFormatted({timeInSeconds: props.trackDurationInSeconds});
+    const [id, setId] = useState(0);
+    function setCurrentTrack() {
+        setId(props.trackId);
+        props.updateCurrentTrackId(id);
+    }
     return (
-        <View style={styles.mainView}>
-            <Text>{props.trackName} {durationFormatted}</Text>
-        </View>
+        <Pressable style={styles.mainView} onPress={setCurrentTrack}>
+            <Text style={styles.trackName}>{props.trackName} {durationFormatted}</Text>
+        </Pressable>
     );
 }
 
@@ -49,6 +55,9 @@ const styles = StyleSheet.create(
             marginLeft: "5%",
             marginRight: "5%",
             opacity: 0.8
+        },
+        trackName: {
+            color: mushroomStalkColour
         }
 	}
 );

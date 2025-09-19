@@ -1,11 +1,8 @@
-import React from "react";
+import React, { useState } from "react";
 import { StyleSheet, Text, View, ImageBackground } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import AudioPlayer from "../components/AudioPlayer";
+import Player from "../components/Player";
 import Track from "../components/Track";
-import { LinearGradient } from "expo-linear-gradient";
-
-import Entypo from '@expo/vector-icons/Entypo';
 
 import Header from "../components/Header";
 
@@ -14,16 +11,26 @@ type Props = {};
 // TODO: Firebase db to store tracks with their names and durations
 
 const music = (props: Props) => {
+	const [currentTrackId, updateCurrentTrackId] = useState(0);
+	function getTrackIdFromTrackComponent(id: number) {
+		updateCurrentTrackId(id);
+	};
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
 				<Header />
 				<ImageBackground style={styles.centreCanvas} source={require("../assets/monet-morning-on-the-seine.jpg")}>
 					<View style={styles.trackList}>
-						<Track trackName="The Town" trackDurationInSeconds={145}></Track>
-						<Track trackName="Test" trackDurationInSeconds={650}></Track>
+						<Track
+							updateCurrentTrackId={getTrackIdFromTrackComponent}
+							trackId={0} trackName="Test" trackDurationInSeconds={609}>
+						</Track>
+						<Track
+							updateCurrentTrackId={getTrackIdFromTrackComponent}
+							trackId={1} trackName="The Town" trackDurationInSeconds={145}>
+						</Track>
 					</View>
-					<AudioPlayer trackId={1} ></AudioPlayer>
+					<Player trackId={currentTrackId} ></Player>
 				</ImageBackground>
 			</SafeAreaView>
 		</SafeAreaProvider>
