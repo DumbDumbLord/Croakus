@@ -2,7 +2,12 @@ import React from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "../../components/Header";
+import ItemCard from "../../components/ItemCard";
 
+import Ionicons from "@expo/vector-icons/Ionicons";
+
+const cardIconSize = 20;
+const cardIconColour = "#3E893E"
 
 const ReminderPage = () => {
     return (
@@ -13,7 +18,30 @@ const ReminderPage = () => {
                     <Text style={styles.title}>Croak croak!</Text>
                     <Text style={styles.subtitle}>Time to stretch those legs</Text>
                 </View>
-                <Image source={require('../../assets/dancing-frog.png')} />
+                <View style={styles.imageContainer}>
+                    <Image style={styles.image} source={require('../../assets/dancing-frog.png')} />
+                </View>
+                <View style={styles.cardContainer}>
+                    <Text style={styles.cardTitle}>Need break ideas?</Text>
+                    <ItemCard>
+                        <View style={styles.itemCard}>
+                            <Ionicons name="leaf" style={styles.cardIcon} size={cardIconSize} color={cardIconColour}/>
+                            <Text style={styles.cardText}>Short walk recommendation to enjoy some fresh air</Text>
+                        </View>
+                    </ItemCard>
+                    <ItemCard>
+                        <View style={styles.itemCard}>
+                            <Ionicons name="musical-notes" style={styles.cardIcon} size={cardIconSize} color={cardIconColour}/>
+                            <Text style={styles.cardText}>Listen to calming sound for a quick mood booster</Text>
+                        </View>
+                    </ItemCard>
+                    <ItemCard>
+                        <View style={styles.itemCard}>
+                            <Ionicons name="cafe" style={styles.cardIcon} size={cardIconSize} color={cardIconColour}/>
+                            <Text style={styles.cardText}>Nearest Cafe recommendations for a refreshing food or drink</Text>
+                        </View>
+                    </ItemCard>
+                </View>
                 <Pressable>
                     <Text style={styles.buttonPrimary}>Back to Focus</Text>
                 </Pressable>
@@ -36,7 +64,7 @@ const styles = StyleSheet.create({
         backgroundColor: "#467946ff",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: 24,
+        padding: 6,
     },
     titleContainer: {
         alignItems: "center",
@@ -54,6 +82,13 @@ const styles = StyleSheet.create({
         fontWeight: 300,
         letterSpacing: 2,
     },
+    imageContainer: {
+        height: 230,
+    },
+    image: {
+        resizeMode: "contain",
+        height: "100%"
+    },
     buttonPrimary: {
         color: "white",
         borderColor: "white",
@@ -62,7 +97,27 @@ const styles = StyleSheet.create({
         paddingHorizontal: 30,
         borderRadius: 30,
         alignItems: "center",
-        marginTop: 8,
         fontSize: 16,
-    }
+    },
+    cardContainer: {
+        paddingHorizontal: 30,
+        alignItems: "center",
+    },
+    cardTitle: {
+        fontSize: 16,
+        color: "white",
+        marginBottom: 4, 
+    },
+    itemCard: {
+        flexDirection: "row",
+        alignItems: "center",
+    },
+    cardIcon: {
+        // marginRight: 8,
+    },
+    cardText: {
+        color: "#3E893E",
+        fontSize: 14,
+        marginLeft: 10, 
+    },
 });
