@@ -12,12 +12,7 @@ const planner = (props: Props) => {
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
-				<Header />
-				<View style={styles.centreCanvas}>
-					<Text>Calendar here!</Text>
-					<Text>Task by task planner here!</Text>
-					<Image style={{height: "50%", width: "50%"}} source={require("../assets/under-construction.png")} />
-				</View>
+				<Text>Moved to (planner)/index.tsx</Text>
 			</SafeAreaView>
 		</SafeAreaProvider>
 	);
