@@ -64,7 +64,7 @@ const focusTimer = (props: Props) => {
                     </View>
 
                     <View style={styles.stopFocusContainer}>
-                        <Link href={{ pathname: "focusTimer", params: { hours: hours, minutes: minutes, reminderToggle: String(reminderToggle) } }} asChild>
+                        <Link href={{ pathname: "focusFailed", params: { hours: hours, minutes: minutes, reminderToggle: String(reminderToggle) } }} asChild>
                             <Pressable style={styles.button}>
                                 <Text style={styles.stopFocusText}>Stop Focusing</Text>
                             </Pressable>
