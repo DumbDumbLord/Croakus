@@ -8,29 +8,29 @@ const RootLayout = (props: Props) => {
     return (
         <SafeAreaProvider>
             <Stack
-                screenOptions={{ 
+                screenOptions={{
                     headerShown: false,
                     animation: "none"
                 }}
             >
-            <Stack.Screen
-                name="index"
-                options={{
-                title: "Home",
-                }}
-            />
-            <Stack.Screen
-                name="focusMenu"
-                options={{
-                title: "Focus Menu",
-                }}
-            />
-            <Stack.Screen
-                name="(break)"
-                options={{
-                title: "Break",
-                }}
-            />
+                <Stack.Screen
+                    name="index"
+                    options={{
+                        title: "Home",
+                    }}
+                />
+                <Stack.Screen
+                    name="(focus)"
+                    options={{
+                        title: "Focus Menu",
+                    }}
+                />
+                <Stack.Screen
+                    name="(break)"
+                    options={{
+                        title: "Break",
+                    }}
+                />
             </Stack>
         </SafeAreaProvider>
     );
