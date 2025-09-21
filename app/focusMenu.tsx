@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { Alert, Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import { Link } from "expo-router";
+import { Alert, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import LinearGradient from 'react-native-linear-gradient';
+import { FaCheck } from "react-icons/fa";
 
-import Entypo from '@expo/vector-icons/Entypo';
+import Header from "../components/Header";
+import { PillDropdown } from "../components/Dropdown";
 
 type Props = {};
 
@@ -12,6 +13,9 @@ const topMenuIconSize: number = 36;
 
 const focusMenu = (props: Props) => {
 	const [modalVisible, setModalVisible] = useState(true);
+	const [hours, setHours] = useState(0);
+	const [minutes, setMinutes] = useState(0);
+	const [reminderToggle, setReminderToggle] = useState(false);
 
 	return (
 		<SafeAreaProvider>
@@ -39,25 +43,56 @@ const focusMenu = (props: Props) => {
 								<View style={styles.durationArea}>
 									<View style={styles.durationPill}>
 										<Text style={styles.popupText}>Hours</Text>
+										<PillDropdown
+											selectedValue={hours}
+											onValueChange={setHours}
+											options={Array.from({ length: 12 }, (_, i) => i + 1)}
+										/>
 									</View>
 
 									<View style={styles.durationPill}>
 										<Text style={styles.popupText}>Minutes</Text>
+										<PillDropdown
+											selectedValue={minutes}
+											onValueChange={setMinutes}
+											options={Array.from({ length: 59 }, (_, i) => i + 1)}
+										/>
+									</View>
+
+									<View style={styles.durationPill}>
+										<Text style={styles.popupText}>Break Reminders</Text>
+										<TouchableOpacity
+											style={styles.checkbox}
+											onPress={() => setReminderToggle(!reminderToggle)}
+										>
+											<Text style={styles.checkboxText}>{reminderToggle ? "✓"
+												: " "}</Text>
+										</TouchableOpacity>
 									</View>
 								</View>
 
 								<Pressable
 									style={[styles.button, styles.buttonClose]}
 									onPress={() => setModalVisible(!modalVisible)}>
-									<Text style={styles.textStyle}>Start</Text>
+									<Text style={styles.startText}>Start</Text>
 								</Pressable>
 							</View>
 						</View>
 					</Modal>
+
+					<View style={styles.countdownContainer}>
+						<Text style={styles.countdownDigits}>
+							9:59
+						</Text>
+						<Text style={styles.timerText}>
+							Shh… In the pond of focus
+						</Text>
+					</View>
+
 					<Pressable
 						style={[styles.button, styles.buttonOpen]}
 						onPress={() => setModalVisible(true)}>
-						<Text style={styles.textStyle}>Show Modal</Text>
+						<Text style={styles.startText}>Show Modal</Text>
 					</Pressable>
 				</View>
 			</SafeAreaView>
@@ -92,7 +127,9 @@ const styles = StyleSheet.create(
 		}
 		,
 		button: {
-			borderRadius: 20,
+			borderRadius: 40,
+			borderWidth: 2,
+			borderColor: "#3E893E",
 			padding: 10,
 			elevation: 2,
 		},
@@ -100,12 +137,14 @@ const styles = StyleSheet.create(
 			backgroundColor: '#F194FF',
 		},
 		buttonClose: {
-			backgroundColor: '#F194FF',
+			backgroundColor: 'rgba(201, 215, 197, 1)',
 		},
-		textStyle: {
-			color: 'white',
+		startText: {
+			color: '#3E893E',
 			fontWeight: 'bold',
 			textAlign: 'center',
+			fontSize: 20,
+			paddingHorizontal: "15%"
 		},
 		centeredView: {
 			flex: 1,
@@ -113,11 +152,12 @@ const styles = StyleSheet.create(
 			alignItems: 'center',
 		},
 		popup: {
-			height: "75%",
+			height: "50%",
 			margin: 20,
-			backgroundColor: 'rgba(255, 255, 255, 0.7)',
+			backgroundColor: 'rgba(201, 215, 197, 1)',
 			borderRadius: 20,
 			padding: 35,
+			marginHorizontal: 40,
 			alignItems: 'center',
 			shadowColor: '#000',
 			shadowOffset: {
@@ -135,7 +175,6 @@ const styles = StyleSheet.create(
 			fontSize: 28,
 		},
 		popupText: {
-			marginBottom: 10,
 			fontSize: 17,
 			color: "#3E893E",
 			fontWeight: "medium",
@@ -146,15 +185,42 @@ const styles = StyleSheet.create(
 		},
 		durationPill: {
 			height: 50,
-			marginHorizontal: 20,
-			paddingHorizontal: 80,
+			width: "100%",
+			marginHorizontal: 10,
+			paddingHorizontal: 20,
 			marginVertical: 10,
 			borderRadius: 25,
 			alignItems: "center",
-			justifyContent: "center",
+			justifyContent: "space-between",
 			backgroundColor: "#CBDBC2",
-			flexDirection: 'row',      // default is 'column', but row works too
-			// horizontal centering
-		}
+			flexDirection: 'row',
+		},
+		countdownContainer: {
+			justifyContent: "center",
+			textAlign: 'center',
+			alignItems: "center",
+		},
+		countdownDigits: {
+			fontSize: 60,
+			color: "white",
+			fontWeight: "bold"
+		},
+		timerText: {
+			fontSize: 30,
+			color: "white",
+		},
+		checkbox: {
+			flexDirection: 'row',
+			alignItems: 'center',
+			justifyContent: 'center',
+			backgroundColor: '#DFF3DD',
+			borderRadius: 10,
+			paddingVertical: 5,
+			width: 35,
+		},
+		checkboxText: {
+			fontSize: 16,
+			fontWeight: '600',
+		},
 	}
 );
