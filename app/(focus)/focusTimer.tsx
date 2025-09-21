@@ -1,24 +1,22 @@
-import React, { useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View, Image } from "react-native";
+import React from "react";
+import { Pressable, StyleSheet, Text, View, Image } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import LinearGradient from 'react-native-linear-gradient';
 
 import Header from "../../components/Header";
 import useCountdown from "../../components/CountdownTimer";
-import { Link, useLocalSearchParams } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 
 type Props = {};
 
 const focusTimer = (props: Props) => {
     const params = useLocalSearchParams();
+    const router = useRouter();
 
-    const hours: number = params.hours ? parseInt(params.hours as string, 10) : 0;
-    const minutes: number = params.minutes ? parseInt(params.minutes as string, 10) : 0;
+    const initialSeconds: number = params.seconds ? parseInt(params.seconds as string) : 0;
     const reminderToggle: boolean = params.reminderToggle === 'true';
 
-    interface CountdownTimerProps {
-        initialTime: number;
-    }
+    const secondsLeft = useCountdown(initialSeconds);
 
     const formatTime = (seconds: number): string => {
         const hours = Math.floor(seconds / 3600);
@@ -32,30 +30,20 @@ const focusTimer = (props: Props) => {
         return (parseInt(paddedHours) > 0 ? `${paddedHours}:${paddedMinutes}:${paddedSeconds}` : `${paddedMinutes}:${paddedSeconds}`);
     };
 
-    const CountdownTimer: React.FC<CountdownTimerProps> = ({ initialTime }) => {
-        const secondsLeft = useCountdown(initialTime);
-
-        return (
-            <View >
-                {secondsLeft > 0 ? (
-                    <View>
-                        <Text style={styles.countdownDigits}>{formatTime(secondsLeft)}</Text>
-                        <Text style={styles.timerText}>Shh… In the pond of focus</Text>
-                    </View>
-                ) : (
-                    <Text style={styles.timerText}>Finished Focusing!</Text>
-                )}
-            </View>
-        );
-    };
-
     return (
         <SafeAreaProvider>
             <SafeAreaView style={styles.background}>
                 <Header />
                 <View style={styles.centreCanvas}>
                     <View style={styles.countdownContainer}>
-                        <CountdownTimer initialTime={(hours * 3600) + (minutes * 60)} />
+                        {secondsLeft > 0 ? (
+                            <View>
+                                <Text style={styles.countdownDigits}>{formatTime(secondsLeft)}</Text>
+                                <Text style={styles.timerText}>Shh… In the pond of focus</Text>
+                            </View>
+                        ) : (
+                            <Text style={styles.timerText}>Finished Focusing!</Text>
+                        )}
                     </View>
 
                     <View style={styles.imageContainer}>
@@ -63,11 +51,20 @@ const focusTimer = (props: Props) => {
                     </View>
 
                     <View style={styles.stopFocusContainer}>
-                        <Link href={{ pathname: "focusFailed", params: { hours: hours, minutes: minutes, reminderToggle: String(reminderToggle) } }} asChild>
-                            <Pressable style={styles.button}>
-                                <Text style={styles.stopFocusText}>Stop Focusing</Text>
-                            </Pressable>
-                        </Link>
+                        <Pressable
+                            style={styles.button}
+                            onPress={() => {
+                                router.push({
+                                    pathname: "focusFailed",
+                                    params: {
+                                        seconds: secondsLeft,
+                                        reminderToggle: String(reminderToggle)
+                                    }
+                                });
+                            }}
+                        >
+                            <Text style={styles.stopFocusText}>Stop Focusing</Text>
+                        </Pressable>
                     </View>
                 </View>
             </SafeAreaView>

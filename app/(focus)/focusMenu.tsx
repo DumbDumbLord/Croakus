@@ -55,7 +55,7 @@ const focusMenu = (props: Props) => {
 								</View>
 							</View>
 
-							<Link href={{ pathname: "focusTimer", params: { hours: hours, minutes: minutes, reminderToggle: String(reminderToggle) } }} asChild>
+							<Link href={{ pathname: "focusTimer", params: { seconds: (hours * 3600) + (minutes * 60), reminderToggle: String(reminderToggle) } }} asChild>
 								<Pressable style={styles.button}>
 									<Text style={styles.startText}>Start</Text>
 								</Pressable>
