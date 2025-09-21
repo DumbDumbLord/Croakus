@@ -2,20 +2,48 @@ import React, { useState } from "react";
 import { Alert, Modal, Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import LinearGradient from 'react-native-linear-gradient';
-import { FaCheck } from "react-icons/fa";
 
 import Header from "../components/Header";
 import { PillDropdown } from "../components/Dropdown";
+import useCountdown from "../components/CountdownTimer";
 
 type Props = {};
-
-const topMenuIconSize: number = 36;
 
 const focusMenu = (props: Props) => {
 	const [modalVisible, setModalVisible] = useState(true);
 	const [hours, setHours] = useState(0);
 	const [minutes, setMinutes] = useState(0);
 	const [reminderToggle, setReminderToggle] = useState(false);
+
+	interface CountdownTimerProps {
+		initialTime: number;
+	}
+
+	const formatTime = (seconds: number): string => {
+		const hours = Math.floor(seconds / 3600);
+		const minutes = Math.floor((seconds % 3600) / 60);
+		const remainingSeconds = seconds % 60;
+
+		const paddedHours = String(hours).padStart(2, '0');
+		const paddedMinutes = String(minutes).padStart(2, '0');
+		const paddedSeconds = String(remainingSeconds).padStart(2, '0');
+
+		return (parseInt(paddedHours) > 0 ? `${paddedHours}:${paddedMinutes}:${paddedSeconds}` : `${paddedMinutes}:${paddedSeconds}`);
+	};
+
+	const CountdownTimer: React.FC<CountdownTimerProps> = ({ initialTime }) => {
+		const secondsLeft = useCountdown(initialTime);
+
+		return (
+			<View >
+				{secondsLeft > 0 ? (
+					<Text style={styles.countdownDigits}>{formatTime(secondsLeft)}</Text>
+				) : (
+					<Text style={styles.timerText}>Done! ✅</Text>
+				)}
+			</View>
+		);
+	};
 
 	return (
 		<SafeAreaProvider>
@@ -40,7 +68,7 @@ const focusMenu = (props: Props) => {
 										<PillDropdown
 											selectedValue={hours}
 											onValueChange={setHours}
-											options={Array.from({ length: 12 }, (_, i) => i + 1)}
+											options={Array.from({ length: 12 }, (_, i) => i)}
 										/>
 									</View>
 
@@ -49,7 +77,7 @@ const focusMenu = (props: Props) => {
 										<PillDropdown
 											selectedValue={minutes}
 											onValueChange={setMinutes}
-											options={Array.from({ length: 59 }, (_, i) => i + 1)}
+											options={Array.from({ length: 59 }, (_, i) => i)}
 										/>
 									</View>
 
@@ -75,9 +103,8 @@ const focusMenu = (props: Props) => {
 					</Modal>
 
 					<View style={styles.countdownContainer}>
-						<Text style={styles.countdownDigits}>
-							9:59
-						</Text>
+						<CountdownTimer initialTime={(hours * 3600) + (minutes * 60)} />
+
 						<Text style={styles.timerText}>
 							Shh… In the pond of focus
 						</Text>
