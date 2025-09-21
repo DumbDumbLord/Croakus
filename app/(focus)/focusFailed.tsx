@@ -9,9 +9,8 @@ type Props = {}
 const focusFailed = (props: Props) => {
     const params = useLocalSearchParams();
 
-    const hours: number = params.hours ? parseInt(params.hours as string, 10) : 0;
-    const minutes: number = params.minutes ? parseInt(params.minutes as string, 10) : 0;
-    const reminderToggle: boolean = params.reminderToggle === 'true';
+    const secondsLeft = params.seconds ? parseInt(params.seconds as string) : 0;
+    const reminderToggle = params.reminderToggle === 'true';
 
     return (
         <SafeAreaProvider>
@@ -28,7 +27,7 @@ const focusFailed = (props: Props) => {
                     </View>
 
                     <View style={styles.returnFocusContainer}>
-                        <Link href={{ pathname: "focusTimer", params: { hours: hours, minutes: minutes, reminderToggle: String(reminderToggle) } }} asChild>
+                        <Link href={{ pathname: "focusTimer", params: { seconds: secondsLeft, reminderToggle: String(reminderToggle) } }} asChild>
                             <Pressable style={styles.button}>
                                 <Text style={styles.stopFocusText}>Stop Focusing</Text>
                             </Pressable>
