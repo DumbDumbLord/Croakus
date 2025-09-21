@@ -1,0 +1,39 @@
+import { Stack } from "expo-router";
+import React from "react";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+
+type Props = {};
+
+const RootLayout = (props: Props) => {
+    return (
+        <SafeAreaProvider>
+            <Stack
+                screenOptions={{ 
+                    headerShown: false,
+                    animation: "none"
+                }}
+            >
+            <Stack.Screen
+                name="index"
+                options={{
+                title: "Home",
+                }}
+            />
+            <Stack.Screen
+                name="focusMenu"
+                options={{
+                title: "Focus Menu",
+                }}
+            />
+            <Stack.Screen
+                name="(break)"
+                options={{
+                title: "Break",
+                }}
+            />
+            </Stack>
+        </SafeAreaProvider>
+    );
+};
+
+export default RootLayout;

@@ -20,13 +20,7 @@ const focusMenu = (props: Props) => {
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
-				<View style={styles.topMenu}>
-					<Link href="/" asChild>
-						<Pressable style={styles.menuIcon}>
-							<Entypo name="home" size={topMenuIconSize} color="black" />
-						</Pressable>
-					</Link>
-				</View>
+				<Header />
 				<View style={styles.centreCanvas}>
 					<Modal
 						animationType="slide"
@@ -116,16 +110,6 @@ const styles = StyleSheet.create(
 			alignItems: "center",
 			justifyContent: "center"
 		},
-		menuIcon: {
-			padding: 10
-		},
-		topMenu: {
-			flexDirection: "row"
-		},
-		topMenuIcon: {
-			padding: 10
-		}
-		,
 		button: {
 			borderRadius: 40,
 			borderWidth: 2,

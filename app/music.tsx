@@ -1,27 +1,41 @@
-import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
-import { Link } from "expo-router";
+import React, { useState } from "react";
+import { StyleSheet, View, ImageBackground } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import AudioPlayer from "../components/AudioPlayer";
+import Player from "../components/Player";
+import Track from "../components/Track";
 
-import Entypo from '@expo/vector-icons/Entypo';
+import Header from "../components/Header";
 
 type Props = {};
 
+// TODO: Firebase db to store tracks with their names and durations
+
 const music = (props: Props) => {
+	const [currentTrackId, updateCurrentTrackId] = useState(0);
+	function getTrackIdFromTrackComponent(id: number) {
+		updateCurrentTrackId(id);
+	};
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
-				<View style={styles.topMenu}>
-					<Link href="/">
-						<Pressable style={styles.menuIcon}>
-							<Entypo name="home" size={24} color="black" />
-						</Pressable> </Link>
-				</View>
-				<View style={styles.centreCanvas}>
-					<Text>Music options here!</Text>
-					<AudioPlayer trackId={1} ></AudioPlayer>
-				</View>
+				<Header />
+				<ImageBackground style={styles.centreCanvas} source={require("../assets/monet-morning-on-the-seine.jpg")}>
+					<View style={styles.trackList}>
+						<Track
+							updateCurrentTrackId={getTrackIdFromTrackComponent} trackPath="../assets/heavy-rain-1.mp3"
+							trackId={0} trackName="Heavy Rain" trackDurationInSeconds={600}>
+						</Track>
+						<Track
+							updateCurrentTrackId={getTrackIdFromTrackComponent} trackPath="../assets/thunder-1.mp3"
+							trackId={1} trackName="Thunder" trackDurationInSeconds={300}>
+						</Track>
+						<Track
+							updateCurrentTrackId={getTrackIdFromTrackComponent} trackPath="../assets/gymnopedie-no-1-erik-satie.mp3"
+							trackId={2} trackName="Gymnopedie No. 1 (Erik Satie)" trackDurationInSeconds={238}>
+						</Track>
+					</View>
+					<Player trackId={currentTrackId} ></Player>
+				</ImageBackground>
 			</SafeAreaView>
 		</SafeAreaProvider>
 	);
@@ -38,25 +52,11 @@ const styles = StyleSheet.create(
 			backgroundColor: "#085b2dff"
 		},
 		centreCanvas: {
-			height: "80%",
-			backgroundColor: "#467946ff",
+			flex: 1,
 			alignItems: "center"
 		},
-		menuIcon: {
-			padding: 10
-		},
-		topMenu: {
-			flexDirection: "row"
-		},
-		topMenuIcon: {
-			padding: 10
-		},
-		shopIcon: {
-			flex: 5
-		},
-		bottomMenu: {
-			flexDirection: "row",
-			alignItems: "center"
+		trackList: {
+			margin: "10%"
 		}
 	}
 );
