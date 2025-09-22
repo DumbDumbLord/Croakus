@@ -14,7 +14,7 @@ const focusFailed = (props: Props) => {
 
     return (
         <SafeAreaProvider>
-            <SafeAreaView style={styles.background}>
+            <SafeAreaView edges={["top"]} style={styles.background}>
                 <Header />
                 <View style={styles.centreCanvas}>
                     <View style={styles.titleContainer}>
@@ -29,7 +29,7 @@ const focusFailed = (props: Props) => {
                     <View style={styles.returnFocusContainer}>
                         <Link href={{ pathname: "focusTimer", params: { seconds: secondsLeft, reminderToggle: String(reminderToggle) } }} asChild>
                             <Pressable style={styles.button}>
-                                <Text style={styles.stopFocusText}>Stop Focusing</Text>
+                                <Text style={styles.returnFocusText}>Back to Focus</Text>
                             </Pressable>
                         </Link>
                     </View>
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: "center"
     },
-    stopFocusText: {
+    returnFocusText: {
         color: 'white',
         fontWeight: 'bold',
         textAlign: 'center',

@@ -31,44 +31,39 @@ const focusTimer = (props: Props) => {
     };
 
     return (
-        <SafeAreaProvider>
-            <SafeAreaView style={styles.background}>
-                <Header />
-                <View style={styles.centreCanvas}>
-                    <View style={styles.countdownContainer}>
-                        {secondsLeft > 0 ? (
-                            <View>
-                                <Text style={styles.countdownDigits}>{formatTime(secondsLeft)}</Text>
-                                <Text style={styles.timerText}>Shh… In the pond of focus</Text>
-                            </View>
-                        ) : (
-                            <Text style={styles.timerText}>Finished Focusing!</Text>
-                        )}
+        <View style={styles.centreCanvas}>
+            <View style={styles.countdownContainer}>
+                {secondsLeft > 0 ? (
+                    <View>
+                        <Text style={styles.countdownDigits}>{formatTime(secondsLeft)}</Text>
+                        <Text style={styles.timerText}>Shh… In the pond of focus</Text>
                     </View>
+                ) : (
+                    <Text style={styles.timerText}>Finished Focusing!</Text>
+                )}
+            </View>
 
-                    <View style={styles.imageContainer}>
-                        <Image style={styles.image} source={require('../../assets/frogMeditating.jpeg')} />
-                    </View>
+            <View style={styles.imageContainer}>
+                <Image style={styles.image} source={require('../../assets/frogMeditating.jpeg')} />
+            </View>
 
-                    <View style={styles.stopFocusContainer}>
-                        <Pressable
-                            style={styles.button}
-                            onPress={() => {
-                                router.push({
-                                    pathname: "focusFailed",
-                                    params: {
-                                        seconds: secondsLeft,
-                                        reminderToggle: String(reminderToggle)
-                                    }
-                                });
-                            }}
-                        >
-                            <Text style={styles.stopFocusText}>Stop Focusing</Text>
-                        </Pressable>
-                    </View>
-                </View>
-            </SafeAreaView>
-        </SafeAreaProvider>
+            <View style={styles.stopFocusContainer}>
+                <Pressable
+                    style={styles.button}
+                    onPress={() => {
+                        router.push({
+                            pathname: "focusFailed",
+                            params: {
+                                seconds: secondsLeft,
+                                reminderToggle: String(reminderToggle)
+                            }
+                        });
+                    }}
+                >
+                    <Text style={styles.stopFocusText}>Stop Focusing</Text>
+                </Pressable>
+            </View>
+        </View>
     );
 };
 
@@ -97,7 +92,7 @@ const styles = StyleSheet.create(
             borderColor: "white"
         },
         stopFocusContainer: {
-            flex: 1,
+            flex: 0.75,
             justifyContent: "center"
         },
         stopFocusText: {
@@ -126,7 +121,7 @@ const styles = StyleSheet.create(
             color: "white",
         },
         imageContainer: {
-            flex: 1.5
+            flex: 1.25
         },
         image: {
             resizeMode: "contain",
