@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View, Image } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import LinearGradient from 'react-native-linear-gradient';
+import { LinearGradient } from 'expo-linear-gradient';
 
 import Header from "../../components/Header";
 import { PillDropdown } from "../../components/Dropdown";
@@ -25,25 +25,40 @@ const focusMenu = (props: Props) => {
 							<Text style={styles.popupText}>I'll keep swimming beside you</Text>
 
 							<View style={styles.durationArea}>
-								<View style={styles.durationPill}>
+								<LinearGradient
+									colors={["#CBDBC2", "#99B78899"]}
+									start={{ x: -0.25, y: 0 }}
+									end={{ x: 1, y: 1 }}
+									style={styles.durationPill}
+								>
 									<Text style={styles.popupText}>Hours</Text>
 									<PillDropdown
 										selectedValue={hours}
 										onValueChange={setHours}
 										options={Array.from({ length: 12 }, (_, i) => i)}
 									/>
-								</View>
+								</LinearGradient>
 
-								<View style={styles.durationPill}>
+								<LinearGradient
+									colors={["#CBDBC2", "#99B78899"]}
+									start={{ x: -0.25, y: 0 }}
+									end={{ x: 1, y: 1 }}
+									style={styles.durationPill}
+								>
 									<Text style={styles.popupText}>Minutes</Text>
 									<PillDropdown
 										selectedValue={minutes}
 										onValueChange={setMinutes}
 										options={Array.from({ length: 59 }, (_, i) => i)}
 									/>
-								</View>
+								</LinearGradient>
 
-								<View style={styles.durationPill}>
+								<LinearGradient
+									colors={["#CBDBC2", "#99B78899"]}
+									start={{ x: -0.25, y: 0 }}
+									end={{ x: 1, y: 1 }}
+									style={styles.durationPill}
+								>
 									<Text style={styles.popupText}>Break Reminders</Text>
 									<TouchableOpacity
 										style={styles.checkbox}
@@ -52,7 +67,7 @@ const focusMenu = (props: Props) => {
 										<Text style={styles.checkboxText}>{reminderToggle ? "✓"
 											: " "}</Text>
 									</TouchableOpacity>
-								</View>
+								</LinearGradient>
 							</View>
 
 							<Link href={{ pathname: "focusTimer", params: { seconds: (hours * 3600) + (minutes * 60), reminderToggle: String(reminderToggle) } }} asChild>
@@ -127,7 +142,7 @@ const styles = StyleSheet.create(
 			textAlign: 'center',
 			color: "#3E893E",
 			fontWeight: "bold",
-			fontSize: 28,
+			fontSize: 30,
 		},
 		popupText: {
 			fontSize: 17,
@@ -144,7 +159,7 @@ const styles = StyleSheet.create(
 			marginHorizontal: 10,
 			paddingHorizontal: 20,
 			marginVertical: 10,
-			borderRadius: 25,
+			borderRadius: 15,
 			alignItems: "center",
 			justifyContent: "space-between",
 			backgroundColor: "#CBDBC2",
@@ -157,7 +172,7 @@ const styles = StyleSheet.create(
 			backgroundColor: '#DFF3DD',
 			borderRadius: 10,
 			paddingVertical: 5,
-			width: 35,
+			width: 32.5,
 		},
 		checkboxText: {
 			fontSize: 16,
