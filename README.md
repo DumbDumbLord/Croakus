@@ -36,7 +36,7 @@
 - Basic navigation to all app features.  
 
 ### Focus Page
-- Start, pause, and quit functionality for the timer.  
+- Start, pause, and quit functionality for the timer.
 - Frog (dummy mascot) reacts to user staying in or leaving focus mode. 
 
 ### Music Page
@@ -60,7 +60,7 @@
 - **Focus Notification** 
 – Prompt user to go back to focus when distracted.
 - **App or Notification Blocking**
-– Limit user to access distraction applications.
+– Limit user access to distraction applications.
 - **Reward System**
 - Finalise end-of-timer celebration screen with frog + virtual gift confirmation.
 
@@ -79,3 +79,5 @@
 – Design and implement task completion state (greyed-out, auto-move to bottom).  
 
 ## Current Challenges
+- Audio player retains its information when the sounds are being played in the background
+- Difficult to keep the visual design perfectly consistent across pages
