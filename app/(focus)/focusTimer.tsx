@@ -47,7 +47,7 @@ const focusTimer = (props: Props) => {
             </View>
 
             <View style={styles.imageContainer}>
-                <Image style={styles.image} source={require('../../assets/frogMeditating.jpeg')} />
+                <Image style={styles.image} source={require('../../assets/FrogMeditating.jpeg')} />
             </View>
 
             <View style={styles.stopFocusContainer}>
