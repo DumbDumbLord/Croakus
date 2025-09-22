@@ -16,7 +16,7 @@ const focusMenu = (props: Props) => {
 
 	return (
 		<SafeAreaProvider>
-			<SafeAreaView style={styles.background}>
+			<SafeAreaView edges={["top"]} style={styles.background}>
 				<Header />
 				<View style={styles.centreCanvas}>
 					<View style={styles.centeredView}>
