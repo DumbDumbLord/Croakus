@@ -58,7 +58,7 @@
 
 ### Focus Page
 - **Focus Notification** 
-– Propmpt user to go back to focus when distracted.
+– Prompt user to go back to focus when distracted.
 - **App or Notification Blocking**
 – Limit user to access distraction applications.
 - **Reward System**
