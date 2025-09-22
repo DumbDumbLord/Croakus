@@ -1,9 +1,7 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View, Image } from "react-native";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import LinearGradient from 'react-native-linear-gradient';
+import { LinearGradient } from 'expo-linear-gradient';
 
-import Header from "../../components/Header";
 import useCountdown from "../../components/CountdownTimer";
 import { useRouter, useLocalSearchParams } from "expo-router";
 
@@ -31,7 +29,12 @@ const focusTimer = (props: Props) => {
     };
 
     return (
-        <View style={styles.centreCanvas}>
+        <LinearGradient
+            colors={["#55A369", "#659A48"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.centreCanvas}
+        >
             <View style={styles.countdownContainer}>
                 {secondsLeft > 0 ? (
                     <View>
@@ -44,7 +47,7 @@ const focusTimer = (props: Props) => {
             </View>
 
             <View style={styles.imageContainer}>
-                <Image style={styles.image} source={require('../../assets/FrogMeditating.jpeg')} />
+                <Image style={styles.image} source={require('../../assets/frogMeditating.jpeg')} />
             </View>
 
             <View style={styles.stopFocusContainer}>
@@ -75,7 +78,8 @@ const focusTimer = (props: Props) => {
                     </Text>
                 </Pressable>
             </View>
-        </View>
+
+        </LinearGradient>
     );
 };
 

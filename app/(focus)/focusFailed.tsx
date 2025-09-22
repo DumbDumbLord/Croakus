@@ -3,6 +3,7 @@ import React from 'react'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Header from '../../components/Header';
 import { Link, useLocalSearchParams } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 
 type Props = {}
 
@@ -16,7 +17,12 @@ const focusFailed = (props: Props) => {
         <SafeAreaProvider>
             <SafeAreaView edges={["top"]} style={styles.background}>
                 <Header />
-                <View style={styles.centreCanvas}>
+                <LinearGradient
+                    colors={["#55A369", "#659A48"]}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.centreCanvas}
+                >
                     <View style={styles.titleContainer}>
                         <Text style={styles.titleText}>You hopped away..! </Text>
                         <Text style={styles.subtitleText}>Come back, I'm lonely</Text>
@@ -33,7 +39,7 @@ const focusFailed = (props: Props) => {
                             </Pressable>
                         </Link>
                     </View>
-                </View>
+                </LinearGradient>
             </SafeAreaView>
         </SafeAreaProvider>
     );

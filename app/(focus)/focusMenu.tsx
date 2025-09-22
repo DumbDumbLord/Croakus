@@ -18,7 +18,12 @@ const focusMenu = (props: Props) => {
 		<SafeAreaProvider>
 			<SafeAreaView edges={["top"]} style={styles.background}>
 				<Header />
-				<View style={styles.centreCanvas}>
+				<LinearGradient
+					colors={["#55A369", "#659A48"]}
+					start={{ x: 0, y: 0 }}
+					end={{ x: 1, y: 1 }}
+					style={styles.centreCanvas}
+				>
 					<View style={styles.centeredView}>
 						<View style={styles.popup}>
 							<Text style={styles.popupTitle}>Set a Timer</Text>
@@ -77,8 +82,7 @@ const focusMenu = (props: Props) => {
 							</Link>
 						</View>
 					</View>
-
-				</View>
+				</LinearGradient>
 			</SafeAreaView>
 		</SafeAreaProvider>
 	);
