@@ -51,16 +51,28 @@ const focusTimer = (props: Props) => {
                 <Pressable
                     style={styles.button}
                     onPress={() => {
-                        router.push({
-                            pathname: "focusFailed",
-                            params: {
-                                seconds: secondsLeft,
-                                reminderToggle: String(reminderToggle)
-                            }
-                        });
+                        if (secondsLeft > 0) {
+                            router.push({
+                                pathname: "focusFailed",
+                                params: {
+                                    seconds: secondsLeft,
+                                    reminderToggle: String(reminderToggle)
+                                }
+                            });
+                        } else {
+                            router.push({
+                                pathname: "/"
+                            });
+                        }
                     }}
                 >
-                    <Text style={styles.stopFocusText}>Stop Focusing</Text>
+                    <Text style={styles.stopFocusText}>
+                        {secondsLeft > 0 ? (
+                            "Stop Focusing"
+                        ) : (
+                            "Home"
+                        )}
+                    </Text>
                 </Pressable>
             </View>
         </View>
