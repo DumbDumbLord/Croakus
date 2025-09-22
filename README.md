@@ -2,6 +2,20 @@
 
 ## App Rationale and Features
 
+### Home Page
+- Central hub featuring the frog mascot.  
+- Overview of progress, rewards collected, and upcoming tasks.  
+- Entry point to focus mode, planner, break activities, and music.
+
+### Focus Page
+- **Focus Timer** – Start, pause, or quit focus sessions with custom durations.  
+- **Frog Companion** – The frog works alongside the user, reacting positively when they stay focused and becoming sad if distracted.  
+- **Break Reminders** – Optional prompts to take short breaks during long sessions. 
+
+### Music Page
+- **Focus Sound** – Play background music to aid focus or relaxation.  
+- **Sound Library** - Choose desired sound for focus from the library.  
+
 ### Break Page
 - **Break Reminder**
 – Motion detection prompts the user to take breaks if inactive.
@@ -18,6 +32,16 @@
 
 ## Currently Functioning
 
+### Home Page
+- Basic navigation to all app features.  
+
+### Focus Page
+- Start, pause, and quit functionality for the timer.  
+- Frog (dummy mascot) reacts to user staying in or leaving focus mode. 
+
+### Music Page
+- Placeholder screen with sound player (library not yet implemented).  
+
 ### Break Page
 - Break reminder with predefined break activities recommendation.
 
@@ -28,11 +52,30 @@
 
 ## TODO Items
 
+### Home Page
+- **Balanced Life Statistic**
+– Show frog mascot with rewards collected and statistics, indicating balanced life.
+
+### Focus Page
+- **Focus Notification** 
+– Propmpt user to go back to focus when distracted.
+- **App or Notification Blocking**
+– Limit user to access distraction applications.
+- **Reward System**
+- Finalise end-of-timer celebration screen with frog + virtual gift confirmation.
+
+### Music Page
+- **Music Library**
+– Design music library selection and integration with sessions.
+
 ### Break Page
 - **Motion Sensor** 
 – Detect user inactivity during focus time using motion sensor.
 - **Geo Location**
 – Give break activities suggestion based on user's current location.
 
+### Planner Page
+- **Task Completion State**
+– Design and implement task completion state (greyed-out, auto-move to bottom).  
 
 ## Current Challenges
