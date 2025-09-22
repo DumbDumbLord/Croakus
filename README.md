@@ -76,7 +76,10 @@
 
 ### Planner Page
 - **Task Completion State**
-– Design and implement task completion state (greyed-out, auto-move to bottom).  
+– Design and implement task completion state (greyed-out, auto-move to bottom).
+
+### Settings Page
+- Determine what users may want to customise about the app, and implement these as settings that can be changed
 
 ## Current Challenges
 - Audio player retains its information when the sounds are being played in the background
