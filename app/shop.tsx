@@ -14,8 +14,10 @@ const settings = (props: Props) => {
 			<SafeAreaView style={styles.background}>
 				<Header />
 				<View style={styles.centreCanvas}>
-					<Text>Settings page, to do</Text>
-					<Image style={{height: "50%", width: "50%"}} source={require("../assets/under-construction.png")} />
+					<Text>Frog avatar to go here</Text>
+				</View>
+				<View style={styles.shopCanvas}>
+					<Text>Shop area to go here</Text>
 				</View>
 			</SafeAreaView>
 		</SafeAreaProvider>
@@ -33,6 +35,11 @@ const styles = StyleSheet.create(
 			backgroundColor: "#085b2dff"
 		},
 		centreCanvas: {
+			flex: 1,
+			backgroundColor: "#BFD8BF",
+			alignItems: "center"
+		},
+		shopCanvas: {
 			flex: 1,
 			backgroundColor: "#467946ff",
 			alignItems: "center"
