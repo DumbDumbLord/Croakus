@@ -17,12 +17,11 @@ const Header = (props: Props) => {
     if (props.variant === "home") {
         return (
             <View style={styles.topMenu}>
-                <Ionicons style={[styles.menuIcon, styles.shopIcon]} color={mushroomStalkColour} name="cart" size={topMenuIconSize} />
-                <Link style={styles.menuIcon} href="/music">
-                    <Ionicons color={mushroomStalkColour} name="volume-high" size={topMenuIconSize} />
+                <Link style={styles.menuIcon} href="/shop">
+                    <Ionicons style={styles.menuIcon} color={mushroomStalkColour} name="cart" size={topMenuIconSize} />
                 </Link>
-                <Link style={styles.menuIcon} href="/settings">
-                    <Ionicons style={styles.menuIcon} color={mushroomStalkColour} name="settings-sharp" size={topMenuIconSize} />
+                <Link style={[styles.menuIcon, styles.shopIcon]} href="/music">
+                    <Ionicons color={mushroomStalkColour} name="volume-high" size={topMenuIconSize} />
                 </Link>
             </View>
         );
@@ -48,13 +47,13 @@ const styles = StyleSheet.create(
             justifyContent: "center",
         },
         menuIcon: {
-            padding: 10,
+            padding: 12,
         },
         topMenu: {
             flexDirection: "row",
         },
         shopIcon: {
-            flex: 5,
+            marginLeft: "auto",
         },
     }
 );
