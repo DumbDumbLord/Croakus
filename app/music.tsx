@@ -1,8 +1,9 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { StyleSheet, View, ImageBackground } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import Player from "../components/Player";
 import Track from "../components/Track";
+import { AnimatedSprite, getFrames, type AnimatedSpriteType } from '@darrench3140/react-native-sprite-sheet'
 
 import Header from "../components/Header";
 
@@ -15,6 +16,7 @@ const music = (props: Props) => {
 	function getTrackIdFromTrackComponent(id: number) {
 		updateCurrentTrackId(id);
 	};
+	const animatedRef = useRef<AnimatedSpriteType>(null);
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
@@ -34,7 +36,28 @@ const music = (props: Props) => {
 							trackId={2} trackName="Gymnopedie No. 1 (Erik Satie)" trackDurationInSeconds={238}>
 						</Track>
 					</View>
-					<Player trackId={currentTrackId} ></Player>
+					<View style={styles.playerAndFrog}>
+						<AnimatedSprite
+							ref={animatedRef}
+							source={require("../assets/sprites/musicalFrog.png")}
+							spriteSheetSize={{ width: 320, height: 320 }}
+							size={{ width: 80, height: 80 }}
+							offset={{
+								x: 0,
+								y: -40
+							}}
+							columnRowMapping={[2, 2]}
+							// frameSize={{ width: 128, height: 128 }}
+							defaultAnimationName="dancing"
+							animations={{
+								dancing: getFrames(0, 4)
+							}}
+							inLoop={true}
+							fps={4}
+							autoPlay={true}
+						/>
+						<Player trackId={currentTrackId} ></Player>
+					</View>
 				</ImageBackground>
 			</SafeAreaView>
 		</SafeAreaProvider>
@@ -57,6 +80,12 @@ const styles = StyleSheet.create(
 		},
 		trackList: {
 			margin: "10%"
+		},
+		playerAndFrog: {
+			flexDirection: "row",
+			marginTop: "auto",
+			marginLeft: "5%",
+			marginRight: "5%"
 		}
 	}
 );
