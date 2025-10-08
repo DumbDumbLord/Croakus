@@ -17,9 +17,6 @@ const mushroomStalkColour: string = "#ece4dbff"
 
 const index = (props: Props) => {
 	const animatedRef = useRef<AnimatedSpriteType>(null);
-	const imgSrcs = [
-		require("../assets/sprites/dancingFrog.png")
-	];
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
