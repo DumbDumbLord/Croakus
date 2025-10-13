@@ -27,11 +27,9 @@ const Header = (props: Props) => {
         );
     }
     return (
-        <View style={styles.topMenu}>
-            <Link href="/" asChild>
-                <Pressable style={styles.menuIcon}>
-                    <Entypo name="home" size={topMenuIconSize} color={mushroomStalkColour} />
-                </Pressable>
+        <View style={[styles.topMenu, styles.menuIcon]}>
+            <Link href="../">
+                <Entypo name="home" size={topMenuIconSize} color={mushroomStalkColour} />
             </Link>
         </View>
     )
