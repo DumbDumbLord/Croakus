@@ -377,7 +377,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: "stretch",
     justifyContent: "center",
-    backgroundColor: "#E6F1E6",
+    backgroundColor: "#085b2dff",
   },
   centreCanvas: {
     flex: 1,

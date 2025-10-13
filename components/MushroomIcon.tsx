@@ -29,7 +29,9 @@ const mushroomStalkColour: string = "#ece4dbff";
 const styles = StyleSheet.create(
 	{
 		mushroomIcon: {
-			flex: 1
+			flex: 1,
+			marginLeft: "2%",
+			marginRight: "2%"
 		},
 		cap: {
 			borderTopLeftRadius: 32,
