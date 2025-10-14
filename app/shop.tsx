@@ -31,6 +31,12 @@ type ItemProps = {
 			itemType: "hat",
 			imgSrcWorn: require("../assets/shopItems/wizardHatWorn.png"),
 			imgSrcPreview: require("../assets/shopItems/wizardHatPreview.png")
+		},
+		{
+			itemName: "Duck Boots",
+			itemType: "shoes",
+			imgSrcWorn: require("../assets/shopItems/duckBootsWorn.png"),
+			imgSrcPreview: require("../assets/shopItems/duckBootsPreview.png")
 		}
 	];
 
@@ -40,18 +46,29 @@ const shop = (props: Props) => {
 			<Image style={styles.shopItemImage} source={props.imgSrcPreview}></Image>
 			<View>
 				<Text style={styles.shopItemLabel}>{props.itemName}</Text>
-				<Text onPress={() => updateWornItem(props)} style={styles.tryOnButton}>Try it on!</Text>
+				<Text onPress={
+					() => {
+						if (props.itemType === "hat") {
+							updateHat(props)
+						}
+						if (props.itemType === "shoes") {
+							updateShoes(props)
+						}
+					}
+				} style={styles.tryOnButton}>Try it on!</Text>
 			</View>
 		</View>
 	);
 	const animatedRef = useRef<AnimatedSpriteType>(null);
-	const [selectedItem, updateWornItem] = useState({});
+	const [selectedHat, updateHat] = useState({});
+	const [selectedShoes, updateShoes] = useState({});
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
 				<Header />
 				<View style={styles.centreCanvas}>
-					<Image style={styles.shopItemWorn} source={selectedItem.imgSrcWorn}></Image>
+					<Image style={styles.shopItemWorn} source={selectedHat.imgSrcWorn}></Image>
+					<Image style={styles.shopItemWorn} source={selectedShoes.imgSrcWorn}></Image>
 					<AnimatedSprite
 						ref={animatedRef}
 						source={require("../assets/sprites/dancingFrog.png")}
