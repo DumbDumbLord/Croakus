@@ -26,7 +26,7 @@ const ReminderPage = () => {
                 <View style={styles.imageContainer}>
                     <AnimatedSprite
 						ref={animatedRef}
-						source={require("../../assets/sprites/dancingFrog.png")}
+						source={require("../../assets/sprites/strechingFrog.png")}
 						spriteSheetSize={{ width: 1024, height: 1024 }}
 						size={{ width: 350, height: 350 }}
 						// offset={offset}
@@ -34,7 +34,7 @@ const ReminderPage = () => {
 						// frameSize={{ width: 128, height: 128 }}
 						defaultAnimationName="dancing"
 						animations={{
-							dancing: getFrames(0, 4)
+							dancing: getFrames(0, 3)
 						}}
 						inLoop={true}
 						fps={4}
