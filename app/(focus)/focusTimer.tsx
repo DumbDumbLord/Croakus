@@ -1,15 +1,17 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Pressable, StyleSheet, Text, View, Image } from "react-native";
 import { LinearGradient } from 'expo-linear-gradient';
 
 import useCountdown from "../../components/CountdownTimer";
 import { useRouter, useLocalSearchParams } from "expo-router";
+import { AnimatedSprite, AnimatedSpriteType, getFrames } from "@darrench3140/react-native-sprite-sheet";
 
 type Props = {};
 
 const focusTimer = (props: Props) => {
     const params = useLocalSearchParams();
     const router = useRouter();
+    const animatedRef = useRef<AnimatedSpriteType>(null);
 
     const initialSeconds: number = params.seconds ? parseInt(params.seconds as string) : 0;
     const reminderToggle: boolean = params.reminderToggle === 'true';
@@ -47,7 +49,42 @@ const focusTimer = (props: Props) => {
             </View>
 
             <View style={styles.imageContainer}>
-                <Image style={styles.image} source={require('../../assets/frogMeditating.jpeg')} />
+                {secondsLeft > 0 ? (
+                    <AnimatedSprite
+                        ref={animatedRef}
+                        source={require("../../assets/sprites/thinkingFrog.png")}
+                        spriteSheetSize={{ width: 1024, height: 1024 }}
+                        size={{ width: 350, height: 350 }}
+                        // offset={offset}
+                        columnRowMapping={[2, 2]}
+                        // frameSize={{ width: 128, height: 128 }}
+                        defaultAnimationName="dancing"
+                        animations={{
+                            dancing: getFrames(0, 4)
+                        }}
+                        inLoop={true}
+                        fps={5}
+                        autoPlay={true}
+                    />
+                ) : (
+                    <AnimatedSprite
+                        ref={animatedRef}
+                        source={require("../../assets/sprites/confettiFrog.png")}
+                        spriteSheetSize={{ width: 1024, height: 1024 }}
+                        size={{ width: 350, height: 350 }}
+                        // offset={offset}
+                        columnRowMapping={[2, 2]}
+                        // frameSize={{ width: 128, height: 128 }}
+                        defaultAnimationName="dancing"
+                        animations={{
+                            dancing: getFrames(0, 4)
+                        }}
+                        inLoop={true}
+                        fps={5}
+                        autoPlay={true}
+                    />
+                )}
+            {/* <Image style={styles.image} source={require('../../assets/frogMeditating.jpeg')} /> */}
             </View>
 
             <View style={styles.stopFocusContainer}>
