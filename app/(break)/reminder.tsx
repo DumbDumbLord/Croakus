@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useRef } from "react";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "../../components/Header";
@@ -6,12 +6,14 @@ import ItemCard from "../../components/ItemCard";
 
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Link, useRouter } from "expo-router";
+import { AnimatedSprite, AnimatedSpriteType, getFrames } from "@darrench3140/react-native-sprite-sheet";
 
 const cardIconSize = 20;
 const cardIconColour = "#3E893E"
 
 const ReminderPage = () => {
     const router = useRouter();
+    const animatedRef = useRef<AnimatedSpriteType>(null);
 
     return (
         <SafeAreaView style={styles.background}>
@@ -22,7 +24,22 @@ const ReminderPage = () => {
                     <Text style={styles.subtitle}>Time to stretch those legs</Text>
                 </View>
                 <View style={styles.imageContainer}>
-                    <Image style={styles.image} source={require('../../assets/dancing-frog.png')} />
+                    <AnimatedSprite
+						ref={animatedRef}
+						source={require("../../assets/sprites/dancingFrog.png")}
+						spriteSheetSize={{ width: 1024, height: 1024 }}
+						size={{ width: 350, height: 350 }}
+						// offset={offset}
+						columnRowMapping={[2, 2]}
+						// frameSize={{ width: 128, height: 128 }}
+						defaultAnimationName="dancing"
+						animations={{
+							dancing: getFrames(0, 4)
+						}}
+						inLoop={true}
+						fps={4}
+						autoPlay={true}
+					/>
                 </View>
                 <View style={styles.cardContainer}>
                     <Text style={styles.cardTitle}>Need break ideas?</Text>
@@ -73,7 +90,9 @@ const styles = StyleSheet.create({
         backgroundColor: "#467946ff",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: 6,
+        paddingVertical: 16,
+        paddingHorizontal: 6,
+
     },
     titleContainer: {
         alignItems: "center",
@@ -92,11 +111,7 @@ const styles = StyleSheet.create({
         letterSpacing: 2,
     },
     imageContainer: {
-        height: 230,
-    },
-    image: {
-        resizeMode: "contain",
-        height: "100%"
+        
     },
     buttonPrimary: {
         color: "white",
