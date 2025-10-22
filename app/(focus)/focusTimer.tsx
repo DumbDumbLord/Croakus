@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import { Pressable, StyleSheet, Text, View, Image } from "react-native";
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -9,15 +9,46 @@ import { formatTime } from "../../utils/timer";
 
 type Props = {};
 
-const focusTimer = (props: Props) => {
+const BREAK_INTERVAL = 10 * 1; // 50 minutes
+const BREAK_DURATION = 15 * 1; // 15 minutes break
+
+const focusTimer = () => {
     const params = useLocalSearchParams();
     const router = useRouter();
     const animatedRef = useRef<AnimatedSpriteType>(null);
+    const lastBreakTimeRef = useRef<number>(0);
 
     const initialSeconds: number = params.seconds ? parseInt(params.seconds as string) : 0;
     const reminderToggle: boolean = params.reminderToggle === 'true';
 
     const secondsLeft = useCountdown(initialSeconds);
+
+    // Track elapsed time for break reminders every 50 minutes
+    useEffect(() => {
+        if (secondsLeft <= 0 || !reminderToggle) return;
+
+        const elapsed = initialSeconds - secondsLeft;
+        const minutesElapsed = Math.floor(elapsed / 60);
+
+        // Check if 50 minutes have passed since last break
+        // if (minutesElapsed > 0 && minutesElapsed % BREAK_INTERVAL === 0 && minutesElapsed !== lastBreakTimeRef.current) {
+        if (elapsed > 0 && elapsed % BREAK_INTERVAL === 0 && elapsed !== lastBreakTimeRef.current) {
+            // lastBreakTimeRef.current = minutesElapsed;
+            lastBreakTimeRef.current = elapsed;
+// 
+
+            // Redirect to reminder page with remaining time
+            router.replace({
+                pathname: "/reminder",
+                params: {
+                    seconds: BREAK_DURATION,
+                    source: "/focusTimer",
+                    secondsLeft: secondsLeft,
+                    reminderToggle: String(reminderToggle)
+                }
+            });
+        }
+    }, [secondsLeft, initialSeconds, reminderToggle, router]);
 
     return (
         <LinearGradient
@@ -43,7 +74,7 @@ const focusTimer = (props: Props) => {
                         ref={animatedRef}
                         source={require("../../assets/sprites/thinkingFrog.png")}
                         spriteSheetSize={{ width: 1024, height: 1024 }}
-                        size={{ width: 350, height: 350 }}
+                        size={{ width: 320, height: 320 }}
                         // offset={offset}
                         columnRowMapping={[2, 2]}
                         // frameSize={{ width: 128, height: 128 }}
@@ -60,7 +91,7 @@ const focusTimer = (props: Props) => {
                         ref={animatedRef}
                         source={require("../../assets/sprites/confettiFrog.png")}
                         spriteSheetSize={{ width: 1024, height: 1024 }}
-                        size={{ width: 350, height: 350 }}
+                        size={{ width: 320, height: 320 }}
                         // offset={offset}
                         columnRowMapping={[2, 2]}
                         // frameSize={{ width: 128, height: 128 }}

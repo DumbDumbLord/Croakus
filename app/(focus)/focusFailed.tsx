@@ -35,7 +35,7 @@ const focusFailed = (props: Props) => {
                             ref={animatedRef}
                             source={require("../../assets/sprites/cryingFrog.png")}
                             spriteSheetSize={{ width: 1024, height: 1024 }}
-                            size={{ width: 350, height: 350 }}
+                            size={{ width: 320, height: 320 }}
                             // offset={offset}
                             columnRowMapping={[1, 1]}
                             // frameSize={{ width: 128, height: 128 }}

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { FlatList, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { FlatList, Image, Pressable, StyleSheet, Text, View, Linking, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "../../components/Header";
 import ItemCard from "../../components/ItemCard";
@@ -22,12 +22,118 @@ const breakOptions = [
         type: WALK,
     },
     {
-        text: "Listen to calming sounds for a quick mood boost",
+        text: "Calming sounds for a mood boost",
         type: MUSIC,
     },
     {
         text: "Nearby Cafe recommendations",
         type: CAFE,
+    },
+];
+const GOOGLE_MAPS_API_KEY = "AIzaSyAWaI26uVLZbUj5KK8XIq5f22tfnW4ew9M";
+
+const PLACES = [
+    {
+        "business_status": "OPERATIONAL",
+        "distance": 1.969667941617901,
+        "geometry": {
+            "location": [Object
+            ],
+            "viewport": [Object
+            ]
+        },
+        "icon": "https://maps.gstatic.com/mapfiles/place_api/icons/v1/png_71/park-71.png",
+        "icon_background_color": "#4DB546",
+        "icon_mask_base_uri": "https://maps.gstatic.com/mapfiles/place_api/icons/v2/tree_pinlet",
+        "name": "Lafayette Park",
+        "opening_hours": {
+            "open_now": false
+        },
+        "photos": [
+            [Object
+            ]
+        ],
+        "place_id": "ChIJC3O0GsGAhYAR4JK4ut4xPsM",
+        "plus_code": {
+            "compound_code": "QHRC+MX Pacific Heights, San Francisco, CA, USA",
+            "global_code": "849VQHRC+MX"
+        },
+        "rating": 4.7,
+        "reference": "ChIJC3O0GsGAhYAR4JK4ut4xPsM",
+        "scope": "GOOGLE",
+        "types": [
+            "tourist_attraction",
+            "park",
+            "point_of_interest",
+            "establishment"
+        ],
+        "user_ratings_total": 2651,
+        "vicinity": "Gough St &, Washington Street, San Francisco"
+    },
+    {
+        "business_status": "OPERATIONAL",
+        "distance": 1.6951180654152422,
+        "geometry": {
+            "location": [Object
+            ],
+            "viewport": [Object
+            ]
+        },
+        "icon": "https://maps.gstatic.com/mapfiles/place_api/icons/v1/png_71/park-71.png",
+        "icon_background_color": "#4DB546",
+        "icon_mask_base_uri": "https://maps.gstatic.com/mapfiles/place_api/icons/v2/tree_pinlet",
+        "name": "Washington Square",
+        "opening_hours": {
+            "open_now": false
+        },
+        "photos": [
+            [Object
+            ]
+        ],
+        "place_id": "ChIJoYiOqfGAhYAR8J-KiogVyCQ",
+        "plus_code": {
+            "compound_code": "RH2Q+8W North Beach, San Francisco, CA, USA",
+            "global_code": "849VRH2Q+8W"
+        },
+        "rating": 4.5,
+        "reference": "ChIJoYiOqfGAhYAR8J-KiogVyCQ",
+        "scope": "GOOGLE",
+        "types": [
+            "tourist_attraction",
+            "park",
+            "point_of_interest",
+            "establishment"
+        ],
+        "user_ratings_total": 5236,
+        "vicinity": "Filbert St & Stockton Street, San Francisco"
+    },
+    {
+        "business_status": "CLOSED_TEMPORARILY",
+        "distance": 1.2185027632357819,
+        "geometry": {
+            "location": [Object
+            ],
+            "viewport": [Object
+            ]
+        },
+        "icon": "https://maps.gstatic.com/mapfiles/place_api/icons/v1/png_71/park-71.png",
+        "icon_background_color": "#4DB546",
+        "icon_mask_base_uri": "https://maps.gstatic.com/mapfiles/place_api/icons/v2/tree_pinlet",
+        "name": "Fountain Leasing LLC",
+        "permanently_closed": true,
+        "place_id": "ChIJb3G2aGGAhYARvBKG2yaPqd4",
+        "plus_code": {
+            "compound_code": "QJV3+M3 Financial District, San Francisco, CA, USA",
+            "global_code": "849VQJV3+M3"
+        },
+        "reference": "ChIJb3G2aGGAhYARvBKG2yaPqd4",
+        "scope": "GOOGLE",
+        "types": [
+            "park",
+            "point_of_interest",
+            "establishment"
+        ],
+        "vicinity": "50 California Street, San Francisco"
     },
 ];
 
@@ -43,7 +149,8 @@ const ReminderPage = () => {
     const animatedRef = useRef<AnimatedSpriteType>(null);
     const [isShowParks, setIsShowParks] = useState(false);
     const [isShowCafe, setIsShowCafe] = useState(false);
-    const [places, setPlaces] = useState<Place[]>([]);
+    const [places, setPlaces] = useState<{}[]>([]);
+    const [isLoading, setIsLoading] = useState(false);
     const [permission, setPermission] = useState<
         "granted" | "denied" | "undetermined"
     >("undetermined");
@@ -54,7 +161,7 @@ const ReminderPage = () => {
 
     const params = useLocalSearchParams();
 
-    const initialSeconds: number = params.seconds ? parseInt(params.seconds as string) : 10;
+    const initialSeconds: number = params.seconds ? parseInt(params.seconds as string) : 900;
     const source: string = (params.source ?? "/") as string;
     const focusSecondsLeft: number = params.secondsLeft ? parseInt(params.secondsLeft as string) : 0;
     const reminderToggle = params.reminderToggle === 'true';
@@ -63,53 +170,164 @@ const ReminderPage = () => {
 
     useEffect(() => {
         if (secondsLeft === 0) {
-            router.push({
+            router.replace({
                 pathname: source,
                 params: {
-                    seconds: focusSecondsLeft, 
-                    reminderToggle: String(reminderToggle) 
+                    seconds: focusSecondsLeft,
+                    reminderToggle: String(reminderToggle)
                 }
             });
-        return;
         }
-    }, [secondsLeft]);
+    }, [secondsLeft, router, source, focusSecondsLeft, reminderToggle]);
 
-    const requestAndGet = async () => {
+    useEffect(() => {     
+        // if (isShowParks || isShowCafe) {
+        //     requestAndGetLocation();
+        // }   
+        setPlaces(PLACES);
+    }, [isShowParks, isShowCafe]);
+
+    const requestAndGetLocation = async () => {
         setError(null);
-        const { status } = await Location.requestForegroundPermissionsAsync();
-        setPermission(status);
-        if (status !== "granted") {
-        setError("Permission to access location was denied");
-        return;
-        }
-        const current = await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.Balanced,
-        });
-        setLoc(current);
+        setIsLoading(true);
         try {
-        const parts = await Location.reverseGeocodeAsync({
-            latitude: current.coords.latitude,
-            longitude: current.coords.longitude,
-        });
-        if (parts && parts[0]) {
-            const p = parts[0];
-            const line = [p.name, p.city, p.region, p.country]
-            .filter(Boolean)
-            .join(", ");
-            setAddress(line || null);
+            const { status } = await Location.requestForegroundPermissionsAsync();
+            setPermission(status);
+            console.log("permission: ", status);
+            if (status !== "granted") {
+                setError("Permission to access location was denied");
+                setIsLoading(false);
+                return;
+            }
+            console.log("1111", status)
+            const current = await Location.getCurrentPositionAsync({
+                accuracy: Location.Accuracy.Balanced,
+            });
+            console.log("2222", current)
+            await fetchNearbyParks({
+                latitude: current.coords.latitude,
+                longitude: current.coords.longitude,
+            });
+        } catch (error) {
+            console.error("Error getting location:", error);
+            setError("Failed to get location");
+        } finally {
+            setIsLoading(false);
         }
-        } catch {}
+    }
+
+    const fetchNearbyParks = async ({ latitude, longitude }) => {
+        const radius = 5000; // 5 kilometers
+        const type = isShowParks ? 'park' : 'cafe';
+        // Note: This may have CORS issues in web browsers.
+        // For production, use a backend proxy server.
+        const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${latitude},${longitude}&radius=${radius}&type=${type}&key=${GOOGLE_MAPS_API_KEY}`;
+        console.log("3333")
+        try {
+            const response = await fetch(url);
+            console.log("response: ", response);
+
+            const text = await response.text();
+            console.log("response text: ", text);
+
+            const json = JSON.parse(text);
+            console.log("5555")
+            if (json.results) {
+                const parksWithDistance = json.results
+                    .map(park => {
+                        const parkLocation = {
+                            latitude: park.geometry.location.lat,
+                            longitude: park.geometry.location.lng,
+                        };
+                        const distance = haversineDistance({ latitude, longitude }, parkLocation);
+                        return { ...park, distance };
+                    })
+                    .sort((a, b) => a.distance - b.distance)
+                    .slice(0, 3);
+                setPlaces(parksWithDistance);
+                console.log(parksWithDistance);
+            } else {
+                setError(json.error_message || json.status || 'No parks found or API error.');
+            }
+        } catch (err) {
+            setError('Failed to fetch parks. Check network connection or CORS proxy.');
+            console.error(err);
+        } finally {
+        }
+    }
+
+    const haversineDistance = (coords1, coords2) => {
+        const toRad = (x) => (x * Math.PI) / 180;
+        const R = 6371; // Earth radius in km
+
+        const dLat = toRad(coords2.latitude - coords1.latitude);
+        const dLon = toRad(coords2.longitude - coords1.longitude);
+        const lat1 = toRad(coords1.latitude);
+        const lat2 = toRad(coords2.latitude);
+
+        const a =
+            Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.sin(dLon / 2) * Math.sin(dLon / 2) * Math.cos(lat1) * Math.cos(lat2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        const d = R * c;
+        return d;
+    };
+
+    const openDirections = async (parkLocation) => {
+        const { lat, lng } = parkLocation;
+
+        // Try to open in Google Maps app first
+        const scheme = Platform.select({
+            ios: 'comgooglemaps://',
+            android: 'google.navigation:',
+        });
+
+        console.log("location:", parkLocation);
+
+        const googleMapsUrl = Platform.select({
+            ios: `comgooglemaps://?daddr=${lat},${lng}&directionsmode=walking`,
+            android: `google.navigation:q=${lat},${lng}&mode=w`,
+        });
+
+        const webUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`;
+
+        try {
+            // Check if Google Maps app is installed
+            const supported = await Linking.canOpenURL(googleMapsUrl);
+
+            if (supported) {
+                // Open in Google Maps app
+                await Linking.openURL(googleMapsUrl);
+            } else {
+                // Fallback to web browser
+                await Linking.openURL(webUrl);
+            }
+        } catch (error) {
+            console.error('Error opening directions:', error);
+            // Final fallback to web URL
+            await Linking.openURL(webUrl);
+        }
     };
 
     const renderCards = () => {
         if (!isShowParks && !isShowCafe) {
-            return <View style={styles.cardContainer}>
-                <Text style={styles.cardTitle}>Need break ideas?</Text>
-                <FlatList
-                    data={breakOptions}
-                    contentContainerStyle={{ paddingVertical: 8 }}
-                    renderItem={({ item }) => (
-                        <ItemCard>
+            const getItemIcon = (itemType: string) => {
+                if (itemType === WALK) {
+                    return "leaf";
+                }
+                if (itemType === MUSIC) {
+                    return "musical-notes";
+                }
+                if (itemType === CAFE) {
+                    return "cafe";
+                }
+            }
+
+            return (
+                <View style={[styles.cardContainer, styles.cardContainerCenter]}>
+                    <Text style={styles.cardTitle}>Need break ideas?</Text>
+                    {breakOptions.map((item) => (
+                        <ItemCard key={item.type}>
                             <Pressable onPress={() => {
                                 if (item.type === WALK) {
                                     setIsShowParks(true);
@@ -120,58 +338,69 @@ const ReminderPage = () => {
                                         pathname: "/music",
                                     })
                                     return
-                                } 
+                                }
                                 if (item.type === CAFE) {
                                     setIsShowCafe(true);
                                     return;
                                 }
                             }}>
                                 <View style={styles.itemCard}>
-                                    <Ionicons name="leaf" style={styles.cardIcon} size={cardIconSize} color={cardIconColour} />
+                                    <Ionicons name={`${getItemIcon(item.type)}`} style={styles.cardIcon} size={cardIconSize} color={cardIconColour} />
                                     <Text style={styles.cardText}>{item.text}</Text>
                                 </View>
                             </Pressable>
                         </ItemCard>
-                    )}
-                />
-                {/* <ItemCard>
-                    <View style={styles.itemCard}>
-                        <Ionicons name="leaf" style={styles.cardIcon} size={cardIconSize} color={cardIconColour} />
-                        <Text style={styles.cardText}>Need some air? Go for a walk!</Text>
-                    </View>
-                </ItemCard>
-                <ItemCard>
-                    <Link href="../music">
-                        <View style={styles.itemCard}>
-                            <Ionicons name="musical-notes" style={styles.cardIcon} size={cardIconSize} color={cardIconColour} />
-                            <Text style={styles.cardText}>Listen to calming sounds for a quick mood boost</Text>
-                        </View>
-                    </Link>
-                </ItemCard>
-                <ItemCard>
-                    <View style={styles.itemCard}>
-                        <Ionicons name="cafe" style={styles.cardIcon} size={cardIconSize} color={cardIconColour} />
-                        <Text style={styles.cardText}>Nearby Cafe recommendations</Text>
-                    </View>
-                </ItemCard> */}
-            </View>
+                    ))}
+                </View>
+            )
         }
 
         if (isShowParks || isShowCafe) {
             return <View style={styles.cardContainer}>
                 <Text style={styles.cardTitle}>{isShowParks ? "Walk Recommendations" : "Cafe Recommendations"}</Text>
-                <FlatList
+                {isLoading ? (
+                    // Loading skeleton
+                    <>
+                        {[1, 2, 3].map((i) => (
+                            <ItemCard key={`skeleton-${i}`}>
+                                <View style={styles.itemCardPlace}>
+                                    <View style={[styles.skeleton, styles.skeletonTitle, styles.cardTextMargin]} />
+                                    <View style={[styles.skeleton, styles.skeletonText, styles.cardTextMargin]} />
+                                    <View style={[styles.skeleton, styles.skeletonText, styles.cardTextMargin]} />
+                                    <View style={[styles.skeleton, styles.skeletonButton]} />
+                                </View>
+                            </ItemCard>
+                        ))}
+                    </>
+                ) : (
+                    places.map((item, index) => (
+                        <ItemCard key={item.place_id || index}>
+                            <View style={styles.itemCardPlace}>
+                                <Text style={[styles.cardSubtitle, styles.cardTextMargin]}>{`${item.name} (${Number(item.distance).toFixed(2)} km)`}</Text>
+                                <Text style={[styles.cardTextPlace, styles.cardTextMargin]}>
+                                    <Ionicons name="star" style={styles.star}/>
+                                    {item.rating ? `${item.rating} (${item.user_ratings_total})` : "-"}
+                                </Text>
+                                <Text style={[styles.cardTextPlace, styles.cardTextMargin]}>{item?.vicinity ?? ""}</Text>
+                                <Pressable onPress={() => openDirections(item.geometry.location)}>
+                                    <Text style={styles.direction}>Get Directions</Text>
+                                </Pressable>
+                            </View>
+                        </ItemCard>
+                    ))
+                )}
+                {/* <FlatList
                     data={places}
                     contentContainerStyle={{ paddingVertical: 8 }}
                     renderItem={({ item }) => (
                         <ItemCard>
                             <View style={styles.itemCard}>
                                 <Ionicons name="leaf" style={styles.cardIcon} size={cardIconSize} color={cardIconColour} />
-                                <Text style={styles.cardText}>{item.description}</Text>
+                                <Text style={styles.cardText}>{item?.description ?? ""}</Text>
                             </View>
                         </ItemCard>
                     )}
-                />
+                /> */}
                 {/* <ItemCard>
                     <View style={styles.itemCard}>
                         <Ionicons name="leaf" style={styles.cardIcon} size={cardIconSize} color={cardIconColour} />
@@ -215,7 +444,7 @@ const ReminderPage = () => {
                             ref={animatedRef}
                             source={require("../../assets/sprites/strechingFrog.png")}
                             spriteSheetSize={{ width: 1024, height: 1024 }}
-                            size={{ width: 350, height: 350 }}
+                            size={{ width: 320, height: 320 }}
                             // offset={offset}
                             columnRowMapping={[2, 2]}
                             // frameSize={{ width: 128, height: 128 }}
@@ -236,7 +465,7 @@ const ReminderPage = () => {
                         setIsShowCafe(false);
                         setPlaces([]);
                     }}>
-                        <Text style={styles.buttonPrimary}>Back to Focus</Text>
+                        <Text style={styles.buttonPrimary}>Other Activities</Text>
                     </Pressable>}
                     <Pressable style={styles.button} onPress={() => {
                         router.push({
@@ -261,12 +490,12 @@ const styles = StyleSheet.create({
         backgroundColor: "#467946ff"
     },
     centreCanvas: {
-        flex: 2,
+        flex: 1,
         backgroundColor: "#467946ff",
         alignItems: "center",
         justifyContent: "space-between",
-        paddingVertical: 10,
         paddingHorizontal: 6,
+        paddingBottom: 6,
 
     },
     titleContainer: {
@@ -308,16 +537,34 @@ const styles = StyleSheet.create({
     },
     cardContainer: {
         paddingHorizontal: 30,
+        // alignItems: "stretch",
+        marginBottom: 10,
+        width: "100%",
+    },
+    cardContainerCenter: {
         alignItems: "center",
     },
     cardTitle: {
         fontSize: 16,
         color: "white",
-        marginBottom: 4,
+        alignSelf: "center",
+    },
+    cardSubtitle: {
+        color: "#3E893E",
+        fontSize: 14,
+        fontWeight: 800,
     },
     itemCard: {
         flexDirection: "row",
         alignItems: "center"
+    },
+    itemCardPlace: {
+        flexDirection: "column",
+        width: "100%",
+        alignSelf: "stretch",
+        // flex: 1,
+        // flexDirection: "row",
+        // alignItems: "center"
     },
     cardIcon: {
         // marginRight: 8,
@@ -327,7 +574,40 @@ const styles = StyleSheet.create({
         fontSize: 14,
         marginLeft: 10,
     },
+    cardTextMargin: {
+        marginBottom: 4,
+    },
+    cardTextPlace: {
+        color: "#3E893E",
+        fontSize: 14,
+    },
+    star: {
+        color: "#E0BC00",
+        fontSize: 18,
+    },
+    direction: {
+        textDecorationLine: "underline",
+        color: "#3E893E",
+        fontWeight: 600,
+    },
     button : {
         marginBottom: 8,
+    },
+    skeleton: {
+        backgroundColor: "#A3C89A",
+        borderRadius: 4,
+        opacity: 0.6,
+    },
+    skeletonTitle: {
+        height: 18,
+        width: "80%",
+    },
+    skeletonText: {
+        height: 14,
+        width: "90%",
+    },
+    skeletonButton: {
+        height: 16,
+        width: "50%",
     },
 });
