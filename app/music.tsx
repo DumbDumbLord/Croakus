@@ -127,11 +127,14 @@ const styles = StyleSheet.create(
 			alignItems: "center"
 		},
 		timerContainer: {
-			backgroundColor: "rgba(70, 121, 70, 0.9)",
+			backgroundColor: "#085b2dff",
+			opacity: 0.85,
 			paddingVertical: 10,
 			paddingHorizontal: 20,
 			borderRadius: 20,
 			marginTop: 10,
+			flexDirection: "row",
+			alignItems: "center",
 		},
 		timerText: {
 			color: "white",
@@ -150,6 +153,7 @@ const styles = StyleSheet.create(
 		backButton: {
 			flexDirection: "row",
         	alignItems: "center",
+			marginRight: 15,
 		}
 	}
 );

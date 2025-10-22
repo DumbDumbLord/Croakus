@@ -477,7 +477,7 @@ const ReminderPage = () => {
 
     return (
         <SafeAreaView style={styles.background}>
-            {source !== "/focusTimer" && source === "/music" && <Header />}
+            {source !== "/focusTimer" && source !== "/music" && <Header />}
             <View style={styles.centreCanvas}>
                 <View style={styles.titleContainer}>
                     <Text style={styles.title}>Croak croak!</Text>
