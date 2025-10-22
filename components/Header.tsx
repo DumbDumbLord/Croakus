@@ -1,7 +1,7 @@
 import React from "react"
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View, Pressable } from "react-native";
 
-import { Link } from "expo-router";
+import { useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Entypo from "@expo/vector-icons/Entypo";
 
@@ -10,27 +10,28 @@ type Props = {
 };
 
 const topMenuIconSize: number = 36;
-
 const mushroomStalkColour: string = "#ece4dbff"
 
 const Header = (props: Props) => {
+    const router = useRouter();
+
     if (props.variant === "home") {
         return (
             <View style={styles.topMenu}>
-                <Link style={styles.menuIcon} href="/shop">
+                <Pressable style={styles.menuIcon} onPress={() => router.replace("/shop")}>
                     <Ionicons style={styles.menuIcon} color={mushroomStalkColour} name="cart" size={topMenuIconSize} />
-                </Link>
-                <Link style={[styles.menuIcon, styles.shopIcon]} href="/music">
+                </Pressable>
+                <Pressable style={[styles.menuIcon, styles.shopIcon]} onPress={() => router.replace("/music")}>
                     <Ionicons color={mushroomStalkColour} name="volume-high" size={topMenuIconSize} />
-                </Link>
+                </Pressable>
             </View>
         );
     }
     return (
         <View style={[styles.topMenu, styles.menuIcon]}>
-            <Link href="../">
+            <Pressable onPress={() => router.replace("/")}>
                 <Entypo name="home" size={topMenuIconSize} color={mushroomStalkColour} />
-            </Link>
+            </Pressable>
         </View>
     )
 }

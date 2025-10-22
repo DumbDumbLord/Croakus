@@ -21,6 +21,6 @@ const styles = StyleSheet.create({
         paddingHorizontal: 20,
         paddingVertical: 15,
         backgroundColor: "#CBDBC2",
-        marginVertical: 8,
+        marginVertical: 5,
     },
 });
