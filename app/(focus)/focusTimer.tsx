@@ -9,8 +9,8 @@ import { formatTime } from "../../utils/timer";
 
 type Props = {};
 
-const BREAK_INTERVAL = 10 * 1; // 50 minutes
-const BREAK_DURATION = 15 * 1; // 15 minutes break
+const BREAK_INTERVAL = 50 * 1; // 50 minutes
+const BREAK_DURATION = 15 * 60; // 15 minutes break
 
 const focusTimer = () => {
     const params = useLocalSearchParams();
@@ -31,11 +31,8 @@ const focusTimer = () => {
         const minutesElapsed = Math.floor(elapsed / 60);
 
         // Check if 50 minutes have passed since last break
-        // if (minutesElapsed > 0 && minutesElapsed % BREAK_INTERVAL === 0 && minutesElapsed !== lastBreakTimeRef.current) {
-        if (elapsed > 0 && elapsed % BREAK_INTERVAL === 0 && elapsed !== lastBreakTimeRef.current) {
-            // lastBreakTimeRef.current = minutesElapsed;
-            lastBreakTimeRef.current = elapsed;
-// 
+        if (minutesElapsed > 0 && minutesElapsed % BREAK_INTERVAL === 0 && minutesElapsed !== lastBreakTimeRef.current) {
+            lastBreakTimeRef.current = minutesElapsed;
 
             // Redirect to reminder page with remaining time
             router.replace({
