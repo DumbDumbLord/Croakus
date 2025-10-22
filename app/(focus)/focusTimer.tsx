@@ -23,18 +23,15 @@ const focusTimer = () => {
 
     const secondsLeft = useCountdown(initialSeconds);
 
-    // Track elapsed time for break reminders every 50 minutes
     useEffect(() => {
         if (secondsLeft <= 0 || !reminderToggle) return;
 
         const elapsed = initialSeconds - secondsLeft;
         const minutesElapsed = Math.floor(elapsed / 60);
 
-        // Check if 50 minutes have passed since last break
         if (minutesElapsed > 0 && minutesElapsed % BREAK_INTERVAL === 0 && minutesElapsed !== lastBreakTimeRef.current) {
             lastBreakTimeRef.current = minutesElapsed;
 
-            // Redirect to reminder page with remaining time
             router.replace({
                 pathname: "/reminder",
                 params: {

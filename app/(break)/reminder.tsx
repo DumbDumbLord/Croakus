@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { FlatList, Image, Pressable, StyleSheet, Text, View, Linking, Platform } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import Header from "../../components/Header";
 import ItemCard from "../../components/ItemCard";
 
@@ -151,6 +152,9 @@ const ReminderPage = () => {
     const [isShowCafe, setIsShowCafe] = useState(false);
     const [places, setPlaces] = useState<{}[]>([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [showMap, setShowMap] = useState(false);
+    const [selectedPlace, setSelectedPlace] = useState<any>(null);
+    const [userLocation, setUserLocation] = useState<{latitude: number, longitude: number} | null>(null);
     const [permission, setPermission] = useState<
         "granted" | "denied" | "undetermined"
     >("undetermined");
@@ -181,10 +185,10 @@ const ReminderPage = () => {
     }, [secondsLeft, router, source, focusSecondsLeft, reminderToggle]);
 
     useEffect(() => {     
-        // if (isShowParks || isShowCafe) {
-        //     requestAndGetLocation();
-        // }   
-        setPlaces(PLACES);
+        if (isShowParks || isShowCafe) {
+            requestAndGetLocation();
+        }   
+        // setPlaces(PLACES);
     }, [isShowParks, isShowCafe]);
 
     const requestAndGetLocation = async () => {
@@ -204,6 +208,13 @@ const ReminderPage = () => {
                 accuracy: Location.Accuracy.Balanced,
             });
             console.log("2222", current)
+
+            // Save user location for map
+            setUserLocation({
+                latitude: current.coords.latitude,
+                longitude: current.coords.longitude,
+            });
+
             await fetchNearbyParks({
                 latitude: current.coords.latitude,
                 longitude: current.coords.longitude,
@@ -273,43 +284,64 @@ const ReminderPage = () => {
         return d;
     };
 
-    const openDirections = async (parkLocation) => {
-        const { lat, lng } = parkLocation;
-
-        // Try to open in Google Maps app first
-        const scheme = Platform.select({
-            ios: 'comgooglemaps://',
-            android: 'google.navigation:',
-        });
-
-        console.log("location:", parkLocation);
-
-        const googleMapsUrl = Platform.select({
-            ios: `comgooglemaps://?daddr=${lat},${lng}&directionsmode=walking`,
-            android: `google.navigation:q=${lat},${lng}&mode=w`,
-        });
-
-        const webUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`;
-
-        try {
-            // Check if Google Maps app is installed
-            const supported = await Linking.canOpenURL(googleMapsUrl);
-
-            if (supported) {
-                // Open in Google Maps app
-                await Linking.openURL(googleMapsUrl);
-            } else {
-                // Fallback to web browser
-                await Linking.openURL(webUrl);
-            }
-        } catch (error) {
-            console.error('Error opening directions:', error);
-            // Final fallback to web URL
-            await Linking.openURL(webUrl);
-        }
+    const openDirections = (place) => {
+        console.log("Opening directions for:", place);
+        setSelectedPlace(place);
+        setShowMap(true);
     };
 
     const renderCards = () => {
+        // Show native map if directions are open
+        // console.log(showMap, selectedPlace, userLocation)
+        if (showMap && selectedPlace && userLocation) {
+            const placeLocation = {
+                latitude: selectedPlace.geometry.location.lat,
+                longitude: selectedPlace.geometry.location.lng,
+            };
+
+            return (
+                <View style={styles.mapContainer}>
+                    <View style={styles.mapHeader}>
+                        <Pressable
+                            style={styles.backButton}
+                            onPress={() => {
+                                setShowMap(false);
+                                setSelectedPlace(null);
+                            }}
+                        >
+                            <Ionicons name="arrow-back" size={24} color="#3E893E" />
+                            <Text style={styles.backButtonText}>Back</Text>
+                        </Pressable>
+                        <Text style={styles.placeName}>{selectedPlace.name}</Text>
+                        <Text style={styles.placeDistance}>
+                            {Number(selectedPlace.distance).toFixed(2)} km
+                        </Text>
+                    </View>
+                    <MapView
+                        provider={PROVIDER_GOOGLE}
+                        style={styles.map}
+                        initialRegion={{
+                            latitude: (userLocation.latitude + placeLocation.latitude) / 2,
+                            longitude: (userLocation.longitude + placeLocation.longitude) / 2,
+                            latitudeDelta: Math.abs(userLocation.latitude - placeLocation.latitude) * 2.5,
+                            longitudeDelta: Math.abs(userLocation.longitude - placeLocation.longitude) * 2.5,
+                        }}
+                    >
+                        <Marker
+                            coordinate={userLocation}
+                            title="Your Location"
+                            pinColor="blue"
+                        />
+                        <Marker
+                            coordinate={placeLocation}
+                            title={selectedPlace.name}
+                            description={selectedPlace.vicinity}
+                        />
+                    </MapView>
+                </View>
+            );
+        }
+
         if (!isShowParks && !isShowCafe) {
             const getItemIcon = (itemType: string) => {
                 if (itemType === WALK) {
@@ -382,8 +414,8 @@ const ReminderPage = () => {
                                     {item.rating ? `${item.rating} (${item.user_ratings_total})` : "-"}
                                 </Text>
                                 <Text style={[styles.cardTextPlace, styles.cardTextMargin]}>{item?.vicinity ?? ""}</Text>
-                                <Pressable onPress={() => openDirections(item.geometry.location)}>
-                                    <Text style={styles.direction}>Get Directions</Text>
+                                <Pressable onPress={() => openDirections(item)}>
+                                    <Text style={styles.direction}>View on Map</Text>
                                 </Pressable>
                             </View>
                         </ItemCard>
@@ -460,7 +492,7 @@ const ReminderPage = () => {
                 )}
                 {renderCards()}
                 <View>
-                    {(isShowParks || isShowCafe) && <Pressable style={styles.button} onPress={() => {
+                    {(isShowParks || isShowCafe) && !showMap && <Pressable style={styles.button} onPress={() => {
                         setIsShowParks(false);
                         setIsShowCafe(false);
                         setPlaces([]);
@@ -609,5 +641,46 @@ const styles = StyleSheet.create({
     skeletonButton: {
         height: 16,
         width: "50%",
+    },
+    mapContainer: {
+        flex: 1,
+        width: "100%",
+    },
+    backButton: {
+        flexDirection: "row",
+        alignItems: "center",
+        borderRadius: 20,
+    },
+    backButtonText: {
+        fontSize: 14,
+        color: "#3E893E",
+        marginLeft: 8,
+    },
+    mapHeader: {
+        backgroundColor: "#CBDBC2",
+        paddingVertical: 10,
+        paddingHorizontal: 15,
+        marginHorizontal: 10,
+        borderRadius: 10,
+        marginBottom: 10,
+        flexDirection: "row",
+        justifyContent: "space-between",
+        alignItems: "center",
+        gap: 10,
+    },
+    placeName: {
+        fontSize: 16,
+        fontWeight: "700",
+        color: "#3E893E",
+    },
+    placeDistance: {
+        fontSize: 14,
+        color: "#3E893E",
+    },
+    map: {
+        flex: 1,
+        marginHorizontal: 10,
+        borderRadius: 10,
+        overflow: "hidden",
     },
 });
