@@ -5,7 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 
 import Header from "../../components/Header";
 import { PillDropdown } from "../../components/Dropdown";
-import { Link } from "expo-router";
+import { useRouter } from "expo-router";
 
 type Props = {};
 
@@ -13,6 +13,8 @@ const focusMenu = (props: Props) => {
 	const [hours, setHours] = useState(0);
 	const [minutes, setMinutes] = useState(0);
 	const [reminderToggle, setReminderToggle] = useState(false);
+
+	const router = useRouter();
 
 	return (
 		<SafeAreaProvider>
@@ -75,11 +77,11 @@ const focusMenu = (props: Props) => {
 								</LinearGradient>
 							</View>
 
-							<Link href={{ pathname: "focusTimer", params: { seconds: (hours * 3600) + (minutes * 60), reminderToggle: String(reminderToggle) } }} asChild>
-								<Pressable style={styles.button}>
-									<Text style={styles.startText}>Start</Text>
-								</Pressable>
-							</Link>
+							<Pressable style={styles.button} onPress={() => {
+								router.replace({ pathname: "focusTimer", params: { seconds: (hours * 3600) + (minutes * 60), reminderToggle: String(reminderToggle) } });
+							}}>
+								<Text style={styles.startText}>Start</Text>
+							</Pressable>
 						</View>
 					</View>
 				</LinearGradient>

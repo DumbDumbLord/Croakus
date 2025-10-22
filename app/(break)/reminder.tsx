@@ -1,12 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
-import { FlatList, Image, Pressable, StyleSheet, Text, View, Linking, Platform } from "react-native";
+import { FlatList, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
+import MapViewDirections from 'react-native-maps-directions';
 import Header from "../../components/Header";
 import ItemCard from "../../components/ItemCard";
 
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Link, useLocalSearchParams, useNavigation, useRouter } from "expo-router";
+import { useLocalSearchParams, useNavigation, useRouter } from "expo-router";
 import { AnimatedSprite, AnimatedSpriteType, getFrames } from "@darrench3140/react-native-sprite-sheet";
 import useCountdown from "../../components/CountdownTimer";
 import * as Location from "expo-location";
@@ -139,10 +140,18 @@ const PLACES = [
 ];
 
 type Place = {
+    place_id: string;
     name: string;
     distance: number;
-    description: string;
-    url: string;
+    vicinity?: string;
+    rating?: number;
+    user_ratings_total?: number;
+    geometry: {
+        location: {
+            lat: number;
+            lng: number;
+        };
+    };
 }
 
 const ReminderPage = () => {
@@ -150,10 +159,10 @@ const ReminderPage = () => {
     const animatedRef = useRef<AnimatedSpriteType>(null);
     const [isShowParks, setIsShowParks] = useState(false);
     const [isShowCafe, setIsShowCafe] = useState(false);
-    const [places, setPlaces] = useState<{}[]>([]);
+    const [places, setPlaces] = useState<Place[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [showMap, setShowMap] = useState(false);
-    const [selectedPlace, setSelectedPlace] = useState<any>(null);
+    const [selectedPlace, setSelectedPlace] = useState<Place | null>(null);
     const [userLocation, setUserLocation] = useState<{latitude: number, longitude: number} | null>(null);
     const [permission, setPermission] = useState<
         "granted" | "denied" | "undetermined"
@@ -162,6 +171,7 @@ const ReminderPage = () => {
     const [loc, setLoc] = useState<Location.LocationObject | null>(null);
     const [address, setAddress] = useState<string | null>(null);
     const watchRef = useRef<Location.LocationSubscription | null>(null);
+    const lastFetchedLocationRef = useRef<{latitude: number, longitude: number, type: string} | null>(null);
 
     const params = useLocalSearchParams();
 
@@ -209,11 +219,32 @@ const ReminderPage = () => {
             });
             console.log("2222", current)
 
-            // Save user location for map
+            const currentType = isShowParks ? 'park' : 'cafe';
+
+            // Check if we already fetched for this location and type
+            if (lastFetchedLocationRef.current) {
+                const isSameLocation =
+                    Math.abs(lastFetchedLocationRef.current.latitude - current.coords.latitude) < 0.001 &&
+                    Math.abs(lastFetchedLocationRef.current.longitude - current.coords.longitude) < 0.001;
+                const isSameType = lastFetchedLocationRef.current.type === currentType;
+
+                if (isSameLocation && isSameType) {
+                    console.log("Same location and type, skipping fetch");
+                    setIsLoading(false);
+                    return;
+                }
+            }
+
             setUserLocation({
                 latitude: current.coords.latitude,
                 longitude: current.coords.longitude,
             });
+
+            lastFetchedLocationRef.current = {
+                latitude: current.coords.latitude,
+                longitude: current.coords.longitude,
+                type: currentType,
+            };
 
             await fetchNearbyParks({
                 latitude: current.coords.latitude,
@@ -227,11 +258,9 @@ const ReminderPage = () => {
         }
     }
 
-    const fetchNearbyParks = async ({ latitude, longitude }) => {
+    const fetchNearbyParks = async ({ latitude, longitude }: { latitude: number; longitude: number }) => {
         const radius = 5000; // 5 kilometers
         const type = isShowParks ? 'park' : 'cafe';
-        // Note: This may have CORS issues in web browsers.
-        // For production, use a backend proxy server.
         const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${latitude},${longitude}&radius=${radius}&type=${type}&key=${GOOGLE_MAPS_API_KEY}`;
         console.log("3333")
         try {
@@ -245,7 +274,7 @@ const ReminderPage = () => {
             console.log("5555")
             if (json.results) {
                 const parksWithDistance = json.results
-                    .map(park => {
+                    .map((park: any) => {
                         const parkLocation = {
                             latitude: park.geometry.location.lat,
                             longitude: park.geometry.location.lng,
@@ -253,7 +282,7 @@ const ReminderPage = () => {
                         const distance = haversineDistance({ latitude, longitude }, parkLocation);
                         return { ...park, distance };
                     })
-                    .sort((a, b) => a.distance - b.distance)
+                    .sort((a: any, b: any) => a.distance - b.distance)
                     .slice(0, 3);
                 setPlaces(parksWithDistance);
                 console.log(parksWithDistance);
@@ -267,8 +296,8 @@ const ReminderPage = () => {
         }
     }
 
-    const haversineDistance = (coords1, coords2) => {
-        const toRad = (x) => (x * Math.PI) / 180;
+    const haversineDistance = (coords1: { latitude: number; longitude: number }, coords2: { latitude: number; longitude: number }) => {
+        const toRad = (x: number) => (x * Math.PI) / 180;
         const R = 6371; // Earth radius in km
 
         const dLat = toRad(coords2.latitude - coords1.latitude);
@@ -284,7 +313,7 @@ const ReminderPage = () => {
         return d;
     };
 
-    const openDirections = (place) => {
+    const openDirections = (place: Place) => {
         console.log("Opening directions for:", place);
         setSelectedPlace(place);
         setShowMap(true);
@@ -337,13 +366,25 @@ const ReminderPage = () => {
                             title={selectedPlace.name}
                             description={selectedPlace.vicinity}
                         />
+                        <MapViewDirections
+                            origin={userLocation}
+                            destination={placeLocation}
+                            apikey={GOOGLE_MAPS_API_KEY}
+                            strokeWidth={4}
+                            strokeColor="#3E893E"
+                            mode="WALKING"
+                            optimizeWaypoints={true}
+                            onError={(errorMessage) => {
+                                console.error('Directions error:', errorMessage);
+                            }}
+                        />
                     </MapView>
                 </View>
             );
         }
 
         if (!isShowParks && !isShowCafe) {
-            const getItemIcon = (itemType: string) => {
+            const getItemIcon = (itemType: string): "leaf" | "musical-notes" | "cafe" => {
                 if (itemType === WALK) {
                     return "leaf";
                 }
@@ -353,6 +394,7 @@ const ReminderPage = () => {
                 if (itemType === CAFE) {
                     return "cafe";
                 }
+                return "leaf"; // default fallback
             }
 
             return (
@@ -366,8 +408,14 @@ const ReminderPage = () => {
                                     return;
                                 }
                                 if (item.type === MUSIC) {
-                                    router.push({
+                                    router.replace({
                                         pathname: "/music",
+                                        params: {
+                                            seconds: secondsLeft,
+                                            source: source,
+                                            secondsLeft: focusSecondsLeft,
+                                            reminderToggle: String(reminderToggle)
+                                        }
                                     })
                                     return
                                 }
@@ -377,7 +425,7 @@ const ReminderPage = () => {
                                 }
                             }}>
                                 <View style={styles.itemCard}>
-                                    <Ionicons name={`${getItemIcon(item.type)}`} style={styles.cardIcon} size={cardIconSize} color={cardIconColour} />
+                                    <Ionicons name={getItemIcon(item.type)} style={styles.cardIcon} size={cardIconSize} color={cardIconColour} />
                                     <Text style={styles.cardText}>{item.text}</Text>
                                 </View>
                             </Pressable>
@@ -421,38 +469,6 @@ const ReminderPage = () => {
                         </ItemCard>
                     ))
                 )}
-                {/* <FlatList
-                    data={places}
-                    contentContainerStyle={{ paddingVertical: 8 }}
-                    renderItem={({ item }) => (
-                        <ItemCard>
-                            <View style={styles.itemCard}>
-                                <Ionicons name="leaf" style={styles.cardIcon} size={cardIconSize} color={cardIconColour} />
-                                <Text style={styles.cardText}>{item?.description ?? ""}</Text>
-                            </View>
-                        </ItemCard>
-                    )}
-                /> */}
-                {/* <ItemCard>
-                    <View style={styles.itemCard}>
-                        <Ionicons name="leaf" style={styles.cardIcon} size={cardIconSize} color={cardIconColour} />
-                        <Text style={styles.cardText}>Need some air? Go for a walk!</Text>
-                    </View>
-                </ItemCard>
-                <ItemCard>
-                    <Link href="../music">
-                        <View style={styles.itemCard}>
-                            <Ionicons name="musical-notes" style={styles.cardIcon} size={cardIconSize} color={cardIconColour} />
-                            <Text style={styles.cardText}>Listen to calming sounds for a quick mood boost</Text>
-                        </View>
-                    </Link>
-                </ItemCard>
-                <ItemCard>
-                    <View style={styles.itemCard}>
-                        <Ionicons name="cafe" style={styles.cardIcon} size={cardIconSize} color={cardIconColour} />
-                        <Text style={styles.cardText}>Nearby Cafe recommendations</Text>
-                    </View>
-                </ItemCard> */}
             </View>
         }
 
@@ -461,7 +477,7 @@ const ReminderPage = () => {
 
     return (
         <SafeAreaView style={styles.background}>
-            <Header />
+            {source !== "/focusTimer" && source === "/music" && <Header />}
             <View style={styles.centreCanvas}>
                 <View style={styles.titleContainer}>
                     <Text style={styles.title}>Croak croak!</Text>
@@ -499,13 +515,23 @@ const ReminderPage = () => {
                     }}>
                         <Text style={styles.buttonPrimary}>Other Activities</Text>
                     </Pressable>}
-                    <Pressable style={styles.button} onPress={() => {
-                        router.push({
+                    {!showMap && <Pressable style={styles.button} onPress={() => {
+                        if (source === "/focusTimer" || source === "/music") {
+                            router.replace({
+                                pathname: "focusTimer",
+                                params: {
+                                    seconds: focusSecondsLeft,
+                                    reminderToggle: String(reminderToggle)
+                                }
+                            });
+                            return;
+                        }
+                        router.replace({
                             pathname: "focusMenu",
                         });
                     }}>
                         <Text style={styles.buttonPrimary}>Back to Focus</Text>
-                    </Pressable>
+                    </Pressable>}
                 </View>
             </View>
         </SafeAreaView>
@@ -623,7 +649,7 @@ const styles = StyleSheet.create({
         fontWeight: 600,
     },
     button : {
-        marginBottom: 8,
+        marginTop: 10,
     },
     skeleton: {
         backgroundColor: "#A3C89A",

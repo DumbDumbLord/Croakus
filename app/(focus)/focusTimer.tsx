@@ -9,8 +9,8 @@ import { formatTime } from "../../utils/timer";
 
 type Props = {};
 
-const BREAK_INTERVAL = 50 * 1; // 50 minutes
-const BREAK_DURATION = 15 * 60; // 15 minutes break
+const BREAK_INTERVAL = 20 * 1; // 50 minutes
+const BREAK_DURATION = 25 * 1; // 15 minutes break
 
 const focusTimer = () => {
     const params = useLocalSearchParams();
@@ -29,8 +29,10 @@ const focusTimer = () => {
         const elapsed = initialSeconds - secondsLeft;
         const minutesElapsed = Math.floor(elapsed / 60);
 
-        if (minutesElapsed > 0 && minutesElapsed % BREAK_INTERVAL === 0 && minutesElapsed !== lastBreakTimeRef.current) {
-            lastBreakTimeRef.current = minutesElapsed;
+        // if (minutesElapsed > 0 && minutesElapsed % BREAK_INTERVAL === 0 && minutesElapsed !== lastBreakTimeRef.current) {
+        if (elapsed > 0 && elapsed % BREAK_INTERVAL === 0 && elapsed !== lastBreakTimeRef.current) {
+            lastBreakTimeRef.current = elapsed;
+            // lastBreakTimeRef.current = minutesElapsed;
 
             router.replace({
                 pathname: "/reminder",
@@ -106,7 +108,7 @@ const focusTimer = () => {
                     style={styles.button}
                     onPress={() => {
                         if (secondsLeft > 0) {
-                            router.push({
+                            router.replace({
                                 pathname: "focusFailed",
                                 params: {
                                     seconds: secondsLeft,
@@ -114,7 +116,7 @@ const focusTimer = () => {
                                 }
                             });
                         } else {
-                            router.push({
+                            router.replace({
                                 pathname: "/"
                             });
                         }

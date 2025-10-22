@@ -2,13 +2,14 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
 import React, { useRef } from 'react'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Header from '../../components/Header';
-import { Link, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { AnimatedSprite, getFrames, type AnimatedSpriteType } from '@darrench3140/react-native-sprite-sheet'
 
 type Props = {}
 
 const focusFailed = (props: Props) => {
+    const router = useRouter();
     const params = useLocalSearchParams();
     const animatedRef = useRef<AnimatedSpriteType>(null);
 
@@ -50,11 +51,11 @@ const focusFailed = (props: Props) => {
                     </View>
 
                     <View style={styles.returnFocusContainer}>
-                        <Link href={{ pathname: "focusTimer", params: { seconds: secondsLeft, reminderToggle: String(reminderToggle) } }} asChild>
-                            <Pressable style={styles.button}>
-                                <Text style={styles.returnFocusText}>Back to Focus</Text>
-                            </Pressable>
-                        </Link>
+                        <Pressable style={styles.button} onPress={() => {
+                            router.replace({ pathname: "focusTimer", params: { seconds: secondsLeft, reminderToggle: String(reminderToggle) } })
+                        }}>
+                            <Text style={styles.returnFocusText}>Back to Focus</Text>
+                        </Pressable>
                     </View>
                 </LinearGradient>
             </SafeAreaView>
