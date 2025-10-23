@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import React, { useState, useEffect } from "react";
-import { Link } from "expo-router";
+import { useRouter } from "expo-router";
 
 type Props = {
 	text: string,
@@ -8,16 +8,16 @@ type Props = {
 };
 
 const MushroomIcon = (props: Props) => {
+	const router = useRouter();
+
 	return (
 		<View style={styles.mushroomIcon}>
-			<Link href={props.link} asChild>
-				<Pressable>
-					<View style={styles.cap}>
-						<Text style={styles.capText}>{props.text}</Text>
-					</View>
-					<View style={styles.stalk}></View>
-				</Pressable>
-			</Link>
+			<Pressable onPress={() => router.replace(props.link)}>
+				<View style={styles.cap}>
+					<Text style={styles.capText}>{props.text}</Text>
+				</View>
+				<View style={styles.stalk}></View>
+			</Pressable>
 		</View>
 	);
 }

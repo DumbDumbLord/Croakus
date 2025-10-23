@@ -40,16 +40,12 @@ export default Header;
 
 const styles = StyleSheet.create(
     {
-        background: {
-            flex: 1,
-            alignItems: "stretch",
-            justifyContent: "center",
-        },
         menuIcon: {
-            padding: 12,
+            // padding: 12,
         },
         topMenu: {
             flexDirection: "row",
+            padding: 12,
         },
         shopIcon: {
             marginLeft: "auto",

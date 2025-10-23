@@ -7,6 +7,7 @@ import MushroomIcon from "../components/MushroomIcon";
 import Header from "../components/Header";
 
 import { useEffect } from 'react';
+import { LinearGradient } from "expo-linear-gradient";
 
 type Props = {};
 
@@ -21,7 +22,12 @@ const index = (props: Props) => {
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
 				<Header variant="home"/>
-				<View style={styles.centreCanvas}>
+				<LinearGradient
+					colors={["#55A369", "#659A48"]}
+					start={{ x: 0, y: 0 }}
+					end={{ x: 1, y: 1 }}
+					style={styles.centreCanvas}
+				>
 					<AnimatedSprite
 						ref={animatedRef}
 						source={require("../assets/sprites/dancingFrog.png")}
@@ -38,11 +44,11 @@ const index = (props: Props) => {
 						fps={4}
 						autoPlay={true}
 					/>
-				</View>
+				</LinearGradient>
 				<View style={[styles.bottomMenu, { paddingTop: 10 }]}>
 					<MushroomIcon link="/focusMenu" text="Focus" />
-					<MushroomIcon link="/(planner)" text="Plan" />
-					<MushroomIcon link="(break)/reminder" text="Break" />
+					<MushroomIcon link="/planner" text="Plan" />
+					<MushroomIcon link="/reminder" text="Break" />
 				</View>
 			</SafeAreaView>
 		</SafeAreaProvider>

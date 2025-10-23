@@ -12,6 +12,7 @@ import { AnimatedSprite, AnimatedSpriteType, getFrames } from "@darrench3140/rea
 import useCountdown from "../../components/CountdownTimer";
 import * as Location from "expo-location";
 import { formatTime } from "../../utils/timer";
+import { LinearGradient } from "expo-linear-gradient";
 
 const cardIconSize = 20;
 const cardIconColour = "#3E893E";
@@ -33,111 +34,6 @@ const breakOptions = [
     },
 ];
 const GOOGLE_MAPS_API_KEY = "AIzaSyAWaI26uVLZbUj5KK8XIq5f22tfnW4ew9M";
-
-const PLACES = [
-    {
-        "business_status": "OPERATIONAL",
-        "distance": 1.969667941617901,
-        "geometry": {
-            "location": [Object
-            ],
-            "viewport": [Object
-            ]
-        },
-        "icon": "https://maps.gstatic.com/mapfiles/place_api/icons/v1/png_71/park-71.png",
-        "icon_background_color": "#4DB546",
-        "icon_mask_base_uri": "https://maps.gstatic.com/mapfiles/place_api/icons/v2/tree_pinlet",
-        "name": "Lafayette Park",
-        "opening_hours": {
-            "open_now": false
-        },
-        "photos": [
-            [Object
-            ]
-        ],
-        "place_id": "ChIJC3O0GsGAhYAR4JK4ut4xPsM",
-        "plus_code": {
-            "compound_code": "QHRC+MX Pacific Heights, San Francisco, CA, USA",
-            "global_code": "849VQHRC+MX"
-        },
-        "rating": 4.7,
-        "reference": "ChIJC3O0GsGAhYAR4JK4ut4xPsM",
-        "scope": "GOOGLE",
-        "types": [
-            "tourist_attraction",
-            "park",
-            "point_of_interest",
-            "establishment"
-        ],
-        "user_ratings_total": 2651,
-        "vicinity": "Gough St &, Washington Street, San Francisco"
-    },
-    {
-        "business_status": "OPERATIONAL",
-        "distance": 1.6951180654152422,
-        "geometry": {
-            "location": [Object
-            ],
-            "viewport": [Object
-            ]
-        },
-        "icon": "https://maps.gstatic.com/mapfiles/place_api/icons/v1/png_71/park-71.png",
-        "icon_background_color": "#4DB546",
-        "icon_mask_base_uri": "https://maps.gstatic.com/mapfiles/place_api/icons/v2/tree_pinlet",
-        "name": "Washington Square",
-        "opening_hours": {
-            "open_now": false
-        },
-        "photos": [
-            [Object
-            ]
-        ],
-        "place_id": "ChIJoYiOqfGAhYAR8J-KiogVyCQ",
-        "plus_code": {
-            "compound_code": "RH2Q+8W North Beach, San Francisco, CA, USA",
-            "global_code": "849VRH2Q+8W"
-        },
-        "rating": 4.5,
-        "reference": "ChIJoYiOqfGAhYAR8J-KiogVyCQ",
-        "scope": "GOOGLE",
-        "types": [
-            "tourist_attraction",
-            "park",
-            "point_of_interest",
-            "establishment"
-        ],
-        "user_ratings_total": 5236,
-        "vicinity": "Filbert St & Stockton Street, San Francisco"
-    },
-    {
-        "business_status": "CLOSED_TEMPORARILY",
-        "distance": 1.2185027632357819,
-        "geometry": {
-            "location": [Object
-            ],
-            "viewport": [Object
-            ]
-        },
-        "icon": "https://maps.gstatic.com/mapfiles/place_api/icons/v1/png_71/park-71.png",
-        "icon_background_color": "#4DB546",
-        "icon_mask_base_uri": "https://maps.gstatic.com/mapfiles/place_api/icons/v2/tree_pinlet",
-        "name": "Fountain Leasing LLC",
-        "permanently_closed": true,
-        "place_id": "ChIJb3G2aGGAhYARvBKG2yaPqd4",
-        "plus_code": {
-            "compound_code": "QJV3+M3 Financial District, San Francisco, CA, USA",
-            "global_code": "849VQJV3+M3"
-        },
-        "reference": "ChIJb3G2aGGAhYARvBKG2yaPqd4",
-        "scope": "GOOGLE",
-        "types": [
-            "park",
-            "point_of_interest",
-            "establishment"
-        ],
-        "vicinity": "50 California Street, San Francisco"
-    },
-];
 
 type Place = {
     place_id: string;
@@ -259,6 +155,8 @@ const ReminderPage = () => {
     }
 
     const fetchNearbyParks = async ({ latitude, longitude }: { latitude: number; longitude: number }) => {
+        setPlaces([]);
+
         const radius = 5000; // 5 kilometers
         const type = isShowParks ? 'park' : 'cafe';
         const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${latitude},${longitude}&radius=${radius}&type=${type}&key=${GOOGLE_MAPS_API_KEY}`;
@@ -476,9 +374,14 @@ const ReminderPage = () => {
     }
 
     return (
-        <SafeAreaView style={styles.background}>
+        <SafeAreaView edges={["top"]} style={styles.background}>
             {source !== "/focusTimer" && source !== "/music" && <Header />}
-            <View style={styles.centreCanvas}>
+            <LinearGradient
+                colors={["#55A369", "#659A48"]}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={styles.centreCanvas}
+            >
                 <View style={styles.titleContainer}>
                     <Text style={styles.title}>Croak croak!</Text>
                     <Text style={styles.subtitle}>Time to stretch those legs</Text>
@@ -508,10 +411,10 @@ const ReminderPage = () => {
                 )}
                 {renderCards()}
                 <View>
-                    {(isShowParks || isShowCafe) && !showMap && <Pressable style={styles.button} onPress={() => {
+                    {(isShowParks || isShowCafe) && !showMap && 
+                    <Pressable style={styles.button} onPress={() => {
                         setIsShowParks(false);
                         setIsShowCafe(false);
-                        setPlaces([]);
                     }}>
                         <Text style={styles.buttonPrimary}>Other Activities</Text>
                     </Pressable>}
@@ -533,7 +436,7 @@ const ReminderPage = () => {
                         <Text style={styles.buttonPrimary}>Back to Focus</Text>
                     </Pressable>}
                 </View>
-            </View>
+            </LinearGradient>
         </SafeAreaView>
     );
 }
@@ -545,16 +448,16 @@ const styles = StyleSheet.create({
         flex: 1,
         alignItems: "stretch",
         justifyContent: "center",
-        backgroundColor: "#467946ff"
+        backgroundColor: "#085b2dff"
     },
     centreCanvas: {
-        flex: 1,
-        backgroundColor: "#467946ff",
+        flex: 2,
+        // backgroundColor: "#467946ff",
         alignItems: "center",
         justifyContent: "space-between",
         paddingHorizontal: 6,
-        paddingBottom: 6,
-
+        paddingTop: 8,
+        paddingBottom: 16,
     },
     titleContainer: {
         alignItems: "center",
@@ -596,7 +499,7 @@ const styles = StyleSheet.create({
     cardContainer: {
         paddingHorizontal: 30,
         // alignItems: "stretch",
-        marginBottom: 10,
+        marginBottom: 4,
         width: "100%",
     },
     cardContainerCenter: {
