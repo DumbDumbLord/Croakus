@@ -5,14 +5,20 @@ import { LinearGradient } from 'expo-linear-gradient';
 import useCountdown from "../../components/CountdownTimer";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { AnimatedSprite, AnimatedSpriteType, getFrames } from "@darrench3140/react-native-sprite-sheet";
+
 import { addCoins } from "../../src/services/coins";
+
 
 type Props = {};
 
-const focusTimer = (props: Props) => {
+const BREAK_INTERVAL = 50; // 50 minutes
+const BREAK_DURATION = 15 * 60; // 15 minutes break
+
+const focusTimer = () => {
     const params = useLocalSearchParams();
     const router = useRouter();
     const animatedRef = useRef<AnimatedSpriteType>(null);
+    const lastBreakTimeRef = useRef<number>(0);
 
     const initialSeconds: number = params.seconds ? parseInt(params.seconds as string) : 0;
     const reminderToggle: boolean = params.reminderToggle === 'true';
@@ -54,12 +60,20 @@ const focusTimer = (props: Props) => {
         const minutes = Math.floor((seconds % 3600) / 60);
         const remainingSeconds = seconds % 60;
 
-        const paddedHours = String(hours).padStart(2, '0');
-        const paddedMinutes = String(minutes).padStart(2, '0');
-        const paddedSeconds = String(remainingSeconds).padStart(2, '0');
+        if (minutesElapsed > 0 && minutesElapsed % BREAK_INTERVAL === 0 && minutesElapsed !== lastBreakTimeRef.current) {
+            lastBreakTimeRef.current = minutesElapsed;
 
-        return (parseInt(paddedHours) > 0 ? `${paddedHours}:${paddedMinutes}:${paddedSeconds}` : `${paddedMinutes}:${paddedSeconds}`);
-    };
+            router.replace({
+                pathname: "/reminder",
+                params: {
+                    seconds: BREAK_DURATION,
+                    source: "/focusTimer",
+                    secondsLeft: secondsLeft,
+                    reminderToggle: String(reminderToggle)
+                }
+            });
+        }
+    }, [secondsLeft, initialSeconds, reminderToggle, router]);
 
     return (
         <LinearGradient
@@ -85,7 +99,7 @@ const focusTimer = (props: Props) => {
                         ref={animatedRef}
                         source={require("../../assets/sprites/thinkingFrog.png")}
                         spriteSheetSize={{ width: 1024, height: 1024 }}
-                        size={{ width: 350, height: 350 }}
+                        size={{ width: 320, height: 320 }}
                         // offset={offset}
                         columnRowMapping={[2, 2]}
                         // frameSize={{ width: 128, height: 128 }}
@@ -102,7 +116,7 @@ const focusTimer = (props: Props) => {
                         ref={animatedRef}
                         source={require("../../assets/sprites/confettiFrog.png")}
                         spriteSheetSize={{ width: 1024, height: 1024 }}
-                        size={{ width: 350, height: 350 }}
+                        size={{ width: 320, height: 320 }}
                         // offset={offset}
                         columnRowMapping={[2, 2]}
                         // frameSize={{ width: 128, height: 128 }}
@@ -123,7 +137,7 @@ const focusTimer = (props: Props) => {
                     style={styles.button}
                     onPress={() => {
                         if (secondsLeft > 0) {
-                            router.push({
+                            router.replace({
                                 pathname: "focusFailed",
                                 params: {
                                     seconds: secondsLeft,
@@ -131,7 +145,7 @@ const focusTimer = (props: Props) => {
                                 }
                             });
                         } else {
-                            router.push({
+                            router.replace({
                                 pathname: "/"
                             });
                         }
