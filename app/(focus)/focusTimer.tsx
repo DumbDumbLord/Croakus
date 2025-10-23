@@ -1,10 +1,11 @@
 import React, { useRef } from "react";
-import { Pressable, StyleSheet, Text, View, Image } from "react-native";
+import { Pressable, StyleSheet, Text, View, Image, Button } from "react-native";
 import { LinearGradient } from 'expo-linear-gradient';
 
 import useCountdown from "../../components/CountdownTimer";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { AnimatedSprite, AnimatedSpriteType, getFrames } from "@darrench3140/react-native-sprite-sheet";
+import DebugViewer from "../debugViewer";
 
 type Props = {};
 
@@ -84,7 +85,11 @@ const focusTimer = (props: Props) => {
                         autoPlay={true}
                     />
                 )}
-            {/* <Image style={styles.image} source={require('../../assets/frogMeditating.jpeg')} /> */}
+                {/* <Image style={styles.image} source={require('../../assets/frogMeditating.jpeg')} /> */}
+            </View>
+
+            <View>
+                <DebugViewer></DebugViewer>
             </View>
 
             <View style={styles.stopFocusContainer}>

@@ -2,9 +2,11 @@ import React, { useRef } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { AnimatedSprite, getFrames, type AnimatedSpriteType } from '@darrench3140/react-native-sprite-sheet'
-{/* https://github.com/darrench3140/react-native-sprite-sheet/blob/HEAD/documentation/AnimatedSprite.md */}
+{/* https://github.com/darrench3140/react-native-sprite-sheet/blob/HEAD/documentation/AnimatedSprite.md */ }
 import MushroomIcon from "../components/MushroomIcon";
 import Header from "../components/Header";
+import '../services/inactivityTracker';
+import { useInactivityTracker } from "../hooks/useInactivityTracker";
 
 import { useEffect } from 'react';
 
@@ -17,10 +19,23 @@ const mushroomStalkColour: string = "#ece4dbff"
 
 const index = (props: Props) => {
 	const animatedRef = useRef<AnimatedSpriteType>(null);
+
+	const { enableTracking, disableTracking, isEnabled } = useInactivityTracker();
+
+	useEffect(() => {
+		// Start tracking when the component mounts
+		enableTracking();
+
+		// Stop tracking when unmounted (optional cleanup)
+		return () => {
+			disableTracking();
+		};
+	}, []);
+
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
-				<Header variant="home"/>
+				<Header variant="home" />
 				<View style={styles.centreCanvas}>
 					<AnimatedSprite
 						ref={animatedRef}

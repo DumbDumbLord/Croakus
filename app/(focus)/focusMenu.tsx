@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View, Image } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View, Switch } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -7,12 +7,24 @@ import Header from "../../components/Header";
 import { PillDropdown } from "../../components/Dropdown";
 import { Link } from "expo-router";
 
+import { useInactivityTracker } from '../../hooks/useInactivityTracker';
+
 type Props = {};
 
 const focusMenu = (props: Props) => {
 	const [hours, setHours] = useState(0);
 	const [minutes, setMinutes] = useState(0);
 	const [reminderToggle, setReminderToggle] = useState(false);
+
+	const { isEnabled, enableTracking, disableTracking } = useInactivityTracker();
+
+	const handleToggle = async (value: boolean) => {
+		if (value) {
+			await enableTracking();
+		} else {
+			await disableTracking();
+		}
+	};
 
 	return (
 		<SafeAreaProvider>
@@ -26,6 +38,10 @@ const focusMenu = (props: Props) => {
 				>
 					<View style={styles.centeredView}>
 						<View style={styles.popup}>
+							<View>
+								<Text>Inactivity Reminderrrs</Text>
+								<Switch value={isEnabled} onValueChange={handleToggle} />
+							</View>
 							<Text style={styles.popupTitle}>Set a Timer</Text>
 							<Text style={styles.popupText}>I'll keep swimming beside you</Text>
 

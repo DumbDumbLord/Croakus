@@ -1,8 +1,17 @@
 import { Stack } from "expo-router";
 import React from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import * as Notifications from 'expo-notifications';
 
-type Props = {};
+// Configure how notifications should be displayed
+Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+        shouldShowAlert: true,
+        shouldPlaySound: true,
+        shouldSetBadge: false,
+    }),
+});
+
 
 const RootLayout = (props: Props) => {
     return (
