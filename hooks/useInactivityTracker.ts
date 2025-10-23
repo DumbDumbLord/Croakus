@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Alert, Linking } from 'react-native';
+import { Alert, Linking, Platform } from 'react-native';
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
 import { 
@@ -24,29 +24,35 @@ export const useInactivityTracker = () => {
 
 
   const requestPermissions = async () => {
-    // Request PRECISE foreground location
-    const { status: foregroundStatus } = 
-      await Location.requestForegroundPermissionsAsync();
-    
-    if (foregroundStatus !== 'granted') {
-      console.log('Foreground permission denied');
-      return false;
-    }
+    // Request precise foreground location
+    const fgResponse = await Location.requestForegroundPermissionsAsync();
 
-    // Check if we have precise accuracy
-    const fgPerms = await Location.getForegroundPermissionsAsync();
-    if (fgPerms.granted) {
-      // Ensure the user has enabled precise location tracking
+    if (fgResponse.status !== 'granted') {
+      console.log('Foreground permission denied');
       Alert.alert(
-        'Precise Location Required',
-        'This feature needs precise location to detect movement accurately. Please enable "Precise Location" and "Allow all the time" in settings.',
+        'Permission Required',
+        'This app needs location access to function. Please enable it in settings.',
         [
           { text: 'Cancel', style: 'cancel' },
           { text: 'Open Settings', onPress: () => Linking.openSettings() }
         ]
       );
-      return false;
-    }
+    return false;
+  }
+
+    // Check if we have precise accuracy for Android
+    if (Platform.OS === 'android' && fgResponse.android?.accuracy !== 'fine') {
+    console.log('Precise location denied on Android');
+    Alert.alert(
+      'Precise Location Required',
+      'This feature needs precise location to detect movement accurately. Please enable "Precise Location" in your app settings.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Open Settings', onPress: () => Linking.openSettings() }
+      ]
+    );
+    return false; 
+  }
 
     // Asks for background location tracking when they have the app running in the background
     const { status: backgroundStatus } = 
@@ -54,6 +60,14 @@ export const useInactivityTracker = () => {
     
     if (backgroundStatus !== 'granted') {
       console.log('Background permission denied');
+      Alert.alert(
+        'Background Location Required',
+        'This app needs to access your location in the background to function correctly. Please enable "Allow all the time" in settings.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Open Settings', onPress: () => Linking.openSettings() }
+        ]
+      );
       return false;
     }
 

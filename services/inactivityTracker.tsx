@@ -1,6 +1,8 @@
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Platform } from 'react-native';
+import * as Notifications from 'expo-notifications';
 
 const locationTask = 'background-location-task';
 const inactivityThreshold = 1 * 60 * 1000; // Will alert the user every minute if they haven't moved
@@ -8,7 +10,7 @@ const inactivityThreshold = 1 * 60 * 1000; // Will alert the user every minute i
 export const startInactivityChecker = (onInactive: () => void) => {
     const moveCheckInterval = 15 * 1000; // Checks for movement every 15 seconds
 
-    // Every CHECK_INTERVAL time, compare the last movement time with 
+    // Every moveCheckInterval, compare the time elapsed since last movement and compare it to inactivity threshhold
     const interval = setInterval(async () => {
         const lastMovementStr = await AsyncStorage.getItem('lastMovement');
         const now = Date.now();
@@ -41,43 +43,46 @@ export const startInactivityChecker = (onInactive: () => void) => {
 
 TaskManager.defineTask(locationTask, async ({ data, error }) => {
     try {
-        const debugLog = await AsyncStorage.getItem('debugLog') || '';
-        const timestamp = new Date().toISOString();
-
-        // DEBUG
-        let logMsg = ""
-
         if (error) {
-            logMsg = `[${timestamp}] Error: ${error.message}\n`;
-            await AsyncStorage.setItem('debugLog', debugLog + logMsg);
             console.error('Location task error:', error);
             return;
         }
 
         if (data) {
             const { locations } = data as any;
-            logMsg += `[${timestamp}] Data received, locations count: ${locations?.length || 0}\n`;
 
             if (locations && locations.length > 0) {
                 const location = locations[0];
-                logMsg += `[${timestamp}] Location: ${location.coords.latitude.toFixed(6)}, ${location.coords.longitude.toFixed(6)}, speed: ${location.coords.speed}\n`;
-                await AsyncStorage.setItem('lastMovement', Date.now().toString());
-                logMsg += `[${timestamp}] Updated lastMovement timestamp\n`;
-            } else {
-                logMsg += `[${timestamp}] No locations in data\n`;
-            }
-        } else {
-            logMsg += `[${timestamp}] No data received\n`;
-        }
 
-        await AsyncStorage.setItem('debugLog', debugLog + logMsg);
-        // DEBUG END
+                // Check if on iOS and accuracy is poor (greater than 100 meters)
+                if (Platform.OS === 'ios' && location.coords.accuracy > 100) {
+                    console.warn(`iOS low precision detected (accuracy: ${location.coords.accuracy}m). Ignoring update and notifying user.`);
+
+                    // Schedule a notification
+                    await Notifications.scheduleNotificationAsync({
+                        identifier: 'low-precision-warning', // Prevents duplicate notifications
+                        content: {
+                            title: 'Precise Location Required',
+                            body: 'Movement detection is paused. Please enable "Precise Location" in settings for the app to work correctly.',
+                            sound: 'default',
+                        },
+                        trigger: null,
+                    });
+                } else {
+                    // Update movement time, as location is precise enough
+                    await AsyncStorage.setItem('lastMovement', Date.now().toString());
+
+                    // If precision is good, we can dismiss any previous warning
+                    await Notifications.dismissNotificationAsync('low-precision-warning');
+                }
+            }
+        }
     } catch (err) {
         console.error('Task error:', err);
     }
 });
 
-// s
+// Starts tracking the user's movements
 export const startInactivityTracking = async () => {
     const isRegistered = await TaskManager.isTaskRegisteredAsync(locationTask);
 
