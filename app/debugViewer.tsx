@@ -4,8 +4,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 
-const LOCATION_TASK_NAME = 'background-location-task';
+const locationTask = 'background-location-task';
 
+// STRICTLY DEBUGGING: Creates a list that updates when a debug message is added to the debug log
 export default function DebugViewer() {
     const [debugLog, setDebugLog] = useState('No logs yet...');
     const [lastMovement, setLastMovement] = useState('');
@@ -18,8 +19,8 @@ export default function DebugViewer() {
 
     const checkTaskStatus = async () => {
         try {
-            const isRegistered = await TaskManager.isTaskRegisteredAsync(LOCATION_TASK_NAME);
-            const isTracking = await Location.hasStartedLocationUpdatesAsync(LOCATION_TASK_NAME);
+            const isRegistered = await TaskManager.isTaskRegisteredAsync(locationTask);
+            const isTracking = await Location.hasStartedLocationUpdatesAsync(locationTask);
 
             let fg = await Location.getForegroundPermissionsAsync();
             let bg = await Location.getBackgroundPermissionsAsync();

@@ -1,4 +1,3 @@
-// hooks/useInactivityTracker.ts
 import { useState, useEffect, useRef } from 'react';
 import { Alert, Linking } from 'react-native';
 import * as Location from 'expo-location';
@@ -10,7 +9,7 @@ import {
 } from '../services/inactivityTracker';
 
 export const useInactivityTracker = () => {
-  const [isEnabled, setIsEnabled] = useState(false);
+  const [tracking, setTracking] = useState(false);
   const [hasPermissions, setHasPermissions] = useState(false);
   const checkIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -23,62 +22,71 @@ export const useInactivityTracker = () => {
     };
   }, []);
 
-// In your hooks/useInactivityTracker.ts
-const requestPermissions = async () => {
-  // Request PRECISE foreground location
-  const { status: foregroundStatus, canAskAgain } = 
-    await Location.requestForegroundPermissionsAsync();
-  
-  if (foregroundStatus !== 'granted') {
-    console.log('Foreground permission denied');
-    return false;
-  }
 
-  // Check if we have precise accuracy
-  const fgPerms = await Location.getForegroundPermissionsAsync();
-  if (fgPerms.granted && fgPerms.accuracy === 'reduced') {
-    // User selected "Approximate" - need to ask them to change it
-    Alert.alert(
-      'Precise Location Required',
-      'This feature needs precise location to detect movement accurately. Please enable "Precise Location" in settings.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Open Settings', onPress: () => Linking.openSettings() }
-      ]
-    );
-    return false;
-  }
+  const requestPermissions = async () => {
+    // Request PRECISE foreground location
+    const { status: foregroundStatus } = 
+      await Location.requestForegroundPermissionsAsync();
+    
+    if (foregroundStatus !== 'granted') {
+      console.log('Foreground permission denied');
+      return false;
+    }
 
-  const { status: backgroundStatus } = 
-    await Location.requestBackgroundPermissionsAsync();
-  
-  if (backgroundStatus !== 'granted') {
-    console.log('Background permission denied');
-    return false;
-  }
+    // Check if we have precise accuracy
+    const fgPerms = await Location.getForegroundPermissionsAsync();
+    if (fgPerms.granted) {
+      // Ensure the user has enabled precise location tracking
+      Alert.alert(
+        'Precise Location Required',
+        'This feature needs precise location to detect movement accurately. Please enable "Precise Location" and "Allow all the time" in settings.',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { text: 'Open Settings', onPress: () => Linking.openSettings() }
+        ]
+      );
+      return false;
+    }
 
-  const { status: notificationStatus } = 
-    await Notifications.requestPermissionsAsync();
-  
-  if (notificationStatus !== 'granted') {
-    console.log('Notification permission denied');
-    return false;
-  }
+    // Asks for background location tracking when they have the app running in the background
+    const { status: backgroundStatus } = 
+      await Location.requestBackgroundPermissionsAsync();
+    
+    if (backgroundStatus !== 'granted') {
+      console.log('Background permission denied');
+      return false;
+    }
 
-  setHasPermissions(true);
-  return true;
-};
+    // Ask permission to play inactivity notifications
+    const { status: notificationStatus } = 
+      await Notifications.requestPermissionsAsync();
+    
+    if (notificationStatus !== 'granted') {
+      console.log('Notification permission denied');
+      return false;
+    }
 
+    // Flag that ensures all required persmissions have been accepted
+    setHasPermissions(true);
+    return true;
+  };
+
+  // Starts the tracking cycle to check for inactivity
   const enableTracking = async () => {
+    // Ensures all permissions have been granted
     const permissionsGranted = await requestPermissions();
+
     if (permissionsGranted) {
-      // Start background location tracking (detects movement)
+      // Start background location tracking
       await startInactivityTracking();
       
-      // Start foreground timer (checks for inactivity)
+      // Starts checking for inactivity, and when inactivity is detected, send a notificaiton
       checkIntervalRef.current = startInactivityChecker(async () => {
+        // DEBUG
         console.log('User is inactive! Sending notification...');
-        
+        // DEBUG END
+
+        // Sends the move reminder notification
         await Notifications.scheduleNotificationAsync({
           content: {
             title: "Time to move! 🚶‍♀️",
@@ -89,23 +97,25 @@ const requestPermissions = async () => {
         });
       });
       
-      setIsEnabled(true);
+      setTracking(true);
     }
   };
 
+  // Ends movement tracking
   const disableTracking = async () => {
     await stopInactivityTracking();
     
+    // Stops the timer and clears the ref
     if (checkIntervalRef.current) {
       clearInterval(checkIntervalRef.current);
       checkIntervalRef.current = null;
     }
     
-    setIsEnabled(false);
+    setTracking(false);
   };
 
   return {
-    isEnabled,
+    isEnabled: tracking,
     hasPermissions,
     enableTracking,
     disableTracking,

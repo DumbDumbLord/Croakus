@@ -20,13 +20,14 @@ const mushroomStalkColour: string = "#ece4dbff"
 const index = (props: Props) => {
 	const animatedRef = useRef<AnimatedSpriteType>(null);
 
-	const { enableTracking, disableTracking, isEnabled } = useInactivityTracker();
+	const { enableTracking, disableTracking } = useInactivityTracker();
 
+	// TODO: Will inactivity checker start at the moment the user opens the app?
 	useEffect(() => {
 		// Start tracking when the component mounts
 		enableTracking();
 
-		// Stop tracking when unmounted (optional cleanup)
+		// Cleanup tracking
 		return () => {
 			disableTracking();
 		};

@@ -1,5 +1,5 @@
 import React, { useRef } from "react";
-import { Pressable, StyleSheet, Text, View, Image, Button } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { LinearGradient } from 'expo-linear-gradient';
 
 import useCountdown from "../../components/CountdownTimer";
@@ -88,9 +88,11 @@ const focusTimer = (props: Props) => {
                 {/* <Image style={styles.image} source={require('../../assets/frogMeditating.jpeg')} /> */}
             </View>
 
-            <View>
+            {/* DEBUG */}
+            {/* <View>
                 <DebugViewer></DebugViewer>
-            </View>
+            </View> */}
+            {/* DEBUG END */}
 
             <View style={styles.stopFocusContainer}>
                 <Pressable

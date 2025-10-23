@@ -3,10 +3,10 @@ import * as TaskManager from 'expo-task-manager';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const locationTask = 'background-location-task';
-const inactivtyThreshold = 1 * 60 * 1000; // Will alert the user every minute if they haven't moved
+const inactivityThreshold = 1 * 60 * 1000; // Will alert the user every minute if they haven't moved
 
 export const startInactivityChecker = (onInactive: () => void) => {
-    const CHECK_INTERVAL = 15 * 1000; // Checks for movement every 15 seconds
+    const moveCheckInterval = 15 * 1000; // Checks for movement every 15 seconds
 
     // Every CHECK_INTERVAL time, compare the last movement time with 
     const interval = setInterval(async () => {
@@ -19,12 +19,12 @@ export const startInactivityChecker = (onInactive: () => void) => {
 
             // DEBUG
             const debugLog = await AsyncStorage.getItem('debugLog') || '';
-            const logMsg = `[${new Date().toISOString()}] ⏱️ Check: ${Math.floor(timeSinceMovement / 1000)}s since movement (threshold: ${inactivtyThreshold / 1000}s)\n`;
+            const logMsg = `[${new Date().toISOString()}] ⏱️ Check: ${Math.floor(timeSinceMovement / 1000)}s since movement (threshold: ${inactivityThreshold / 1000}s)\n`;
             await AsyncStorage.setItem('debugLog', debugLog + logMsg);
             // END DEBUG
 
             // If the user has been inactive for more than threshhold, 
-            if (timeSinceMovement >= inactivtyThreshold) {
+            if (timeSinceMovement >= inactivityThreshold) {
                 onInactive();
                 // Reset timer so we don't spam notifications
                 await AsyncStorage.setItem('lastMovement', now.toString());
@@ -33,7 +33,7 @@ export const startInactivityChecker = (onInactive: () => void) => {
             // No movement recorded yet, set initial timestamp
             await AsyncStorage.setItem('lastMovement', now.toString());
         }
-    }, CHECK_INTERVAL);
+    }, moveCheckInterval);
 
     return interval;
 };
@@ -48,7 +48,7 @@ TaskManager.defineTask(locationTask, async ({ data, error }) => {
         let logMsg = ""
 
         if (error) {
-            logMsg = `[${timestamp}] ❌ Error: ${error.message}\n`;
+            logMsg = `[${timestamp}] Error: ${error.message}\n`;
             await AsyncStorage.setItem('debugLog', debugLog + logMsg);
             console.error('Location task error:', error);
             return;
@@ -56,18 +56,18 @@ TaskManager.defineTask(locationTask, async ({ data, error }) => {
 
         if (data) {
             const { locations } = data as any;
-            logMsg += `[${timestamp}] 📦 Data received, locations count: ${locations?.length || 0}\n`;
+            logMsg += `[${timestamp}] Data received, locations count: ${locations?.length || 0}\n`;
 
             if (locations && locations.length > 0) {
                 const location = locations[0];
-                logMsg += `[${timestamp}] 📍 Location: ${location.coords.latitude.toFixed(6)}, ${location.coords.longitude.toFixed(6)}, speed: ${location.coords.speed}\n`;
+                logMsg += `[${timestamp}] Location: ${location.coords.latitude.toFixed(6)}, ${location.coords.longitude.toFixed(6)}, speed: ${location.coords.speed}\n`;
                 await AsyncStorage.setItem('lastMovement', Date.now().toString());
-                logMsg += `[${timestamp}] ✅ Updated lastMovement timestamp\n`;
+                logMsg += `[${timestamp}] Updated lastMovement timestamp\n`;
             } else {
-                logMsg += `[${timestamp}] ⚠️ No locations in data\n`;
+                logMsg += `[${timestamp}] No locations in data\n`;
             }
         } else {
-            logMsg += `[${timestamp}] ⚠️ No data received\n`;
+            logMsg += `[${timestamp}] No data received\n`;
         }
 
         await AsyncStorage.setItem('debugLog', debugLog + logMsg);
@@ -111,7 +111,7 @@ export const checkInactivity = async (): Promise<boolean> => {
         const lastMovement = parseInt(lastMovementStr);
         const timeSinceMovement = Date.now() - lastMovement;
 
-        return timeSinceMovement >= inactivtyThreshold;
+        return timeSinceMovement >= inactivityThreshold;
     }
     return false;
 };
