@@ -14,6 +14,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "../../components/Header";
 import { Calendar, DateObject } from "react-native-calendars";
 import DateTimePicker, { AndroidEvent } from "@react-native-community/datetimepicker";
+import { addCoins } from "../../src/services/coins";
 
 // firestore
 import { db } from "../../config/firebase";
@@ -176,7 +177,11 @@ const PlannerPage = () => {
 
   // toggle complete
   const toggle = async (t: Task) => {
-    await updateDoc(doc(db, "tasks", t.id), { done: !t.done });
+    const toDone = !t.done;
+    await updateDoc(doc(db, "tasks", t.id), { done: toDone });
+    if (toDone) {
+      await addCoins(2);
+    }
   };
 
   // delete
