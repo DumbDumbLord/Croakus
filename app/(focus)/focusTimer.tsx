@@ -1,10 +1,11 @@
-import React, { useRef } from "react";
-import { Pressable, StyleSheet, Text, View, Image } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Modal, Pressable, StyleSheet, Text, View, Image } from "react-native";
 import { LinearGradient } from 'expo-linear-gradient';
 
 import useCountdown from "../../components/CountdownTimer";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { AnimatedSprite, AnimatedSpriteType, getFrames } from "@darrench3140/react-native-sprite-sheet";
+import { addCoins } from "../../src/services/coins";
 
 type Props = {};
 
@@ -17,6 +18,36 @@ const focusTimer = (props: Props) => {
     const reminderToggle: boolean = params.reminderToggle === 'true';
 
     const secondsLeft = useCountdown(initialSeconds);
+
+    const [rewardModalVisible, setRewardModalVisible] = useState(false);
+    const [rewardCoins, setRewardCoins] = useState(0);
+    const rewardedOnceRef = useRef(false);
+
+    useEffect(() => {
+        if (secondsLeft === 0 && initialSeconds > 0 && !rewardedOnceRef.current) {
+            rewardedOnceRef.current = true;
+
+            const minutes = Math.floor(initialSeconds / 60);
+            const reward = minutes >= 2 ? 5 : 0;
+
+            setRewardCoins(reward);
+
+            if (reward > 0) {
+                addCoins(reward)
+                    .then(() => {
+                        console.log(`🎉 Focus finished (${minutes}min): +${reward} coins`);
+                        setRewardModalVisible(true);
+                    })
+                    .catch((err) => {
+                        console.warn("Failed to add coins:", err);
+                        setRewardModalVisible(true);
+                    });
+            } else {
+                console.log(`Focus finished (${minutes}min): no reward (<2min).`);
+                setRewardModalVisible(true);
+            }
+        }
+    }, [secondsLeft, initialSeconds]);
 
     const formatTime = (seconds: number): string => {
         const hours = Math.floor(seconds / 3600);
@@ -115,6 +146,37 @@ const focusTimer = (props: Props) => {
                     </Text>
                 </Pressable>
             </View>
+            <Modal
+                animationType="fade"
+                transparent
+                visible={rewardModalVisible}
+                onRequestClose={() => setRewardModalVisible(false)}
+            >
+                <View style={styles.modalBackdrop}>
+                    <View style={styles.modalCard}>
+                        <Text style={styles.modalTitle}>Well done! 🎉</Text>
+                        {rewardCoins > 0 ? (
+                            <Text style={styles.modalText}>
+                                You earned <Text style={styles.coinText}>+{rewardCoins}</Text> coins for focusing!
+                            </Text>
+                        ) : (
+                            <Text style={styles.modalText}>
+                                Session finished. Focus for at least 2 minutes to earn coins next time!
+                            </Text>
+                        )}
+
+                        <Pressable
+                            style={[styles.button, styles.confirmBtn]}
+                            onPress={() => {
+                                setRewardModalVisible(false);
+                                router.push({ pathname: "/" });
+                            }}
+                        >
+                            <Text style={styles.confirmText}>Collect Coins</Text>
+                        </Pressable>
+                    </View>
+                </View>
+            </Modal>
 
         </LinearGradient>
     );
@@ -179,6 +241,50 @@ const styles = StyleSheet.create(
         image: {
             resizeMode: "contain",
             height: "100%"
+        },
+        // modal
+        modalBackdrop: {
+            flex: 1,
+            backgroundColor: "rgba(0,0,0,0.35)",
+            justifyContent: "center",
+            alignItems: "center",
+            paddingHorizontal: 24,
+        },
+        modalCard: {
+            backgroundColor: "white",
+            borderRadius: 16,
+            padding: 20,
+            width: "100%",
+            maxWidth: 360,
+            alignItems: "center",
+        },
+        modalTitle: {
+            fontSize: 22,
+            fontWeight: "800",
+            color: "#2E7D32",
+            marginBottom: 8,
+        },
+        modalText: {
+            fontSize: 16,
+            color: "#2E7D32",
+            textAlign: "center",
+            marginBottom: 16,
+        },
+        coinText: {
+            color: "#FFD54F",
+            fontWeight: "900",
+        },
+        confirmBtn: {
+            backgroundColor: "#2E7D32",
+            borderColor: "#2E7D32",
+            paddingHorizontal: 20,
+            paddingVertical: 10,
+            borderRadius: 10,
+        },
+        confirmText: {
+            color: "white",
+            fontSize: 16,
+            fontWeight: "800",
         },
     }
 );
