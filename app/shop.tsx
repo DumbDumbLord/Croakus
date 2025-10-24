@@ -4,7 +4,6 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { AnimatedSprite, getFrames, type AnimatedSpriteType } from '@darrench3140/react-native-sprite-sheet'
 
 import Header from "../components/Header";
-import { hatContext, shoesContext } from "../contexts/ShopItemContext"
 
 type Props = {};
 
@@ -102,8 +101,6 @@ const shop = (props: Props) => {
 						keyExtractor={item => item.itemName}
 					/>
 				</View>
-				<hatContext.Provider value={selectedHat}/>
-				<shoesContext.Provider value={selectedShoes}/>
 			</SafeAreaView>
 		</SafeAreaProvider>
 	);

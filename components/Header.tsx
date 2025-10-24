@@ -22,6 +22,8 @@ const Header = (props: Props) => {
         return () => unsub();
     }, []);
 
+    const router = useRouter();
+
     if (props.variant === "home") {
         return (
             <View style={styles.topMenu}>
@@ -30,7 +32,7 @@ const Header = (props: Props) => {
                 </Pressable>
                 <Pressable style={[styles.menuIcon, styles.shopIcon]} onPress={() => router.replace("/music")}>
                     <Ionicons color={mushroomStalkColour} name="volume-high" size={topMenuIconSize} />
-                </Link>
+                </Pressable>
                 <View style={styles.coinContainer}>
                     <Ionicons name="cash-outline" size={topMenuIconSize - 6} color="#ffd700" />
                     <Text style={styles.coinText}>{coins}</Text>
@@ -67,6 +69,9 @@ const styles = StyleSheet.create({
         alignItems: "center",
         marginLeft: 6,
         marginRight: 12,
+    },
+    shopIcon: {
+        marginLeft: "auto",
     },
     coinText: {
         marginLeft: 4,
