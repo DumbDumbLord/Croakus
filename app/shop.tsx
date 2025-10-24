@@ -48,6 +48,7 @@ const shop = (props: Props) => {
 				<Text style={styles.shopItemLabel}>{props.itemName}</Text>
 				<Text onPress={
 					() => {
+						// ignore following 'errors' if IDE underlines, null is valid here
 						if (props.itemType === "hat") {
 							updateHat(props.imgSrcWorn);
 						}
@@ -67,6 +68,7 @@ const shop = (props: Props) => {
 			<SafeAreaView style={styles.background}>
 				<Header />
 				<View style={styles.centreCanvas}>
+					{/* ignore following IDE errors, null source is valid */}
 					<Image style={styles.shopItemWorn} source={selectedHat}></Image>
 					<Image style={styles.shopItemWorn} source={selectedShoes}></Image>
 					<AnimatedSprite

@@ -12,8 +12,9 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "../../components/Header";
-import { Calendar, DateObject } from "react-native-calendars";
-import DateTimePicker, { AndroidEvent } from "@react-native-community/datetimepicker";
+import DateObject from "react-native-calendars";
+import DateTimePicker from "@react-native-community/datetimepicker";
+import AndroidEvent from "@react-native-community/datetimepicker"
 import { addCoins } from "../../src/services/coins";
 
 // firestore
