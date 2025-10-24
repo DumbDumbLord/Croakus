@@ -1,44 +1,45 @@
 import React, { useRef, useState } from "react";
-import { StyleSheet, Text, View, FlatList, Image, ImageSourcePropType, Button } from "react-native";
+import { StyleSheet, Text, View, FlatList, Image, ImageSourcePropType } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { AnimatedSprite, getFrames, type AnimatedSpriteType } from '@darrench3140/react-native-sprite-sheet'
 
 import Header from "../components/Header";
+import { hatContext, shoesContext } from "../contexts/ShopItemContext"
 
 type Props = {};
 
 type ItemProps = {
-		itemName: string,
-		itemType: string,
-		imgSrcWorn: ImageSourcePropType,
-		imgSrcPreview: ImageSourcePropType
-	};
-	const shopItems = [
-		{
-			itemName: "Mushroom Hat",
-			itemType: "hat",
-			imgSrcWorn: require("../assets/shopItems/mushroomHatWorn.png"),
-			imgSrcPreview: require("../assets/shopItems/mushroomHatPreview.png")
-		},
-		{
-			itemName: "Flower Crown",
-			itemType: "hat",
-			imgSrcWorn: require("../assets/shopItems/flowerCrownWorn.png"),
-			imgSrcPreview: require("../assets/shopItems/flowerCrownPreview.png")
-		},
-		{
-			itemName: "Wizard Hat",
-			itemType: "hat",
-			imgSrcWorn: require("../assets/shopItems/wizardHatWorn.png"),
-			imgSrcPreview: require("../assets/shopItems/wizardHatPreview.png")
-		},
-		{
-			itemName: "Duck Boots",
-			itemType: "shoes",
-			imgSrcWorn: require("../assets/shopItems/duckBootsWorn.png"),
-			imgSrcPreview: require("../assets/shopItems/duckBootsPreview.png")
-		}
-	];
+	itemName: string,
+	itemType: string,
+	imgSrcWorn: ImageSourcePropType,
+	imgSrcPreview: ImageSourcePropType
+};
+const shopItems = [
+	{
+		itemName: "Mushroom Hat",
+		itemType: "hat",
+		imgSrcWorn: require("../assets/shopItems/mushroomHatWorn.png"),
+		imgSrcPreview: require("../assets/shopItems/mushroomHatPreview.png")
+	},
+	{
+		itemName: "Flower Crown",
+		itemType: "hat",
+		imgSrcWorn: require("../assets/shopItems/flowerCrownWorn.png"),
+		imgSrcPreview: require("../assets/shopItems/flowerCrownPreview.png")
+	},
+	{
+		itemName: "Wizard Hat",
+		itemType: "hat",
+		imgSrcWorn: require("../assets/shopItems/wizardHatWorn.png"),
+		imgSrcPreview: require("../assets/shopItems/wizardHatPreview.png")
+	},
+	{
+		itemName: "Duck Boots",
+		itemType: "shoes",
+		imgSrcWorn: require("../assets/shopItems/duckBootsWorn.png"),
+		imgSrcPreview: require("../assets/shopItems/duckBootsPreview.png")
+	}
+];
 
 const shop = (props: Props) => {
 	const ShopItem = (props: ItemProps) => (
@@ -49,10 +50,10 @@ const shop = (props: Props) => {
 				<Text onPress={
 					() => {
 						if (props.itemType === "hat") {
-							updateHat(props)
+							updateHat(props.imgSrcWorn);
 						}
 						if (props.itemType === "shoes") {
-							updateShoes(props)
+							updateShoes(props.imgSrcWorn);
 						}
 					}
 				} style={styles.tryOnButton}>Try it on!</Text>
@@ -60,15 +61,15 @@ const shop = (props: Props) => {
 		</View>
 	);
 	const animatedRef = useRef<AnimatedSpriteType>(null);
-	const [selectedHat, updateHat] = useState({});
-	const [selectedShoes, updateShoes] = useState({});
+	const [selectedHat, updateHat] = useState(null);
+	const [selectedShoes, updateShoes] = useState(null);
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
 				<Header />
 				<View style={styles.centreCanvas}>
-					<Image style={styles.shopItemWorn} source={selectedHat.imgSrcWorn}></Image>
-					<Image style={styles.shopItemWorn} source={selectedShoes.imgSrcWorn}></Image>
+					<Image style={styles.shopItemWorn} source={selectedHat}></Image>
+					<Image style={styles.shopItemWorn} source={selectedShoes}></Image>
 					<AnimatedSprite
 						ref={animatedRef}
 						source={require("../assets/sprites/dancingFrog.png")}
@@ -101,6 +102,8 @@ const shop = (props: Props) => {
 						keyExtractor={item => item.itemName}
 					/>
 				</View>
+				<hatContext.Provider value={selectedHat}/>
+				<shoesContext.Provider value={selectedShoes}/>
 			</SafeAreaView>
 		</SafeAreaProvider>
 	);
