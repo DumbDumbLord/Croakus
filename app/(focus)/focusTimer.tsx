@@ -1,32 +1,79 @@
-import React from "react";
-import { Pressable, StyleSheet, Text, View, Image } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import { Modal, Pressable, StyleSheet, Text, View, Image } from "react-native";
 import { LinearGradient } from 'expo-linear-gradient';
 
 import useCountdown from "../../components/CountdownTimer";
 import { useRouter, useLocalSearchParams } from "expo-router";
+import { AnimatedSprite, AnimatedSpriteType, getFrames } from "@darrench3140/react-native-sprite-sheet";
+
+import { addCoins } from "../../src/services/coins";
+
 
 type Props = {};
 
-const focusTimer = (props: Props) => {
+const BREAK_INTERVAL = 50; // 50 minutes
+const BREAK_DURATION = 15 * 60; // 15 minutes break
+
+const focusTimer = () => {
     const params = useLocalSearchParams();
     const router = useRouter();
+    const animatedRef = useRef<AnimatedSpriteType>(null);
+    const lastBreakTimeRef = useRef<number>(0);
 
     const initialSeconds: number = params.seconds ? parseInt(params.seconds as string) : 0;
     const reminderToggle: boolean = params.reminderToggle === 'true';
 
     const secondsLeft = useCountdown(initialSeconds);
 
+    const [rewardModalVisible, setRewardModalVisible] = useState(false);
+    const [rewardCoins, setRewardCoins] = useState(0);
+    const rewardedOnceRef = useRef(false);
+
+    useEffect(() => {
+        if (secondsLeft === 0 && initialSeconds > 0 && !rewardedOnceRef.current) {
+            rewardedOnceRef.current = true;
+
+            const minutes = Math.floor(initialSeconds / 60);
+            const reward = minutes >= 2 ? 5 : 0;
+
+            setRewardCoins(reward);
+
+            if (reward > 0) {
+                addCoins(reward)
+                    .then(() => {
+                        console.log(`🎉 Focus finished (${minutes}min): +${reward} coins`);
+                        setRewardModalVisible(true);
+                    })
+                    .catch((err) => {
+                        console.warn("Failed to add coins:", err);
+                        setRewardModalVisible(true);
+                    });
+            } else {
+                console.log(`Focus finished (${minutes}min): no reward (<2min).`);
+                setRewardModalVisible(true);
+            }
+        }
+    }, [secondsLeft, initialSeconds]);
+
     const formatTime = (seconds: number): string => {
         const hours = Math.floor(seconds / 3600);
         const minutes = Math.floor((seconds % 3600) / 60);
         const remainingSeconds = seconds % 60;
 
-        const paddedHours = String(hours).padStart(2, '0');
-        const paddedMinutes = String(minutes).padStart(2, '0');
-        const paddedSeconds = String(remainingSeconds).padStart(2, '0');
+        if (minutesElapsed > 0 && minutesElapsed % BREAK_INTERVAL === 0 && minutesElapsed !== lastBreakTimeRef.current) {
+            lastBreakTimeRef.current = minutesElapsed;
 
-        return (parseInt(paddedHours) > 0 ? `${paddedHours}:${paddedMinutes}:${paddedSeconds}` : `${paddedMinutes}:${paddedSeconds}`);
-    };
+            router.replace({
+                pathname: "/reminder",
+                params: {
+                    seconds: BREAK_DURATION,
+                    source: "/focusTimer",
+                    secondsLeft: secondsLeft,
+                    reminderToggle: String(reminderToggle)
+                }
+            });
+        }
+    }, [secondsLeft, initialSeconds, reminderToggle, router]);
 
     return (
         <LinearGradient
@@ -47,7 +94,42 @@ const focusTimer = (props: Props) => {
             </View>
 
             <View style={styles.imageContainer}>
-                <Image style={styles.image} source={require('../../assets/frogMeditating.jpeg')} />
+                {secondsLeft > 0 ? (
+                    <AnimatedSprite
+                        ref={animatedRef}
+                        source={require("../../assets/sprites/thinkingFrog.png")}
+                        spriteSheetSize={{ width: 1024, height: 1024 }}
+                        size={{ width: 320, height: 320 }}
+                        // offset={offset}
+                        columnRowMapping={[2, 2]}
+                        // frameSize={{ width: 128, height: 128 }}
+                        defaultAnimationName="dancing"
+                        animations={{
+                            dancing: getFrames(0, 4)
+                        }}
+                        inLoop={true}
+                        fps={5}
+                        autoPlay={true}
+                    />
+                ) : (
+                    <AnimatedSprite
+                        ref={animatedRef}
+                        source={require("../../assets/sprites/confettiFrog.png")}
+                        spriteSheetSize={{ width: 1024, height: 1024 }}
+                        size={{ width: 320, height: 320 }}
+                        // offset={offset}
+                        columnRowMapping={[2, 2]}
+                        // frameSize={{ width: 128, height: 128 }}
+                        defaultAnimationName="dancing"
+                        animations={{
+                            dancing: getFrames(0, 4)
+                        }}
+                        inLoop={true}
+                        fps={5}
+                        autoPlay={true}
+                    />
+                )}
+            {/* <Image style={styles.image} source={require('../../assets/frogMeditating.jpeg')} /> */}
             </View>
 
             <View style={styles.stopFocusContainer}>
@@ -55,7 +137,7 @@ const focusTimer = (props: Props) => {
                     style={styles.button}
                     onPress={() => {
                         if (secondsLeft > 0) {
-                            router.push({
+                            router.replace({
                                 pathname: "focusFailed",
                                 params: {
                                     seconds: secondsLeft,
@@ -63,7 +145,7 @@ const focusTimer = (props: Props) => {
                                 }
                             });
                         } else {
-                            router.push({
+                            router.replace({
                                 pathname: "/"
                             });
                         }
@@ -78,6 +160,37 @@ const focusTimer = (props: Props) => {
                     </Text>
                 </Pressable>
             </View>
+            <Modal
+                animationType="fade"
+                transparent
+                visible={rewardModalVisible}
+                onRequestClose={() => setRewardModalVisible(false)}
+            >
+                <View style={styles.modalBackdrop}>
+                    <View style={styles.modalCard}>
+                        <Text style={styles.modalTitle}>Well done! 🎉</Text>
+                        {rewardCoins > 0 ? (
+                            <Text style={styles.modalText}>
+                                You earned <Text style={styles.coinText}>+{rewardCoins}</Text> coins for focusing!
+                            </Text>
+                        ) : (
+                            <Text style={styles.modalText}>
+                                Session finished. Focus for at least 2 minutes to earn coins next time!
+                            </Text>
+                        )}
+
+                        <Pressable
+                            style={[styles.button, styles.confirmBtn]}
+                            onPress={() => {
+                                setRewardModalVisible(false);
+                                router.push({ pathname: "/" });
+                            }}
+                        >
+                            <Text style={styles.confirmText}>Collect Coins</Text>
+                        </Pressable>
+                    </View>
+                </View>
+            </Modal>
 
         </LinearGradient>
     );
@@ -142,6 +255,50 @@ const styles = StyleSheet.create(
         image: {
             resizeMode: "contain",
             height: "100%"
+        },
+        // modal
+        modalBackdrop: {
+            flex: 1,
+            backgroundColor: "rgba(0,0,0,0.35)",
+            justifyContent: "center",
+            alignItems: "center",
+            paddingHorizontal: 24,
+        },
+        modalCard: {
+            backgroundColor: "white",
+            borderRadius: 16,
+            padding: 20,
+            width: "100%",
+            maxWidth: 360,
+            alignItems: "center",
+        },
+        modalTitle: {
+            fontSize: 22,
+            fontWeight: "800",
+            color: "#2E7D32",
+            marginBottom: 8,
+        },
+        modalText: {
+            fontSize: 16,
+            color: "#2E7D32",
+            textAlign: "center",
+            marginBottom: 16,
+        },
+        coinText: {
+            color: "#FFD54F",
+            fontWeight: "900",
+        },
+        confirmBtn: {
+            backgroundColor: "#2E7D32",
+            borderColor: "#2E7D32",
+            paddingHorizontal: 20,
+            paddingVertical: 10,
+            borderRadius: 10,
+        },
+        confirmText: {
+            color: "white",
+            fontSize: 16,
+            fontWeight: "800",
         },
     }
 );
