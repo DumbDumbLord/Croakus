@@ -5,6 +5,7 @@ import useCountdown from "../../components/CountdownTimer";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { AnimatedSprite, AnimatedSpriteType, getFrames } from "@darrench3140/react-native-sprite-sheet";
 import { addCoins } from "../../src/services/coins";
+import { formatTime } from "../../utils/timer";
 
 type Props = {};
 
@@ -78,16 +79,6 @@ function FocusTimer(props: Props) {
             });
         }
     }, [secondsLeft, reminderToggle, initialSeconds, router]);
-
-    const formatTime = (totalSeconds: number): string => {
-        const h = Math.floor(totalSeconds / 3600);
-        const m = Math.floor((totalSeconds % 3600) / 60);
-        const s = totalSeconds % 60;
-        if (h > 0) {
-            return `${h}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
-        }
-        return `${m}:${s.toString().padStart(2, "0")}`;
-    };
 
     return (
         <LinearGradient
@@ -181,7 +172,7 @@ function FocusTimer(props: Props) {
                             style={[styles.button, styles.confirmBtn]}
                             onPress={() => {
                                 setRewardModalVisible(false);
-                                router.push({ pathname: "/" });
+                                router.replace({ pathname: "/" });
                             }}
                         >
                             <Text style={styles.confirmText}>Collect Coins</Text>
