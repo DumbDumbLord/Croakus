@@ -1,9 +1,12 @@
-import React from "react"
-import { StyleSheet, View, Pressable } from "react-native";
+import React, { useEffect, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Entypo from "@expo/vector-icons/Entypo";
+import { subscribeCoins } from "../src/services/coins";
+import { Link } from "expo-router";
+
 
 type Props = {
     variant?: string;
@@ -13,7 +16,14 @@ const topMenuIconSize: number = 36;
 const mushroomStalkColour: string = "#ece4dbff"
 
 const Header = (props: Props) => {
+    const [coins, setCoins] = useState<number>(0);
     const router = useRouter();
+
+    useEffect(() => {
+        // subscribe coin change in firestore
+        const unsub = subscribeCoins(setCoins);
+        return () => unsub();
+    }, []);
 
     if (props.variant === "home") {
         return (
@@ -24,6 +34,10 @@ const Header = (props: Props) => {
                 <Pressable style={[styles.menuIcon, styles.shopIcon]} onPress={() => router.replace("/music")}>
                     <Ionicons color={mushroomStalkColour} name="volume-high" size={topMenuIconSize} />
                 </Pressable>
+                <View style={styles.coinContainer}>
+                    <Ionicons name="cash-outline" size={topMenuIconSize - 6} color="#ffd700" />
+                    <Text style={styles.coinText}>{coins}</Text>
+                </View>
             </View>
         );
     }
@@ -33,22 +47,38 @@ const Header = (props: Props) => {
                 <Entypo name="home" size={topMenuIconSize} color={mushroomStalkColour} />
             </Pressable>
         </View>
-    )
+    );
 }
 
 export default Header;
 
-const styles = StyleSheet.create(
-    {
-        menuIcon: {
-            // padding: 12,
-        },
-        topMenu: {
-            flexDirection: "row",
-            padding: 12,
-        },
-        shopIcon: {
-            marginLeft: "auto",
-        },
-    }
-);
+const styles = StyleSheet.create({
+    menuIcon: {
+        // padding: 12,
+    },
+    topMenu: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        padding: 12,
+    },
+    shopIcon: {
+        marginLeft: "auto",
+    },
+    rightIcons: {
+        flexDirection: "row",
+        alignItems: "center",
+    },
+    coinContainer: {
+        flexDirection: "row",
+        alignItems: "center",
+        marginLeft: 6,
+        marginRight: 12,
+    },
+    coinText: {
+        marginLeft: 4,
+        color: "#ffffff",
+        fontSize: 16,
+        fontWeight: "600",
+    },
+});

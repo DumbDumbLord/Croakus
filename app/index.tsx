@@ -1,5 +1,5 @@
-import React, { useRef } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import React, { useRef, useContext, useState } from "react";
+import { StyleSheet, Text, View, ImageSourcePropType } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { AnimatedSprite, getFrames, type AnimatedSpriteType } from '@darrench3140/react-native-sprite-sheet'
 {/* https://github.com/darrench3140/react-native-sprite-sheet/blob/HEAD/documentation/AnimatedSprite.md */}
@@ -8,6 +8,7 @@ import Header from "../components/Header";
 
 import { useEffect } from 'react';
 import { LinearGradient } from "expo-linear-gradient";
+import ShopItemWorn from "../components/ShopItemWorn";
 
 type Props = {};
 
@@ -15,6 +16,10 @@ const topMenuIconSize: number = 36;
 const bottomMenuFontSize: number = 24;
 
 const mushroomStalkColour: string = "#ece4dbff"
+
+const username = "Friend"; // TODO: allow user to enter their name
+const hoursFocused = 2;
+const tasksCompleted = 5;
 
 const index = (props: Props) => {
 	const animatedRef = useRef<AnimatedSpriteType>(null);
@@ -28,14 +33,27 @@ const index = (props: Props) => {
 					end={{ x: 1, y: 1 }}
 					style={styles.centreCanvas}
 				>
+					{/* TODO: use Firebase-stored var to store currently equipped items */}
+					<ShopItemWorn
+						itemType = {"hat"}
+						imgSrcWorn = {{}} 
+					/>
+					<ShopItemWorn
+						itemType = {"shoes"}
+						imgSrcWorn = {{}}
+					/>
 					<AnimatedSprite
 						ref={animatedRef}
 						source={require("../assets/sprites/dancingFrog.png")}
-						spriteSheetSize={{ width: 1024, height: 1024 }}
-						size={{ width: 320, height: 320 }}
-						// offset={offset}
+						spriteSheetSize={{ width: 320, height: 320 }}
+						size={{ width: 200, height: 200 }}
+						offset={
+							{
+								x: 0,
+								y: -35
+							}
+						}
 						columnRowMapping={[2, 2]}
-						// frameSize={{ width: 128, height: 128 }}
 						defaultAnimationName="dancing"
 						animations={{
 							dancing: getFrames(0, 4)
@@ -44,6 +62,25 @@ const index = (props: Props) => {
 						fps={4}
 						autoPlay={true}
 					/>
+					<View style={styles.statsContainer}>
+						<Text style={styles.greeting}>Hello, {username}!</Text>
+						<Text style={[styles.statistic, {fontWeight: "bold"}]}>This week, you:</Text>
+						<Text style={styles.statistic}>
+							{
+								hoursFocused > 0 ? 
+									"focused for "+hoursFocused+" hours." :
+									"haven't focused yet."
+							}
+							
+						</Text>
+						<Text style={styles.statistic}>
+							{
+								tasksCompleted > 0 ? 
+									"completed "+tasksCompleted+" tasks." :
+									"haven't focused yet."
+							}
+						</Text>
+					</View>
 				</LinearGradient>
 				<View style={[styles.bottomMenu, { paddingTop: 10 }]}>
 					<MushroomIcon link="/focusMenu" text="Focus" />
@@ -70,17 +107,28 @@ const styles = StyleSheet.create(
 			backgroundColor: "#467946ff",
 			alignItems: "center"
 		},
+		statsContainer: {
+			margin: "5%",
+			paddingLeft: 2,
+			paddingRight: 2,
+			paddingTop: "5%",
+			borderRadius: "5%",
+			backgroundColor: "#58c75eff"
+		},
+		greeting: {
+			fontWeight: "bold",
+			fontSize: 36,
+			paddingBottom: 10
+		},
+		statistic: {
+			fontSize: 24,
+			paddingBottom: 5
+		},
 		bottomMenu: {
 			flexDirection: "row",
 			paddingLeft: 5,
 			paddingRight: 5,
-			paddingTop: 16
-		},
-		spriteBox: {
-			height: 120,
-			width: 120,
-			backgroundColor: 'yellow',
-			margin: "auto",
+			paddingTop: 20
 		}
 	}
 );
