@@ -104,7 +104,7 @@ export const useInactivityTracker = () => {
         await Notifications.scheduleNotificationAsync({
           content: {
             title: "Time to move! 🚶‍♀️",
-            body: "You've been inactive for 30 seconds. Let's get up and stretch!",
+            body: "You've been inactive for 1 minute Let's get up and stretch!",
             sound: true,
           },
           trigger: null,

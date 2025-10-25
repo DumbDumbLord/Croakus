@@ -89,7 +89,7 @@ export const startInactivityTracking = async () => {
     if (!isRegistered) {
         await Location.startLocationUpdatesAsync(locationTask, {
             accuracy: Location.Accuracy.Balanced,
-            distanceInterval: 30,
+            distanceInterval: 10,
             timeInterval: 15 * 1000, // Checks location every 15 seconds
             deferredUpdatesInterval: 30 * 1000, // Batch updates every 30 seconds
             foregroundService: {

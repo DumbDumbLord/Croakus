@@ -77,11 +77,19 @@ const focusMenu = (props: Props) => {
 								</LinearGradient>
 							</View>
 
-							<Pressable style={styles.button} onPress={() => {
-								router.replace({ pathname: "focusTimer", params: { seconds: (hours * 3600) + (minutes * 60), reminderToggle: String(reminderToggle) } });
-							}}>
-								<Text style={styles.startText}>Start</Text>
-							</Pressable>
+							<View>
+								{
+									hours != 0 || minutes != 0 ? (<Pressable style={styles.button} onPress={() => {
+										router.replace({ pathname: "focusTimer", params: { seconds: (hours * 3600) + (minutes * 60), reminderToggle: String(reminderToggle) } });
+									}}>
+										<Text style={styles.startTextValid}>Start</Text>
+									</Pressable>) :
+										(
+											<View style={styles.invalidButton}>
+												<Text style={styles.startTextInvalid}>Start</Text>
+											</View>
+										)
+								}</View>
 						</View>
 					</View>
 				</LinearGradient>
@@ -119,9 +127,23 @@ const styles = StyleSheet.create(
 			elevation: 2,
 			backgroundColor: 'rgba(201, 215, 197, 1)',
 		},
-
-		startText: {
+		invalidButton: {
+			borderRadius: 40,
+			borderWidth: 2,
+			borderColor: "#747e74ff",
+			padding: 10,
+			elevation: 2,
+			backgroundColor: 'rgba(201, 215, 197, 1)',
+		},
+		startTextValid: {
 			color: '#3E893E',
+			fontWeight: 'bold',
+			textAlign: 'center',
+			fontSize: 20,
+			paddingHorizontal: "15%"
+		},
+		startTextInvalid: {
+			color: '#747e74ff',
 			fontWeight: 'bold',
 			textAlign: 'center',
 			fontSize: 20,

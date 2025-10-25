@@ -190,7 +190,11 @@ function FocusTimer(props: Props) {
                                 router.push({ pathname: "/" });
                             }}
                         >
-                            <Text style={styles.confirmText}>Collect Coins</Text>
+                            {rewardCoins > 0 ? (
+                                <Text style={styles.confirmText}>Collect Coins</Text>
+                            ) : (
+                                <Text style={styles.confirmText}>Return to Home</Text>
+                            )}
                         </Pressable>
                     </View>
                 </View>
