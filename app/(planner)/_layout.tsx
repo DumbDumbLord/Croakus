@@ -5,7 +5,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 const PlanLayout = () => {
     return (
         <SafeAreaProvider>
-            <Stack 
+            <Stack
                 screenOptions={{
                     headerShown: false,
                 }}

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 import {
   Alert,
   FlatList,
@@ -13,7 +14,9 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "../../components/Header";
 import { Calendar, DateObject } from "react-native-calendars";
-import DateTimePicker, { AndroidEvent } from "@react-native-community/datetimepicker";
+import DateTimePicker from "@react-native-community/datetimepicker";
+import type { AndroidEvent } from "@react-native-community/datetimepicker";
+import { addCoins } from "../../src/services/coins";
 
 // firestore
 import { db } from "../../config/firebase";
@@ -98,6 +101,9 @@ const PlannerPage = () => {
   const [selectedDate, setSelectedDate] = useState<string>(toYMD());
   const [tasks, setTasks] = useState<Task[]>([]);
   const [showModal, setShowModal] = useState(false);
+  // 新增：读取来源
+  const { source } = useLocalSearchParams<{ source?: string }>();
+  const homePath = source && typeof source === "string" && source.length ? source : undefined;
 
   // shared state of creating and editing
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -176,7 +182,11 @@ const PlannerPage = () => {
 
   // toggle complete
   const toggle = async (t: Task) => {
-    await updateDoc(doc(db, "tasks", t.id), { done: !t.done });
+    const toDone = !t.done;
+    await updateDoc(doc(db, "tasks", t.id), { done: toDone });
+    if (toDone) {
+      await addCoins(2);
+    }
   };
 
   // delete
@@ -221,7 +231,7 @@ const PlannerPage = () => {
   };
 
   return (
-      <SafeAreaView style={styles.background}>
+      <SafeAreaView edges={["top"]} style={styles.background}>
         <Header />
         <View style={styles.centreCanvas}>
           {/* calendar */}

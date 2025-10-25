@@ -40,6 +40,12 @@ const RootLayout = (props: Props) => {
                         title: "Break",
                     }}
                 />
+                <Stack.Screen
+                    name="(planner)"
+                    options={{
+                        title: "Planner",
+                    }}
+                />
             </Stack>
         </SafeAreaProvider>
     );
