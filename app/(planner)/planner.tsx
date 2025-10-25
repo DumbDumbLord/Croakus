@@ -231,8 +231,8 @@ const PlannerPage = () => {
   };
 
   return (
-      <SafeAreaView style={styles.background}>
-        <Header homePath={homePath} />
+      <SafeAreaView edges={["top"]} style={styles.background}>
+        <Header />
         <View style={styles.centreCanvas}>
           {/* calendar */}
           <Calendar

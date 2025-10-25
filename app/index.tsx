@@ -5,6 +5,9 @@ import { AnimatedSprite, getFrames, type AnimatedSpriteType } from '@darrench314
 {/* https://github.com/darrench3140/react-native-sprite-sheet/blob/HEAD/documentation/AnimatedSprite.md */}
 import MushroomIcon from "../components/MushroomIcon";
 import Header from "../components/Header";
+
+import { useEffect } from 'react';
+import { LinearGradient } from "expo-linear-gradient";
 import ShopItemWorn from "../components/ShopItemWorn";
 
 type Props = {};
@@ -24,7 +27,12 @@ const index = (props: Props) => {
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
 				<Header variant="home"/>
-				<View style={styles.centreCanvas}>
+				<LinearGradient
+					colors={["#55A369", "#659A48"]}
+					start={{ x: 0, y: 0 }}
+					end={{ x: 1, y: 1 }}
+					style={styles.centreCanvas}
+				>
 					{/* TODO: use Firebase-stored var to store currently equipped items */}
 					<ShopItemWorn
 						itemType = {"hat"}
@@ -73,11 +81,11 @@ const index = (props: Props) => {
 							}
 						</Text>
 					</View>
-				</View>
-				<View style={styles.bottomMenu}>
+				</LinearGradient>
+				<View style={[styles.bottomMenu, { paddingTop: 10 }]}>
 					<MushroomIcon link="/focusMenu" text="Focus" />
-					<MushroomIcon link={{ pathname: "/(planner)", params: { source: "/" } }} text="Plan" />
-					<MushroomIcon link="/(break)/reminder" text="Break" />
+					<MushroomIcon link="/planner" text="Plan" />
+					<MushroomIcon link="/reminder" text="Break" />
 				</View>
 			</SafeAreaView>
 		</SafeAreaProvider>

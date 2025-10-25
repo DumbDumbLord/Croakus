@@ -10,7 +10,6 @@ import { Link } from "expo-router";
 
 type Props = {
     variant?: string;
-    homePath?: string;
 };
 
 const topMenuIconSize: number = 36;
@@ -18,14 +17,13 @@ const mushroomStalkColour: string = "#ece4dbff"
 
 const Header = (props: Props) => {
     const [coins, setCoins] = useState<number>(0);
+    const router = useRouter();
 
     useEffect(() => {
         // subscribe coin change in firestore
         const unsub = subscribeCoins(setCoins);
         return () => unsub();
     }, []);
-
-    const router = useRouter();
 
     if (props.variant === "home") {
         return (
@@ -45,7 +43,7 @@ const Header = (props: Props) => {
     }
     return (
         <View style={[styles.topMenu, styles.menuIcon]}>
-            <Pressable onPress={() => router.replace(props.homePath ?? "../")}>
+            <Pressable onPress={() => router.replace("/")}>
                 <Entypo name="home" size={topMenuIconSize} color={mushroomStalkColour} />
             </Pressable>
         </View>
@@ -56,12 +54,16 @@ export default Header;
 
 const styles = StyleSheet.create({
     menuIcon: {
-        padding: 12,
+        // padding: 12,
     },
     topMenu: {
         flexDirection: "row",
         alignItems: "center",
         justifyContent: "space-between",
+        padding: 12,
+    },
+    shopIcon: {
+        marginLeft: "auto",
     },
     rightIcons: {
         flexDirection: "row",
@@ -72,9 +74,6 @@ const styles = StyleSheet.create({
         alignItems: "center",
         marginLeft: 6,
         marginRight: 12,
-    },
-    shopIcon: {
-        marginLeft: "auto",
     },
     coinText: {
         marginLeft: 4,
