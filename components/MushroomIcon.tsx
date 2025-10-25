@@ -12,7 +12,7 @@ const MushroomIcon = (props: Props) => {
 
 	return (
 		<View style={styles.mushroomIcon}>
-			<Pressable onPress={() => router.replace(props.link)}>
+			<Pressable onPress={() => router.push(props.link)}>
 				<View style={styles.cap}>
 					<Text style={styles.capText}>{props.text}</Text>
 				</View>
