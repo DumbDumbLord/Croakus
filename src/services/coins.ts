@@ -26,7 +26,6 @@ export function subscribeCoins(
 ) {
     const uid = getUid();
     const ref = doc(db, "users", uid);
-    // 若文档还没创建，先创建一个
     ensureUserDoc().catch(() => {});
     return onSnapshot(ref, (snap) => {
         const coins = (snap.data()?.coins ?? 0) as number;
