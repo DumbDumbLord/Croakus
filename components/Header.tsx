@@ -5,9 +5,12 @@ import { useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Entypo from "@expo/vector-icons/Entypo";
 import { subscribeCoins } from "../src/services/coins";
+import { Link } from "expo-router";
+
 
 type Props = {
     variant?: string;
+    homePath?: string;
 };
 
 const topMenuIconSize: number = 36;
@@ -42,11 +45,11 @@ const Header = (props: Props) => {
     }
     return (
         <View style={[styles.topMenu, styles.menuIcon]}>
-            <Pressable onPress={() => router.replace("/")}>
+            <Pressable onPress={() => router.replace(props.homePath ?? "../")}>
                 <Entypo name="home" size={topMenuIconSize} color={mushroomStalkColour} />
             </Pressable>
         </View>
-    )
+    );
 }
 
 export default Header;
@@ -75,7 +78,7 @@ const styles = StyleSheet.create({
     },
     coinText: {
         marginLeft: 4,
-        color: "#ffffff", // 白色字体
+        color: "#ffffff",
         fontSize: 16,
         fontWeight: "600",
     },

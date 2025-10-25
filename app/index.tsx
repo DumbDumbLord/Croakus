@@ -76,8 +76,8 @@ const index = (props: Props) => {
 				</View>
 				<View style={styles.bottomMenu}>
 					<MushroomIcon link="/focusMenu" text="Focus" />
-					<MushroomIcon link="/(planner)" text="Plan" />
-					<MushroomIcon link="(break)/reminder" text="Break" />
+					<MushroomIcon link={{ pathname: "/(planner)", params: { source: "/" } }} text="Plan" />
+					<MushroomIcon link="/(break)/reminder" text="Break" />
 				</View>
 			</SafeAreaView>
 		</SafeAreaProvider>

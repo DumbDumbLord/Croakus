@@ -9,10 +9,8 @@ import {
     increment,
 } from "firebase/firestore";
 
-// TODO: 将来接入 Firebase Auth 后改成真实 uid
 export const getUid = () => "DEV";
 
-/** 确保用户文档存在（初始化 coins=0） */
 export async function ensureUserDoc() {
     const uid = getUid();
     const ref = doc(db, "users", uid);
@@ -23,7 +21,6 @@ export async function ensureUserDoc() {
     return ref;
 }
 
-/** 订阅金币数量（Header 用） */
 export function subscribeCoins(
     cb: (coins: number) => void
 ) {
@@ -37,7 +34,6 @@ export function subscribeCoins(
     });
 }
 
-/** 发放金币（正数增加，负数减少） */
 export async function addCoins(amount: number) {
     const uid = getUid();
     const ref = doc(db, "users", uid);

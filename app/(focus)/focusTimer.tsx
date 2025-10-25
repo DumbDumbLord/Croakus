@@ -19,18 +19,14 @@ function FocusTimer(props: Props) {
     const initialSeconds: number = params.seconds ? parseInt(params.seconds as string) : 0;
     const reminderToggle: boolean = params.reminderToggle === "true";
 
-    // 倒计时（你自定义的 hook）
     const secondsLeft = useCountdown(initialSeconds);
 
-    // 奖励弹窗
     const [rewardModalVisible, setRewardModalVisible] = useState(false);
     const [rewardCoins, setRewardCoins] = useState(0);
     const rewardedOnceRef = useRef(false);
 
-    // 记录上一次触发休息提醒的“已用分钟数”，避免重复跳转
     const lastBreakMinuteRef = useRef<number>(-1);
 
-    // ① 计时结束 → 发币 & 弹窗
     useEffect(() => {
         if (secondsLeft === 0 && initialSeconds > 0 && !rewardedOnceRef.current) {
             rewardedOnceRef.current = true;
@@ -56,17 +52,14 @@ function FocusTimer(props: Props) {
         }
     }, [secondsLeft, initialSeconds]);
 
-    // ② 每满 50 分钟提醒休息（仅在 reminderToggle 为真时）
     useEffect(() => {
         if (!reminderToggle) return;
         if (initialSeconds <= 0) return;
         if (secondsLeft <= 0) return;
 
-        // 已经专注的分钟数：初始秒数 - 剩余秒数
         const elapsedSeconds = initialSeconds - secondsLeft;
         const minutesElapsed = Math.floor(elapsedSeconds / 60);
 
-        // 满足：大于0、是 BREAK_INTERVAL 的倍数、且不是上次触发过的分钟点
         if (
             minutesElapsed > 0 &&
             minutesElapsed % BREAK_INTERVAL === 0 &&
@@ -86,7 +79,6 @@ function FocusTimer(props: Props) {
         }
     }, [secondsLeft, reminderToggle, initialSeconds, router]);
 
-    // 仅负责格式化显示
     const formatTime = (totalSeconds: number): string => {
         const h = Math.floor(totalSeconds / 3600);
         const m = Math.floor((totalSeconds % 3600) / 60);

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { useLocalSearchParams } from "expo-router";
 import {
   Alert,
   FlatList,
@@ -100,6 +101,9 @@ const PlannerPage = () => {
   const [selectedDate, setSelectedDate] = useState<string>(toYMD());
   const [tasks, setTasks] = useState<Task[]>([]);
   const [showModal, setShowModal] = useState(false);
+  // 新增：读取来源
+  const { source } = useLocalSearchParams<{ source?: string }>();
+  const homePath = source && typeof source === "string" && source.length ? source : undefined;
 
   // shared state of creating and editing
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -228,7 +232,7 @@ const PlannerPage = () => {
 
   return (
       <SafeAreaView style={styles.background}>
-        <Header />
+        <Header homePath={homePath} />
         <View style={styles.centreCanvas}>
           {/* calendar */}
           <Calendar
