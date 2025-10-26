@@ -54,7 +54,6 @@ export default Header;
 
 const styles = StyleSheet.create({
     menuIcon: {
-        // padding: 12,
     },
     topMenu: {
         flexDirection: "row",

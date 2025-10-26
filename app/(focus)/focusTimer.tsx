@@ -5,6 +5,7 @@ import useCountdown from "../../components/CountdownTimer";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { AnimatedSprite, AnimatedSpriteType, getFrames } from "@darrench3140/react-native-sprite-sheet";
 import { addCoins } from "../../src/services/coins";
+import { addHoursFocused } from "../../src/services/userStats";
 import { formatTime } from "../../utils/timer";
 
 type Props = {};
@@ -33,22 +34,33 @@ function FocusTimer(props: Props) {
             rewardedOnceRef.current = true;
 
             const minutes = Math.floor(initialSeconds / 60);
+            const hours = initialSeconds / 3600;
             const reward = minutes >= 2 ? 5 : 0;
             setRewardCoins(reward);
 
             if (reward > 0) {
-                addCoins(reward)
+                Promise.all([
+                    addCoins(reward),
+                    addHoursFocused(hours)
+                ])
                     .then(() => {
-                        console.log(`🎉 Focus finished (${minutes}min): +${reward} coins`);
+                        console.log(`🎉 Focus finished (${minutes}min): +${reward} coins, +${hours.toFixed(2)} hours`);
                         setRewardModalVisible(true);
                     })
                     .catch((err) => {
-                        console.warn("Failed to add coins:", err);
+                        console.warn("Failed to add rewards:", err);
                         setRewardModalVisible(true);
                     });
             } else {
-                console.log(`Focus finished (${minutes}min): no reward (<2min).`);
-                setRewardModalVisible(true);
+                addHoursFocused(hours)
+                    .then(() => {
+                        console.log(`Focus finished (${minutes}min): no coins (<2min), +${hours.toFixed(2)} hours`);
+                        setRewardModalVisible(true);
+                    })
+                    .catch((err) => {
+                        console.warn("Failed to add hours:", err);
+                        setRewardModalVisible(true);
+                    });
             }
         }
     }, [secondsLeft, initialSeconds]);

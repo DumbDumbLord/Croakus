@@ -95,7 +95,6 @@ const music = (props: Props) => {
 								y: -40
 							}}
 							columnRowMapping={[2, 2]}
-							// frameSize={{ width: 128, height: 128 }}
 							defaultAnimationName="dancing"
 							animations={{
 								dancing: getFrames(0, 4)
