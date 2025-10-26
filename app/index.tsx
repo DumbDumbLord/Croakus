@@ -1,17 +1,14 @@
-import React, { useRef, useContext, useState } from "react";
-import { StyleSheet, Text, View, ImageSourcePropType } from "react-native";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { StyleSheet, Text, View, Image, ImageSourcePropType } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import { AnimatedSprite, getFrames, type AnimatedSpriteType } from '@darrench3140/react-native-sprite-sheet'
-{/* https://github.com/darrench3140/react-native-sprite-sheet/blob/HEAD/documentation/AnimatedSprite.md */}
+import { AnimatedSprite, getFrames, type AnimatedSpriteType } from "@darrench3140/react-native-sprite-sheet";
 import MushroomIcon from "../components/MushroomIcon";
 import Header from "../components/Header";
-
-import { useEffect } from 'react';
 import { LinearGradient } from "expo-linear-gradient";
 import ShopItemWorn from "../components/ShopItemWorn";
 import { subscribeUserStats, type UserStats } from "../src/services/userStats";
 import { db } from "../config/firebase";
-import { collection, query, where, onSnapshot } from "firebase/firestore";
+import { doc, collection, query, where, onSnapshot } from "firebase/firestore";
 import { getUid } from "../src/services/coins";
 
 type Props = {};
@@ -27,7 +24,12 @@ const bottomMenuFontSize: number = 24;
 
 const mushroomStalkColour: string = "#ece4dbff"
 
-const username = "Friend";
+const ITEM_WORN_BY_ID: Record<string, ImageSourcePropType> = {
+	"hat:mushroom_hat": require("../assets/shopItems/mushroomHatWorn.png"),
+	"hat:flower_crown": require("../assets/shopItems/flowerCrownWorn.png"),
+	"hat:wizard_hat": require("../assets/shopItems/wizardHatWorn.png"),
+	"shoes:duck_boots": require("../assets/shopItems/duckBootsWorn.png"),
+};
 
 const index = (props: Props) => {
 	const animatedRef = useRef<AnimatedSpriteType>(null);
@@ -36,6 +38,9 @@ const index = (props: Props) => {
 		tasksCompleted: 0,
 	});
 	const [todayTasks, setTodayTasks] = useState<Task[]>([]);
+	const [equippedHatId, setEquippedHatId] = useState<string | null>(null);
+	const [equippedShoesId, setEquippedShoesId] = useState<string | null>(null);
+	const uid = useMemo(() => getUid(), []);
 
 	useEffect(() => {
 		const unsubscribe = subscribeUserStats((stats) => {
@@ -45,7 +50,6 @@ const index = (props: Props) => {
 	}, []);
 
 	useEffect(() => {
-		const uid = getUid();
 		const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
 		const q = query(
 			collection(db, "users", uid, "tasks"),
@@ -62,7 +66,17 @@ const index = (props: Props) => {
 		});
 
 		return () => unsubscribe();
-	}, []);
+	}, [uid]);
+
+	useEffect(() => {
+		const userRef = doc(db, "users", uid);
+		const unsub = onSnapshot(userRef, (snap) => {
+			const data = snap.data() || {};
+			setEquippedHatId(data?.equipped?.hat ?? null);
+			setEquippedShoesId(data?.equipped?.shoes ?? null);
+		});
+		return () => unsub();
+	}, [uid]);
 
 	const totalTasks = todayTasks.length;
 	const completedTasks = todayTasks.filter(t => t.done).length;
@@ -71,7 +85,7 @@ const index = (props: Props) => {
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
-				<Header variant="home"/>
+				<Header variant="home" />
 				<LinearGradient
 					colors={["#55A369", "#659A48"]}
 					start={{ x: 0, y: 0 }}
@@ -82,33 +96,24 @@ const index = (props: Props) => {
 						<Text style={styles.greetingTitle}>I'm all charged up!</Text>
 						<Text style={styles.greetingSubtitle}>Want to hop into focus?</Text>
 					</View>
-					{/* TODO: use Firebase-stored var to store currently equipped items */}
 					<View>
-
 						<ShopItemWorn
-							itemType = {"hat"}
-							imgSrcWorn = {{}}
+							itemType="hat"
+							imgSrcWorn={ITEM_WORN_BY_ID[equippedHatId || ""]}
 						/>
 						<ShopItemWorn
-							itemType = {"shoes"}
-							imgSrcWorn = {{}}
+							itemType="shoes"
+							imgSrcWorn={ITEM_WORN_BY_ID[equippedShoesId || ""]}
 						/>
 						<AnimatedSprite
 							ref={animatedRef}
 							source={require("../assets/sprites/dancingFrog.png")}
 							spriteSheetSize={{ width: 320, height: 320 }}
 							size={{ width: 200, height: 200 }}
-							offset={
-								{
-									x: 0,
-									y: -35
-								}
-							}
+							offset={{ x: 0, y: -35 }}
 							columnRowMapping={[2, 2]}
 							defaultAnimationName="dancing"
-							animations={{
-								dancing: getFrames(0, 4)
-							}}
+							animations={{ dancing: getFrames(0, 4) }}
 							inLoop={true}
 							fps={4}
 							autoPlay={true}
@@ -250,6 +255,6 @@ const styles = StyleSheet.create(
 			paddingLeft: 5,
 			paddingRight: 5,
 			paddingTop: 20
-		}
+		},
 	}
 );
