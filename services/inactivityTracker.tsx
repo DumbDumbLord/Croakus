@@ -3,6 +3,7 @@ import * as TaskManager from 'expo-task-manager';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { DeviceEventEmitter } from 'react-native';
 
 const locationTask = 'background-location-task';
 const inactivityThreshold = 1 * 60 * 1000; // Will alert the user every minute if they haven't moved
@@ -72,6 +73,9 @@ TaskManager.defineTask(locationTask, async ({ data, error }) => {
                     // Update movement time, as location is precise enough
                     await AsyncStorage.setItem('lastMovement', Date.now().toString());
 
+                    // TODO: reset break timer when movement
+                    // DeviceEventEmitter.emit('movementDetected');
+
                     // If precision is good, we can dismiss any previous warning
                     await Notifications.dismissNotificationAsync('low-precision-warning');
                 }
@@ -104,19 +108,11 @@ export const startInactivityTracking = async () => {
 };
 
 export const stopInactivityTracking = async () => {
-    const isRegistered = await TaskManager.isTaskRegisteredAsync(locationTask);
-    if (isRegistered) {
+    // Check if the task is actually running before trying to stop it
+    const isRunning = await Location.hasStartedLocationUpdatesAsync(locationTask);
+
+    if (isRunning) {
+        console.log('Task is running. Stopping background location...');
         await Location.stopLocationUpdatesAsync(locationTask);
     }
-};
-
-export const checkInactivity = async (): Promise<boolean> => {
-    const lastMovementStr = await AsyncStorage.getItem('lastMovement');
-    if (lastMovementStr) {
-        const lastMovement = parseInt(lastMovementStr);
-        const timeSinceMovement = Date.now() - lastMovement;
-
-        return timeSinceMovement >= inactivityThreshold;
-    }
-    return false;
 };

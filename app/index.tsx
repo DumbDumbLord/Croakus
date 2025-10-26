@@ -1,5 +1,5 @@
 import React, { useRef, useContext, useState } from "react";
-import { StyleSheet, Text, View, ImageSourcePropType } from "react-native";
+import { StyleSheet, Text, View, ImageSourcePropType, AppState, AppStateStatus } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { AnimatedSprite, getFrames, type AnimatedSpriteType } from '@darrench3140/react-native-sprite-sheet'
 {/* https://github.com/darrench3140/react-native-sprite-sheet/blob/HEAD/documentation/AnimatedSprite.md */ }
@@ -28,7 +28,6 @@ const index = (props: Props) => {
 
 	const { enableTracking, disableTracking } = useInactivityTracker();
 
-	// TODO: Will inactivity checker start at the moment the user opens the app?
 	useEffect(() => {
 		// Start tracking when the component mounts
 		enableTracking();

@@ -12,7 +12,6 @@ Notifications.setNotificationHandler({
     }),
 });
 
-
 const RootLayout = (props: Props) => {
     return (
         <SafeAreaProvider>

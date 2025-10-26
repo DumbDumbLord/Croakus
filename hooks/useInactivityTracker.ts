@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Alert, Linking, Platform } from 'react-native';
+import { Alert, AppState, AppStateStatus, Linking, Platform } from 'react-native';
 import * as Location from 'expo-location';
 import * as Notifications from 'expo-notifications';
 import { 
@@ -12,6 +12,7 @@ export const useInactivityTracker = () => {
   const [tracking, setTracking] = useState(false);
   const [hasPermissions, setHasPermissions] = useState(false);
   const checkIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const lastNotificationRef = useRef(false)
 
   // Cleanup on unmount
   useEffect(() => {   
@@ -22,6 +23,26 @@ export const useInactivityTracker = () => {
     };
   }, []);
 
+  // If the user leaves the app, signal that only one more notification should be sent
+	useEffect(() => {
+		const handleAppStateChange = (nextAppState: AppStateStatus) => {
+			if (nextAppState === 'background' || nextAppState === 'inactive') {
+        console.log("last notif")
+				lastNotificationRef.current = true
+			}
+			else if (nextAppState === 'active') {
+        console.log("returned to app")
+				lastNotificationRef.current = false
+			}
+		};
+
+		// Add the event listener
+		const subscription = AppState.addEventListener('change', handleAppStateChange);
+
+		return () => {
+			subscription.remove();
+		};
+	}, []);
 
   const requestPermissions = async () => {
     // Request precise foreground location
@@ -80,7 +101,7 @@ export const useInactivityTracker = () => {
       return false;
     }
 
-    // Flag that ensures all required persmissions have been accepted
+    // Flag that ensures all required permissions have been accepted
     setHasPermissions(true);
     return true;
   };
@@ -94,9 +115,10 @@ export const useInactivityTracker = () => {
       // Start background location tracking
       await startInactivityTracking();
       
-      // Starts checking for inactivity, and when inactivity is detected, send a notificaiton
+      // Starts checking for inactivity, and when inactivity is detected, send a notification
+      // If lastNotification is true, send one last notification and stop location tracking until user reopens app
       checkIntervalRef.current = startInactivityChecker(async () => {
-        // DEBUG
+                // DEBUG
         console.log('User is inactive! Sending notification...');
         // DEBUG END
 
@@ -109,6 +131,14 @@ export const useInactivityTracker = () => {
           },
           trigger: null,
         });
+
+        if(lastNotificationRef){
+
+          console.log("ending tracking...")
+
+          disableTracking()
+          setTracking(false)
+        }
       });
       
       setTracking(true);
@@ -117,6 +147,7 @@ export const useInactivityTracker = () => {
 
   // Ends movement tracking
   const disableTracking = async () => {
+    console.log("disabling tracking")
     await stopInactivityTracking();
     
     // Stops the timer and clears the ref

@@ -50,24 +50,6 @@ export default function DebugViewer() {
         await loadLogs();
     };
 
-    const testCurrentLocation = async () => {
-        try {
-            const location = await Location.getCurrentPositionAsync({
-                accuracy: Location.Accuracy.Balanced,
-            });
-            alert(`Current location:\n${location.coords.latitude.toFixed(6)}, ${location.coords.longitude.toFixed(6)}`);
-
-            // Log it
-            const debugLog = await AsyncStorage.getItem('debugLog') || '';
-            const logMsg = `[${new Date().toISOString()}] 🔧 Manual check: ${location.coords.latitude.toFixed(6)}, ${location.coords.longitude.toFixed(6)}\n`;
-            await AsyncStorage.setItem('debugLog', debugLog + logMsg);
-            await AsyncStorage.setItem('lastMovement', Date.now().toString());
-            await loadLogs();
-        } catch (err) {
-            alert('Error getting location: ' + err);
-        }
-    };
-
     useEffect(() => {
         loadLogs();
         checkTaskStatus();
@@ -103,12 +85,6 @@ export default function DebugViewer() {
                 <Button title="Refresh" onPress={loadLogs} />
                 <Button title="Clear All" onPress={clearLogs} color="red" />
             </View>
-
-            <Button
-                title="Test Current Location"
-                onPress={testCurrentLocation}
-                color="green"
-            />
 
             <ScrollView style={{ marginTop: 10, backgroundColor: 'white', padding: 10, flex: 1 }}>
                 <Text style={{ fontFamily: 'monospace', fontSize: 12 }}>
