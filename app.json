@@ -32,7 +32,15 @@
     },
     "plugins": [
       "expo-audio",
-      "expo-router"
+      "expo-router",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#55A369",
+          "sounds": []
+        }
+      ]
     ]
   }
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View, AppState } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import useCountdown from "../../components/CountdownTimer";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -7,6 +7,7 @@ import { AnimatedSprite, AnimatedSpriteType, getFrames } from "@darrench3140/rea
 import { addCoins } from "../../src/services/coins";
 import { addHoursFocused } from "../../src/services/userStats";
 import { formatTime } from "../../utils/timer";
+import { scheduleFocusReminder, cancelFocusReminder, cancelAllNotifications, requestNotificationPermissions } from "../../src/services/focusNotifications";
 
 type Props = {};
 
@@ -28,6 +29,18 @@ function FocusTimer(props: Props) {
     const rewardedOnceRef = useRef(false);
 
     const lastBreakMinuteRef = useRef<number>(-1);
+    const notificationIdRef = useRef<string | null>(null);
+
+    // Request notification permissions on mount
+    useEffect(() => {
+        requestNotificationPermissions().then(granted => {
+            if (granted) {
+                console.log('Notification permissions granted');
+            } else {
+                console.log('Notification permissions denied');
+            }
+        });
+    }, []);
 
     useEffect(() => {
         if (secondsLeft === 0 && initialSeconds > 0 && !rewardedOnceRef.current) {
@@ -44,7 +57,7 @@ function FocusTimer(props: Props) {
                     addHoursFocused(hours)
                 ])
                     .then(() => {
-                        console.log(`🎉 Focus finished (${minutes}min): +${reward} coins, +${hours.toFixed(2)} hours`);
+                        console.log(`Focus finished (${minutes}min): +${reward} coins, +${hours.toFixed(2)} hours`);
                         setRewardModalVisible(true);
                     })
                     .catch((err) => {
@@ -91,6 +104,39 @@ function FocusTimer(props: Props) {
             });
         }
     }, [secondsLeft, reminderToggle, initialSeconds, router]);
+
+    useEffect(() => {
+        if (secondsLeft <= 0 || initialSeconds <= 0) {
+            return;
+        }
+
+        const subscription = AppState.addEventListener('change', async (nextAppState) => {
+            if (nextAppState === 'background' || nextAppState === 'inactive') {
+                // User switched away from the app - schedule notification
+                const id = await scheduleFocusReminder();
+                notificationIdRef.current = id;
+                console.log('User left app during focus - notification scheduled');
+            } else if (nextAppState === 'active') {
+                // User came back to the app - cancel notification
+                await cancelFocusReminder(notificationIdRef.current);
+                notificationIdRef.current = null;
+                console.log('User returned to app - notification cancelled');
+            }
+        });
+
+        return () => {
+            subscription.remove();
+            // Clean up any pending notifications
+            cancelFocusReminder(notificationIdRef.current);
+        };
+    }, [secondsLeft, initialSeconds]);
+
+    // Clean up notifications when focus session ends
+    useEffect(() => {
+        if (secondsLeft === 0) {
+            cancelAllNotifications();
+        }
+    }, [secondsLeft]);
 
     return (
         <LinearGradient
