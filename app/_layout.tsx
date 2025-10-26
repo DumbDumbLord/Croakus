@@ -1,10 +1,18 @@
 import { Stack } from "expo-router";
-import React from "react";
+import React, { useEffect } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { getUidAsync } from "../src/services/coins";
 
 type Props = {};
 
 const RootLayout = (props: Props) => {
+    // Initialize anonymous auth on app startup
+    useEffect(() => {
+        getUidAsync().catch(err => {
+            console.error("Failed to initialize auth:", err);
+        });
+    }, []);
+
     return (
         <SafeAreaProvider>
             <Stack

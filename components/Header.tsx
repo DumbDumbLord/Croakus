@@ -20,7 +20,6 @@ const Header = (props: Props) => {
     const router = useRouter();
 
     useEffect(() => {
-        // subscribe coin change in firestore
         const unsub = subscribeCoins(setCoins);
         return () => unsub();
     }, []);
