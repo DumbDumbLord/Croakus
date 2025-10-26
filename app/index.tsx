@@ -10,8 +10,17 @@ import { useEffect } from 'react';
 import { LinearGradient } from "expo-linear-gradient";
 import ShopItemWorn from "../components/ShopItemWorn";
 import { subscribeUserStats, type UserStats } from "../src/services/userStats";
+import { db } from "../config/firebase";
+import { collection, query, where, onSnapshot } from "firebase/firestore";
+import { getUid } from "../src/services/coins";
 
 type Props = {};
+
+type Task = {
+	id: string;
+	done: boolean;
+	date: string;
+};
 
 const topMenuIconSize: number = 36;
 const bottomMenuFontSize: number = 24;
@@ -26,6 +35,7 @@ const index = (props: Props) => {
 		hoursFocused: 0,
 		tasksCompleted: 0,
 	});
+	const [todayTasks, setTodayTasks] = useState<Task[]>([]);
 
 	useEffect(() => {
 		const unsubscribe = subscribeUserStats((stats) => {
@@ -33,6 +43,30 @@ const index = (props: Props) => {
 		});
 		return () => unsubscribe();
 	}, []);
+
+	useEffect(() => {
+		const uid = getUid();
+		const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+		const q = query(
+			collection(db, "users", uid, "tasks"),
+			where("date", "==", today)
+		);
+
+		const unsubscribe = onSnapshot(q, (snap) => {
+			const tasks: Task[] = snap.docs.map((d) => ({
+				id: d.id,
+				done: d.data().done,
+				date: d.data().date,
+			}));
+			setTodayTasks(tasks);
+		});
+
+		return () => unsubscribe();
+	}, []);
+
+	const totalTasks = todayTasks.length;
+	const completedTasks = todayTasks.filter(t => t.done).length;
+	const progressPercentage = totalTasks > 0 ? (completedTasks / totalTasks) * 100 : 0;
 
 	return (
 		<SafeAreaProvider>
@@ -44,53 +78,69 @@ const index = (props: Props) => {
 					end={{ x: 1, y: 1 }}
 					style={styles.centreCanvas}
 				>
+					<View style={styles.greetingContainer}>
+						<Text style={styles.greetingTitle}>I'm all charged up!</Text>
+						<Text style={styles.greetingSubtitle}>Want to hop into focus?</Text>
+					</View>
 					{/* TODO: use Firebase-stored var to store currently equipped items */}
-					<ShopItemWorn
-						itemType = {"hat"}
-						imgSrcWorn = {{}}
-					/>
-					<ShopItemWorn
-						itemType = {"shoes"}
-						imgSrcWorn = {{}}
-					/>
-					<AnimatedSprite
-						ref={animatedRef}
-						source={require("../assets/sprites/dancingFrog.png")}
-						spriteSheetSize={{ width: 320, height: 320 }}
-						size={{ width: 200, height: 200 }}
-						offset={
-							{
-								x: 0,
-								y: -35
-							}
-						}
-						columnRowMapping={[2, 2]}
-						defaultAnimationName="dancing"
-						animations={{
-							dancing: getFrames(0, 4)
-						}}
-						inLoop={true}
-						fps={4}
-						autoPlay={true}
-					/>
-					<View style={styles.statsContainer}>
-						<Text style={styles.greeting}>Hello, {username}!</Text>
-						<Text style={[styles.statistic, {fontWeight: "bold"}]}>This week, you:</Text>
-						<Text style={styles.statistic}>
-							{
-								userStats.hoursFocused > 0 ?
-									"focused for "+userStats.hoursFocused.toFixed(1)+" hours." :
-									"haven't focused yet."
-							}
+					<View>
 
-						</Text>
-						<Text style={styles.statistic}>
-							{
-								userStats.tasksCompleted > 0 ?
-									"completed "+userStats.tasksCompleted+" tasks." :
-									"haven't completed any tasks yet."
+						<ShopItemWorn
+							itemType = {"hat"}
+							imgSrcWorn = {{}}
+						/>
+						<ShopItemWorn
+							itemType = {"shoes"}
+							imgSrcWorn = {{}}
+						/>
+						<AnimatedSprite
+							ref={animatedRef}
+							source={require("../assets/sprites/dancingFrog.png")}
+							spriteSheetSize={{ width: 320, height: 320 }}
+							size={{ width: 200, height: 200 }}
+							offset={
+								{
+									x: 0,
+									y: -35
+								}
 							}
-						</Text>
+							columnRowMapping={[2, 2]}
+							defaultAnimationName="dancing"
+							animations={{
+								dancing: getFrames(0, 4)
+							}}
+							inLoop={true}
+							fps={4}
+							autoPlay={true}
+						/>
+					</View>
+					<View style={styles.statsContainer}>
+						<View style={styles.statsTextContainer}>
+							<Text style={styles.statisticTitle}>This week's adventures</Text>
+							<Text style={styles.statistic}>
+								{
+									userStats.hoursFocused > 0 ?
+										"focused for "+userStats.hoursFocused.toFixed(1)+" splashy hours." :
+										"haven't focused yet"
+								}
+							</Text>
+							<Text style={styles.statistic}>
+								{
+									userStats.tasksCompleted > 0 ?
+										"completed "+userStats.tasksCompleted+" splattering tasks" :
+										"haven't completed any tasks yet."
+								}
+							</Text>
+						</View>
+						<View style={styles.progressTitleContainer}>
+							<Text style={styles.progressTitle}>Today's Progress: </Text>
+							<Text style={styles.progressText}>
+								{completedTasks} / {totalTasks} tasks completed
+							</Text>
+						</View>
+						<View style={styles.progressBarContainer}>
+							<View style={[styles.progressBar, { width: `${progressPercentage}%` }]} />
+						</View>
 					</View>
 				</LinearGradient>
 				<View style={[styles.bottomMenu, { paddingTop: 10 }]}>
@@ -116,24 +166,84 @@ const styles = StyleSheet.create(
 		centreCanvas: {
 			flex: 1,
 			backgroundColor: "#467946ff",
+			alignItems: "center",
+			justifyContent: "space-around",
+			paddingVertical: 30,
+		},
+		greetingContainer: {
 			alignItems: "center"
 		},
-		statsContainer: {
-			margin: "5%",
-			paddingLeft: 2,
-			paddingRight: 2,
-			paddingTop: "5%",
-			borderRadius: "5%",
-			backgroundColor: "#58c75eff"
+		greetingTitle: {
+			fontSize: 30,
+			fontWeight: "800",
+			color: "#ffffff"
 		},
-		greeting: {
-			fontWeight: "bold",
-			fontSize: 36,
-			paddingBottom: 10
+		greetingSubtitle: {
+			fontSize: 22,
+			fontStyle: "italic",
+			color: "#ffffff"
+		},
+		statsContainer: {
+			width: "80%",
+		},
+		statsTextContainer: {
+			marginBottom: "5%",
+			width: "100%",
+			paddingVertical: 15,
+			paddingHorizontal: 30,
+			borderRadius: 25,
+			backgroundColor: "#FFFFFF",
+			opacity: 0.75,
+		},
+		progressTitleContainer: {
+			flexDirection: "row",
+			alignItems: "center",
+			marginBottom: 8,
+			width: "100%",
+			justifyContent: "center",
+		},
+		progressTitle: {
+			fontSize: 16,
+			fontWeight: "600",
+			color: "#ffffff",
+			opacity: 0.8,
+		},
+		progressBarContainer: {
+			width: "100%",
+			height: 30,
+			backgroundColor: "#467946ff",
+			borderRadius: 15,
+			overflow: "hidden",
+			position: "relative",
+			justifyContent: "center",
+			alignItems: "center",
+		},
+		progressBar: {
+			position: "absolute",
+			left: 0,
+			top: 0,
+			height: "100%",
+			backgroundColor: "#FFFFFF",
+			borderRadius: 15,
+			opacity: 0.7,
+		},
+		progressText: {
+			fontSize: 14,
+			color: "#FFFFFF",
+		},
+		statisticTitle: {
+			fontSize: 18,
+			textAlign: "center",
+			fontWeight: "700",
+			marginTop: 5,
+			marginBottom: 10,
+			color: "#467946ff",
 		},
 		statistic: {
-			fontSize: 24,
-			paddingBottom: 5
+			fontSize: 16,
+			marginBottom: 3,
+			textAlign: "center",
+			color: "#467946ff",
 		},
 		bottomMenu: {
 			flexDirection: "row",
