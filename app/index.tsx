@@ -160,105 +160,103 @@ const index = (props: Props) => {
 
 export default index;
 
-const styles = StyleSheet.create(
-	{
-		background: {
-			flex: 1,
-			alignItems: "stretch",
-			justifyContent: "center",
-			backgroundColor: "#085b2dff"
-		},
-		centreCanvas: {
-			flex: 1,
-			backgroundColor: "#467946ff",
-			alignItems: "center",
-			justifyContent: "center",
-			paddingVertical: 30,
-		},
-		greetingContainer: {
-			alignItems: "center"
-		},
-		greetingTitle: {
-			fontSize: 30,
-			fontWeight: "800",
-			color: "#ffffff"
-		},
-		greetingSubtitle: {
-			fontSize: 22,
-			fontStyle: "italic",
-			color: "#ffffff"
-		},
-		spriteContainer: {
-			marginBottom: 30,
-		},
-		statsContainer: {
-			width: "80%",
-		},
-		statsTextContainer: {
-			marginBottom: "5%",
-			width: "100%",
-			paddingVertical: 15,
-			paddingHorizontal: 30,
-			borderRadius: 25,
-			backgroundColor: "#FFFFFF",
-			opacity: 0.75,
-		},
-		progressTitleContainer: {
-			flexDirection: "row",
-			alignItems: "center",
-			marginBottom: 8,
-			width: "100%",
-			justifyContent: "center",
-			marginTop: 8,
-		},
-		progressTitle: {
-			fontSize: 16,
-			fontWeight: "600",
-			color: "#ffffff",
-			opacity: 0.8,
-		},
-		progressBarContainer: {
-			width: "100%",
-			height: 30,
-			backgroundColor: "#467946ff",
-			borderRadius: 15,
-			overflow: "hidden",
-			position: "relative",
-			justifyContent: "center",
-			alignItems: "center",
-		},
-		progressBar: {
-			position: "absolute",
-			left: 0,
-			top: 0,
-			height: "100%",
-			backgroundColor: "#FFFFFF",
-			borderRadius: 15,
-			opacity: 0.7,
-		},
-		progressText: {
-			fontSize: 14,
-			color: "#FFFFFF",
-		},
-		statisticTitle: {
-			fontSize: 18,
-			textAlign: "center",
-			fontWeight: "700",
-			marginTop: 5,
-			marginBottom: 10,
-			color: "#467946ff",
-		},
-		statistic: {
-			fontSize: 16,
-			marginBottom: 3,
-			textAlign: "center",
-			color: "#467946ff",
-		},
-		bottomMenu: {
-			flexDirection: "row",
-			paddingLeft: 5,
-			paddingRight: 5,
-			paddingTop: 20
-		},
-	}
-);
+const styles = StyleSheet.create({
+	background: {
+		flex: 1,
+		alignItems: "stretch",
+		justifyContent: "center",
+		backgroundColor: "#085b2dff"
+	},
+	centreCanvas: {
+		flex: 1,
+		backgroundColor: "#467946ff",
+		alignItems: "center",
+		justifyContent: "center",
+		paddingVertical: 30,
+	},
+	greetingContainer: {
+		alignItems: "center"
+	},
+	greetingTitle: {
+		fontSize: 30,
+		fontWeight: "800",
+		color: "#ffffff"
+	},
+	greetingSubtitle: {
+		fontSize: 22,
+		fontStyle: "italic",
+		color: "#ffffff"
+	},
+	spriteContainer: {
+		marginBottom: 30,
+	},
+	statsContainer: {
+		width: "80%",
+	},
+	statsTextContainer: {
+		marginBottom: "5%",
+		width: "100%",
+		paddingVertical: 15,
+		paddingHorizontal: 30,
+		borderRadius: 25,
+		backgroundColor: "#FFFFFF",
+		opacity: 0.75,
+	},
+	progressTitleContainer: {
+		flexDirection: "row",
+		alignItems: "center",
+		marginBottom: 8,
+		width: "100%",
+		justifyContent: "center",
+		marginTop: 8,
+	},
+	progressTitle: {
+		fontSize: 16,
+		fontWeight: "600",
+		color: "#ffffff",
+		opacity: 0.8,
+	},
+	progressBarContainer: {
+		width: "100%",
+		height: 30,
+		backgroundColor: "#467946ff",
+		borderRadius: 15,
+		overflow: "hidden",
+		position: "relative",
+		justifyContent: "center",
+		alignItems: "center",
+	},
+	progressBar: {
+		position: "absolute",
+		left: 0,
+		top: 0,
+		height: "100%",
+		backgroundColor: "#FFFFFF",
+		borderRadius: 15,
+		opacity: 0.7,
+	},
+	progressText: {
+		fontSize: 14,
+		color: "#FFFFFF",
+	},
+	statisticTitle: {
+		fontSize: 18,
+		textAlign: "center",
+		fontWeight: "700",
+		marginTop: 5,
+		marginBottom: 10,
+		color: "#467946ff",
+	},
+	statistic: {
+		fontSize: 16,
+		marginBottom: 3,
+		textAlign: "center",
+		color: "#467946ff",
+	},
+	bottomMenu: {
+		flexDirection: "row",
+		paddingLeft: 5,
+		paddingRight: 5,
+		paddingTop: 20
+	},
+});
