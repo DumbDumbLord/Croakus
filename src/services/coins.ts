@@ -1,5 +1,4 @@
-// src/services/coins.ts
-import { db } from "../../config/firebase";
+import { db, auth } from "../../config/firebase";
 import {
     doc,
     getDoc,
@@ -8,8 +7,32 @@ import {
     updateDoc,
     increment,
 } from "firebase/firestore";
+import { signInAnonymously } from "firebase/auth";
 
-export const getUid = () => "DEV";
+let uidPromise: Promise<string> | null = null;
+
+async function initAuth(): Promise<string> {
+    if (!uidPromise) {
+        uidPromise = (async () => {
+            if (auth.currentUser) {
+                return auth.currentUser.uid;
+            }
+
+            const userCredential = await signInAnonymously(auth);
+            return userCredential.user.uid;
+        })();
+    }
+    return uidPromise;
+}
+
+export const getUid = (): string => {
+    // For synchronous calls, return current user or "DEV" as fallback
+    return auth.currentUser?.uid || "DEV";
+};
+
+export const getUidAsync = async (): Promise<string> => {
+    return await initAuth();
+};
 
 export async function ensureUserDoc() {
     const uid = getUid();

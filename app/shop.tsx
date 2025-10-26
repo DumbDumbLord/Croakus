@@ -73,13 +73,11 @@ const shop = (props: Props) => {
 	const idOf = (item: { itemType: string; itemName: string }) =>
 		`${item.itemType}:${item.itemName}`.toLowerCase().replace(/\s+/g, "_");
 
-	// coins
 	useEffect(() => {
 		const unsub = subscribeCoins(setCoins);
 		return () => unsub();
 	}, []);
 
-	// owned
 	useEffect(() => {
 		let unsubInv: (() => void) | undefined;
 		(async () => {
@@ -96,7 +94,6 @@ const shop = (props: Props) => {
 		};
 	}, [uid]);
 
-	// equip state
 	useEffect(() => {
 		const userRef = doc(db, "users", uid);
 		const unsub = onSnapshot(userRef, (snap) => {
@@ -107,7 +104,6 @@ const shop = (props: Props) => {
 		return () => unsub();
 	}, [uid]);
 
-	// purchase
 	const buyItem = async (item: typeof shopItems[number]) => {
 		const itemId = idOf(item);
 		try {
@@ -143,7 +139,6 @@ const shop = (props: Props) => {
 		}
 	};
 
-	// equip
 	const equipItem = async (item: typeof shopItems[number]) => {
 		try {
 			const itemId = idOf(item);
@@ -154,12 +149,10 @@ const shop = (props: Props) => {
 
 			const userRef = doc(db, "users", uid);
 
-			// toggle equipment
 			const currentlyEquippedId =
 				item.itemType === "hat" ? equippedHatId : equippedShoesId;
 
 			if (currentlyEquippedId === itemId) {
-				// equiped, click to unequip
 				await setDoc(
 					userRef,
 					{
@@ -170,7 +163,6 @@ const shop = (props: Props) => {
 				);
 				Alert.alert("Unequipped", `${item.itemName} has been unequipped.`);
 			} else {
-				// unequiped, click to equip
 				await setDoc(
 					userRef,
 					{
@@ -187,8 +179,6 @@ const shop = (props: Props) => {
 		}
 	};
 
-
-	// item
 	const ShopItem = (props: ItemProps) => (
 		<View style={styles.shopItem}>
 			<Image style={styles.shopItemImage} source={props.imgSrcPreview} />
