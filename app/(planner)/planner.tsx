@@ -16,7 +16,7 @@ import Header from "../../components/Header";
 import { Calendar, DateObject } from "react-native-calendars";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import type { AndroidEvent } from "@react-native-community/datetimepicker";
-import { addCoins } from "../../src/services/coins";
+import { addCoins, getUid } from "../../src/services/coins";
 
 // firestore
 import { db } from "../../config/firebase";
@@ -117,8 +117,9 @@ const PlannerPage = () => {
 
   // filter by time + start time ascending
   useEffect(() => {
+    const uid = getUid();
     const q = query(
-        collection(db, "tasks"),
+        collection(db, "users", uid, "tasks"),
         where("date", "==", selectedDate),
         orderBy("startTime", "asc")
     );
@@ -163,6 +164,7 @@ const PlannerPage = () => {
       return;
     }
 
+    const uid = getUid();
     const payload = {
       title,
       date: selectedDate,
@@ -172,18 +174,19 @@ const PlannerPage = () => {
     };
 
     if (editingId) {
-      const ref = doc(db, "tasks", editingId);
+      const ref = doc(db, "users", uid, "tasks", editingId);
       await updateDoc(ref, payload);
     } else {
-      await addDoc(collection(db, "tasks"), payload);
+      await addDoc(collection(db, "users", uid, "tasks"), payload);
     }
     setShowModal(false);
   };
 
   // toggle complete
   const toggle = async (t: Task) => {
+    const uid = getUid();
     const toDone = !t.done;
-    await updateDoc(doc(db, "tasks", t.id), { done: toDone });
+    await updateDoc(doc(db, "users", uid, "tasks", t.id), { done: toDone });
     if (toDone) {
       await addCoins(2);
     }
@@ -191,7 +194,8 @@ const PlannerPage = () => {
 
   // delete
   const remove = async (id: string) => {
-    await deleteDoc(doc(db, "tasks", id));
+    const uid = getUid();
+    await deleteDoc(doc(db, "users", uid, "tasks", id));
   };
 
   // startTime & title asc

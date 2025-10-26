@@ -33,7 +33,7 @@ const breakOptions = [
         type: CAFE,
     },
 ];
-const GOOGLE_MAPS_API_KEY = "AIzaSyAWaI26uVLZbUj5KK8XIq5f22tfnW4ew9M";
+const GOOGLE_MAPS_API_KEY = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
 
 type Place = {
     place_id: string;
