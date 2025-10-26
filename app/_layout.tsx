@@ -21,7 +21,6 @@ const RootLayout = (props: Props) => {
             });
     }, []);
 
-    // Show loading screen while auth initializes
     if (!authReady) {
         return (
             <SafeAreaProvider>
