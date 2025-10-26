@@ -17,6 +17,7 @@ import { Calendar, DateObject } from "react-native-calendars";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import type { AndroidEvent } from "@react-native-community/datetimepicker";
 import { addCoins, getUid } from "../../src/services/coins";
+import { incrementTasksCompleted, decrementTasksCompleted } from "../../src/services/userStats";
 
 // firestore
 import { db } from "../../config/firebase";
@@ -189,6 +190,9 @@ const PlannerPage = () => {
     await updateDoc(doc(db, "users", uid, "tasks", t.id), { done: toDone });
     if (toDone) {
       await addCoins(2);
+      await incrementTasksCompleted();
+    } else {
+      await decrementTasksCompleted();
     }
   };
 

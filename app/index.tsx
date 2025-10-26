@@ -9,6 +9,7 @@ import Header from "../components/Header";
 import { useEffect } from 'react';
 import { LinearGradient } from "expo-linear-gradient";
 import ShopItemWorn from "../components/ShopItemWorn";
+import { subscribeUserStats, type UserStats } from "../src/services/userStats";
 
 type Props = {};
 
@@ -17,12 +18,22 @@ const bottomMenuFontSize: number = 24;
 
 const mushroomStalkColour: string = "#ece4dbff"
 
-const username = "Friend"; // TODO: allow user to enter their name
-const hoursFocused = 2;
-const tasksCompleted = 5;
+const username = "Friend";
 
 const index = (props: Props) => {
 	const animatedRef = useRef<AnimatedSpriteType>(null);
+	const [userStats, setUserStats] = useState<UserStats>({
+		hoursFocused: 0,
+		tasksCompleted: 0,
+	});
+
+	useEffect(() => {
+		const unsubscribe = subscribeUserStats((stats) => {
+			setUserStats(stats);
+		});
+		return () => unsubscribe();
+	}, []);
+
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
@@ -36,7 +47,7 @@ const index = (props: Props) => {
 					{/* TODO: use Firebase-stored var to store currently equipped items */}
 					<ShopItemWorn
 						itemType = {"hat"}
-						imgSrcWorn = {{}} 
+						imgSrcWorn = {{}}
 					/>
 					<ShopItemWorn
 						itemType = {"shoes"}
@@ -67,17 +78,17 @@ const index = (props: Props) => {
 						<Text style={[styles.statistic, {fontWeight: "bold"}]}>This week, you:</Text>
 						<Text style={styles.statistic}>
 							{
-								hoursFocused > 0 ? 
-									"focused for "+hoursFocused+" hours." :
+								userStats.hoursFocused > 0 ?
+									"focused for "+userStats.hoursFocused.toFixed(1)+" hours." :
 									"haven't focused yet."
 							}
-							
+
 						</Text>
 						<Text style={styles.statistic}>
 							{
-								tasksCompleted > 0 ? 
-									"completed "+tasksCompleted+" tasks." :
-									"haven't focused yet."
+								userStats.tasksCompleted > 0 ?
+									"completed "+userStats.tasksCompleted+" tasks." :
+									"haven't completed any tasks yet."
 							}
 						</Text>
 					</View>
