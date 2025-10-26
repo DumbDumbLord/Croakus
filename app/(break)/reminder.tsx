@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { FlatList, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
-import MapViewDirections from 'react-native-maps-directions';
+// import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
+// import MapViewDirections from 'react-native-maps-directions';
 import Header from "../../components/Header";
 import ItemCard from "../../components/ItemCard";
 
@@ -241,7 +241,7 @@ const ReminderPage = () => {
                             {Number(selectedPlace.distance).toFixed(2)} km
                         </Text>
                     </View>
-                    <MapView
+                    {/* <MapView
                         provider={PROVIDER_GOOGLE}
                         style={styles.map}
                         initialRegion={{
@@ -273,7 +273,7 @@ const ReminderPage = () => {
                                 console.error('Directions error:', errorMessage);
                             }}
                         />
-                    </MapView>
+                    </MapView> */}
                 </View>
             );
         }

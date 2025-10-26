@@ -96,7 +96,7 @@ const index = (props: Props) => {
 						<Text style={styles.greetingTitle}>I'm all charged up!</Text>
 						<Text style={styles.greetingSubtitle}>Want to hop into focus?</Text>
 					</View>
-					<View>
+					<View style={styles.spriteContainer}>
 						<ShopItemWorn
 							itemType="hat"
 							imgSrcWorn={ITEM_WORN_BY_ID[equippedHatId || ""]}
@@ -172,7 +172,7 @@ const styles = StyleSheet.create(
 			flex: 1,
 			backgroundColor: "#467946ff",
 			alignItems: "center",
-			justifyContent: "space-around",
+			justifyContent: "center",
 			paddingVertical: 30,
 		},
 		greetingContainer: {
@@ -187,6 +187,9 @@ const styles = StyleSheet.create(
 			fontSize: 22,
 			fontStyle: "italic",
 			color: "#ffffff"
+		},
+		spriteContainer: {
+			marginBottom: 30,
 		},
 		statsContainer: {
 			width: "80%",
@@ -206,6 +209,7 @@ const styles = StyleSheet.create(
 			marginBottom: 8,
 			width: "100%",
 			justifyContent: "center",
+			marginTop: 8,
 		},
 		progressTitle: {
 			fontSize: 16,
