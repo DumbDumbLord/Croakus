@@ -6,7 +6,7 @@ import * as Notifications from 'expo-notifications';
 import { eventBus } from '../utils/eventBus';
 
 const locationTask = 'background-location-task';
-const inactivityThreshold = 1 * 60 * 1000; // Will alert the user every minute if they haven't moved
+const inactivityThreshold = 1 * 30 * 1000; // Will alert the user every minute if they haven't moved
 
 // Minimum distance to consider as "real movement" and GPS drift
 const MOVEMENT_THRESHOLD = 20;

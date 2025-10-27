@@ -10,7 +10,7 @@ import { useCountdownController } from "../../context/CountdownContext";
 
 type Props = {};
 
-const BREAK_INTERVAL = 30;          // 50 minutes
+const BREAK_INTERVAL = 1;          // 50 minutes
 const BREAK_DURATION = 15 * 60;     // 15 minutes break
 
 function FocusTimer(props: Props) {
@@ -76,7 +76,7 @@ function FocusTimer(props: Props) {
             minutesElapsed !== lastBreakMinuteRef.current
         ) {
             lastBreakMinuteRef.current = minutesElapsed;
-            console.log("rerouting")
+            console.log("rerouting to break page")
             router.replace({
                 pathname: "/reminder",
                 params: {
