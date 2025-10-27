@@ -139,9 +139,9 @@ function FocusTimer(props: Props) {
             </View>
 
             {/* DEBUG */}
-            {/* <View>
+            <View>
                 <DebugViewer></DebugViewer>
-            </View> */}
+            </View>
             {/* DEBUG END */}
 
             <View style={styles.stopFocusContainer}>

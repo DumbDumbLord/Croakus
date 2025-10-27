@@ -3,15 +3,16 @@ import * as TaskManager from 'expo-task-manager';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import { DeviceEventEmitter } from 'react-native';
 
 const locationTask = 'background-location-task';
 const inactivityThreshold = 1 * 60 * 1000; // Will alert the user every minute if they haven't moved
 
+// Minimum distance to consider as "real movement" and GPS drift
+const MOVEMENT_THRESHOLD = 20;
+
 export const startInactivityChecker = (onInactive: () => void) => {
     const moveCheckInterval = 15 * 1000; // Checks for movement every 15 seconds
 
-    // Every moveCheckInterval, compare the time elapsed since last movement and compare it to inactivity threshhold
     const interval = setInterval(async () => {
         const lastMovementStr = await AsyncStorage.getItem('lastMovement');
         const now = Date.now();
@@ -26,7 +27,6 @@ export const startInactivityChecker = (onInactive: () => void) => {
             await AsyncStorage.setItem('debugLog', debugLog + logMsg);
             // END DEBUG
 
-            // If the user has been inactive for more than threshhold, 
             if (timeSinceMovement >= inactivityThreshold) {
                 onInactive();
                 // Reset timer so we don't spam notifications
@@ -41,47 +41,120 @@ export const startInactivityChecker = (onInactive: () => void) => {
     return interval;
 };
 
+// Haversine formula to calculate distance between two coordinates
+function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
+    const R = 6371e3; // Earth's radius in meters
+    const φ1 = (lat1 * Math.PI) / 180;
+    const φ2 = (lat2 * Math.PI) / 180;
+    const Δφ = ((lat2 - lat1) * Math.PI) / 180;
+    const Δλ = ((lon2 - lon1) * Math.PI) / 180;
+
+    const a =
+        Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+        Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+    return R * c; // Distance in meters
+}
 
 TaskManager.defineTask(locationTask, async ({ data, error }) => {
     try {
+        const debugLog = await AsyncStorage.getItem('debugLog') || '';
+        const timestamp = new Date().toISOString();
+        let logMsg = `[${timestamp}] 🔔 Task fired\n`;
+
         if (error) {
+            logMsg += `[${timestamp}] ❌ Error: ${error.message}\n`;
             console.error('Location task error:', error);
+            await AsyncStorage.setItem('debugLog', debugLog + logMsg);
             return;
         }
 
-        if (data) {
-            const { locations } = data as any;
-
-            if (locations && locations.length > 0) {
-                const location = locations[0];
-
-                // Check if on iOS and accuracy is poor (greater than 100 meters)
-                if (Platform.OS === 'ios' && location.coords.accuracy > 100) {
-                    console.warn(`iOS low precision detected (accuracy: ${location.coords.accuracy}m). Ignoring update and notifying user.`);
-
-                    // Schedule a notification
-                    await Notifications.scheduleNotificationAsync({
-                        identifier: 'low-precision-warning', // Prevents duplicate notifications
-                        content: {
-                            title: 'Precise Location Required',
-                            body: 'Movement detection is paused. Please enable "Precise Location" in settings for the app to work correctly.',
-                            sound: 'default',
-                        },
-                        trigger: null,
-                    });
-                } else {
-                    // Update movement time, as location is precise enough
-                    await AsyncStorage.setItem('lastMovement', Date.now().toString());
-
-                    // TODO: reset break timer when movement
-                    // DeviceEventEmitter.emit('movementDetected');
-
-                    // If precision is good, we can dismiss any previous warning
-                    await Notifications.dismissNotificationAsync('low-precision-warning');
-                }
-            }
+        if (!data) {
+            logMsg += `[${timestamp}] ⚠️ No data received\n`;
+            await AsyncStorage.setItem('debugLog', debugLog + logMsg);
+            return;
         }
+
+        const { locations } = data as any;
+        logMsg += `[${timestamp}] 📦 Locations array length: ${locations?.length || 0}\n`;
+
+        if (!locations || locations.length === 0) {
+            logMsg += `[${timestamp}] ⚠️ Locations array is empty\n`;
+            await AsyncStorage.setItem('debugLog', debugLog + logMsg);
+            return;
+        }
+
+        const location = locations[0];
+        logMsg += `[${timestamp}] 📍 Coords: ${location.coords.latitude.toFixed(6)}, ${location.coords.longitude.toFixed(6)}\n`;
+        logMsg += `[${timestamp}] 📊 Accuracy: ${location.coords.accuracy?.toFixed(1)}m, Speed: ${location.coords.speed?.toFixed(2)}m/s\n`;
+
+        // Check if on iOS and accuracy is poor
+        if (Platform.OS === 'ios' && location.coords.accuracy > 100) {
+            logMsg += `[${timestamp}] ⚠️ iOS low precision (${location.coords.accuracy}m) - ignoring\n`;
+            await AsyncStorage.setItem('debugLog', debugLog + logMsg);
+
+            await Notifications.scheduleNotificationAsync({
+                identifier: 'low-precision-warning',
+                content: {
+                    title: 'Precise Location Required',
+                    body: 'Movement detection is paused. Please enable "Precise Location" in settings.',
+                    sound: 'default',
+                },
+                trigger: null,
+            });
+            return;
+        }
+
+        // Get previous location
+        const prevLocationStr = await AsyncStorage.getItem('previousLocation');
+        let actuallyMoved = false;
+
+        if (prevLocationStr) {
+            const prevLocation = JSON.parse(prevLocationStr);
+            logMsg += `[${timestamp}] 📌 Previous: ${prevLocation.latitude.toFixed(6)}, ${prevLocation.longitude.toFixed(6)}\n`;
+
+            const distance = calculateDistance(
+                prevLocation.latitude,
+                prevLocation.longitude,
+                location.coords.latitude,
+                location.coords.longitude
+            );
+
+            const speed = location.coords.speed || 0;
+            logMsg += `[${timestamp}] 📏 Distance: ${distance.toFixed(1)}m, Speed: ${speed.toFixed(2)}m/s (ignoring speed)\n`;
+
+            // Only use distance for movement detection
+            actuallyMoved = distance > MOVEMENT_THRESHOLD;
+
+            if (actuallyMoved) {
+                logMsg += `[${timestamp}] ✅ REAL MOVEMENT detected (moved ${distance.toFixed(1)}m)\n`;
+            } else {
+                logMsg += `[${timestamp}] ⏭️ GPS drift (${distance.toFixed(1)}m < ${MOVEMENT_THRESHOLD}m) - ignoring\n`;
+            }
+        } else {
+            actuallyMoved = true;
+            logMsg += `[${timestamp}] 📍 First location - setting baseline\n`;
+        }
+
+        if (actuallyMoved) {
+            await AsyncStorage.setItem('lastMovement', Date.now().toString());
+            await AsyncStorage.setItem('previousLocation', JSON.stringify({
+                latitude: location.coords.latitude,
+                longitude: location.coords.longitude,
+            }));
+            logMsg += `[${timestamp}] 💾 Saved new position\n`;
+
+            await Notifications.dismissNotificationAsync('low-precision-warning');
+        }
+
+        await AsyncStorage.setItem('debugLog', debugLog + logMsg);
+
     } catch (err) {
+        const errorLog = await AsyncStorage.getItem('debugLog') || '';
+        await AsyncStorage.setItem('debugLog',
+            errorLog + `[${new Date().toISOString()}] 💥 Exception: ${err}\n`
+        );
         console.error('Task error:', err);
     }
 });
@@ -92,27 +165,29 @@ export const startInactivityTracking = async () => {
 
     if (!isRegistered) {
         await Location.startLocationUpdatesAsync(locationTask, {
-            accuracy: Location.Accuracy.Balanced,
-            distanceInterval: 10,
-            timeInterval: 15 * 1000, // Checks location every 15 seconds
-            deferredUpdatesInterval: 30 * 1000, // Batch updates every 30 seconds
+            accuracy: Location.Accuracy.High,
+            distanceInterval: 30,
+            timeInterval: 15 * 1000,
+            deferredUpdatesInterval: 30 * 1000,
             foregroundService: {
                 notificationTitle: 'Croakus',
                 notificationBody: 'Monitoring your movement activity',
             },
-            activityType: Location.ActivityType.Fitness, // iOS, sets fitness tracking setting
-            pausesUpdatesAutomatically: false, // iOS, prevents the OS from stopping location tracking if user is stationary
-            showsBackgroundLocationIndicator: true, // iOS, shows blue location indication bar while the app is using location services
+            activityType: Location.ActivityType.Fitness,
+            pausesUpdatesAutomatically: false,
+            showsBackgroundLocationIndicator: true,
         });
     }
 };
 
 export const stopInactivityTracking = async () => {
-    // Check if the task is actually running before trying to stop it
     const isRunning = await Location.hasStartedLocationUpdatesAsync(locationTask);
 
     if (isRunning) {
         console.log('Task is running. Stopping background location...');
         await Location.stopLocationUpdatesAsync(locationTask);
+
+        // Clear stored locations so next session starts fresh
+        await AsyncStorage.multiRemove(['previousLocation', 'lastMovement']);
     }
 };
