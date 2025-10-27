@@ -3,6 +3,7 @@ import * as TaskManager from 'expo-task-manager';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import { eventBus } from '../utils/eventBus';
 
 const locationTask = 'background-location-task';
 const inactivityThreshold = 1 * 60 * 1000; // Will alert the user every minute if they haven't moved
@@ -40,18 +41,18 @@ export const startInactivityChecker = (onInactive: () => void) => {
 
     return interval;
 };
-
-// Haversine formula to calculate distance between two coordinates
 function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number {
     const R = 6371e3; // Earth's radius in meters
-    const φ1 = (lat1 * Math.PI) / 180;
-    const φ2 = (lat2 * Math.PI) / 180;
-    const Δφ = ((lat2 - lat1) * Math.PI) / 180;
-    const Δλ = ((lon2 - lon1) * Math.PI) / 180;
+    const lat1Rad = (lat1 * Math.PI) / 180;
+    const lat2Rad = (lat2 * Math.PI) / 180;
+    const deltaLat = ((lat2 - lat1) * Math.PI) / 180;
+    const deltaLon = ((lon2 - lon1) * Math.PI) / 180;
 
     const a =
-        Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
-        Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+        Math.sin(deltaLat / 2) * Math.sin(deltaLat / 2) +
+        Math.cos(lat1Rad) * Math.cos(lat2Rad) *
+        Math.sin(deltaLon / 2) * Math.sin(deltaLon / 2);
+
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 
     return R * c; // Distance in meters
@@ -61,37 +62,37 @@ TaskManager.defineTask(locationTask, async ({ data, error }) => {
     try {
         const debugLog = await AsyncStorage.getItem('debugLog') || '';
         const timestamp = new Date().toISOString();
-        let logMsg = `[${timestamp}] 🔔 Task fired\n`;
+        let logMsg = `[${timestamp}] Task fired\n`;
 
         if (error) {
-            logMsg += `[${timestamp}] ❌ Error: ${error.message}\n`;
+            logMsg += `[${timestamp}] Error: ${error.message}\n`;
             console.error('Location task error:', error);
             await AsyncStorage.setItem('debugLog', debugLog + logMsg);
             return;
         }
 
         if (!data) {
-            logMsg += `[${timestamp}] ⚠️ No data received\n`;
+            logMsg += `[${timestamp}] No data received\n`;
             await AsyncStorage.setItem('debugLog', debugLog + logMsg);
             return;
         }
 
         const { locations } = data as any;
-        logMsg += `[${timestamp}] 📦 Locations array length: ${locations?.length || 0}\n`;
+        logMsg += `[${timestamp}] Locations array length: ${locations?.length || 0}\n`;
 
         if (!locations || locations.length === 0) {
-            logMsg += `[${timestamp}] ⚠️ Locations array is empty\n`;
+            logMsg += `[${timestamp}] Locations array is empty\n`;
             await AsyncStorage.setItem('debugLog', debugLog + logMsg);
             return;
         }
 
         const location = locations[0];
-        logMsg += `[${timestamp}] 📍 Coords: ${location.coords.latitude.toFixed(6)}, ${location.coords.longitude.toFixed(6)}\n`;
-        logMsg += `[${timestamp}] 📊 Accuracy: ${location.coords.accuracy?.toFixed(1)}m, Speed: ${location.coords.speed?.toFixed(2)}m/s\n`;
+        logMsg += `[${timestamp}] Coords: ${location.coords.latitude.toFixed(6)}, ${location.coords.longitude.toFixed(6)}\n`;
+        logMsg += `[${timestamp}] Accuracy: ${location.coords.accuracy?.toFixed(1)}m, Speed: ${location.coords.speed?.toFixed(2)}m/s\n`;
 
         // Check if on iOS and accuracy is poor
         if (Platform.OS === 'ios' && location.coords.accuracy > 100) {
-            logMsg += `[${timestamp}] ⚠️ iOS low precision (${location.coords.accuracy}m) - ignoring\n`;
+            logMsg += `[${timestamp}] iOS low precision (${location.coords.accuracy}m) - ignoring\n`;
             await AsyncStorage.setItem('debugLog', debugLog + logMsg);
 
             await Notifications.scheduleNotificationAsync({
@@ -122,19 +123,21 @@ TaskManager.defineTask(locationTask, async ({ data, error }) => {
             );
 
             const speed = location.coords.speed || 0;
-            logMsg += `[${timestamp}] 📏 Distance: ${distance.toFixed(1)}m, Speed: ${speed.toFixed(2)}m/s (ignoring speed)\n`;
+            logMsg += `[${timestamp}] Distance: ${distance.toFixed(1)}m, Speed: ${speed.toFixed(2)}m/s (ignoring speed)\n`;
 
             // Only use distance for movement detection
             actuallyMoved = distance > MOVEMENT_THRESHOLD;
 
             if (actuallyMoved) {
-                logMsg += `[${timestamp}] ✅ REAL MOVEMENT detected (moved ${distance.toFixed(1)}m)\n`;
+                logMsg += `[${timestamp}] REAL MOVEMENT detected (moved ${distance.toFixed(1)}m)\n`;
+
+                eventBus.emit('resetCountdown');
             } else {
-                logMsg += `[${timestamp}] ⏭️ GPS drift (${distance.toFixed(1)}m < ${MOVEMENT_THRESHOLD}m) - ignoring\n`;
+                logMsg += `[${timestamp}] GPS drift (${distance.toFixed(1)}m < ${MOVEMENT_THRESHOLD}m) - ignoring\n`;
             }
         } else {
             actuallyMoved = true;
-            logMsg += `[${timestamp}] 📍 First location - setting baseline\n`;
+            logMsg += `[${timestamp}] First location - setting baseline\n`;
         }
 
         if (actuallyMoved) {
@@ -143,7 +146,7 @@ TaskManager.defineTask(locationTask, async ({ data, error }) => {
                 latitude: location.coords.latitude,
                 longitude: location.coords.longitude,
             }));
-            logMsg += `[${timestamp}] 💾 Saved new position\n`;
+            logMsg += `[${timestamp}] Saved new position\n`;
 
             await Notifications.dismissNotificationAsync('low-precision-warning');
         }
@@ -153,7 +156,7 @@ TaskManager.defineTask(locationTask, async ({ data, error }) => {
     } catch (err) {
         const errorLog = await AsyncStorage.getItem('debugLog') || '';
         await AsyncStorage.setItem('debugLog',
-            errorLog + `[${new Date().toISOString()}] 💥 Exception: ${err}\n`
+            errorLog + `[${new Date().toISOString()}] Exception: ${err}\n`
         );
         console.error('Task error:', err);
     }

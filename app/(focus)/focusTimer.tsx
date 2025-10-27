@@ -6,18 +6,22 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { AnimatedSprite, AnimatedSpriteType, getFrames } from "@darrench3140/react-native-sprite-sheet";
 import { addCoins } from "../../src/services/coins";
 import DebugViewer from "../debugViewer";
+import { useCountdownController } from "../../context/CountdownContext";
 
 type Props = {};
 
-const BREAK_INTERVAL = 50;          // 50 minutes
+const BREAK_INTERVAL = 30;          // 50 minutes
 const BREAK_DURATION = 15 * 60;     // 15 minutes break
 
 function FocusTimer(props: Props) {
     const params = useLocalSearchParams();
     const router = useRouter();
     const animatedRef = useRef<AnimatedSpriteType>(null);
+    const { resetSignal } = useCountdownController();
 
-    const initialSeconds: number = params.seconds ? parseInt(params.seconds as string) : 0;
+    const [initialSeconds] = useState(
+        params.seconds ? parseInt(params.seconds as string) : 0
+    );
     const reminderToggle: boolean = params.reminderToggle === "true";
 
     const secondsLeft = useCountdown(initialSeconds);
@@ -27,6 +31,11 @@ function FocusTimer(props: Props) {
     const rewardedOnceRef = useRef(false);
 
     const lastBreakMinuteRef = useRef<number>(-1);
+    const breakTimerRef = useRef<number>(secondsLeft)
+
+    useEffect(() => {
+        breakTimerRef.current = secondsLeft
+    }, [resetSignal])
 
     useEffect(() => {
         if (secondsLeft === 0 && initialSeconds > 0 && !rewardedOnceRef.current) {
@@ -58,7 +67,7 @@ function FocusTimer(props: Props) {
         if (initialSeconds <= 0) return;
         if (secondsLeft <= 0) return;
 
-        const elapsedSeconds = initialSeconds - secondsLeft;
+        const elapsedSeconds = breakTimerRef.current - secondsLeft;
         const minutesElapsed = Math.floor(elapsedSeconds / 60);
 
         if (
@@ -67,7 +76,7 @@ function FocusTimer(props: Props) {
             minutesElapsed !== lastBreakMinuteRef.current
         ) {
             lastBreakMinuteRef.current = minutesElapsed;
-
+            console.log("rerouting")
             router.replace({
                 pathname: "/reminder",
                 params: {
@@ -101,6 +110,7 @@ function FocusTimer(props: Props) {
                 {secondsLeft > 0 ? (
                     <View>
                         <Text style={styles.countdownDigits}>{formatTime(secondsLeft)}</Text>
+                        <Text style={styles.breakTimerText}>{`Next Break Timer: ${formatTime(breakTimerRef.current - BREAK_INTERVAL * 60)}`}</Text>
                         <Text style={styles.timerText}>Shh… In the pond of focus</Text>
                     </View>
                 ) : (
@@ -139,9 +149,9 @@ function FocusTimer(props: Props) {
             </View>
 
             {/* DEBUG */}
-            <View>
+            {/* <View>
                 <DebugViewer></DebugViewer>
-            </View>
+            </View> */}
             {/* DEBUG END */}
 
             <View style={styles.stopFocusContainer}>
@@ -246,6 +256,14 @@ const styles = StyleSheet.create({
     },
     countdownDigits: {
         fontSize: 60,
+        color: "white",
+        fontWeight: "bold",
+        justifyContent: "center",
+        textAlign: "center",
+        alignItems: "center",
+    },
+    breakTimerText: {
+        fontSize: 17,
         color: "white",
         fontWeight: "bold",
         justifyContent: "center",

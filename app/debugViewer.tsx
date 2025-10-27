@@ -3,8 +3,10 @@ import { View, Text, ScrollView, Button } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
+import { useCountdownController } from '../context/CountdownContext';
 
 const locationTask = 'background-location-task';
+
 
 // STRICTLY DEBUGGING: Creates a list that updates when a debug message is added to the debug log
 export default function DebugViewer() {
@@ -16,6 +18,9 @@ export default function DebugViewer() {
         isTracking: false,
         hasPermissions: false,
     });
+
+    const { resetSignal } = useCountdownController();
+
 
     const checkTaskStatus = async () => {
         try {
@@ -49,6 +54,10 @@ export default function DebugViewer() {
         await AsyncStorage.multiRemove(['debugLog', 'lastMovement']);
         await loadLogs();
     };
+
+    useEffect(() => {
+        console.log("emitting!!!")
+    }, [resetSignal])
 
     useEffect(() => {
         loadLogs();
