@@ -33,7 +33,7 @@ const breakOptions = [
         type: CAFE,
     },
 ];
-const GOOGLE_MAPS_API_KEY = "AIzaSyAWaI26uVLZbUj5KK8XIq5f22tfnW4ew9M";
+const GOOGLE_MAPS_API_KEY = process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY;
 
 type Place = {
     place_id: string;
@@ -94,7 +94,6 @@ const ReminderPage = () => {
         if (isShowParks || isShowCafe) {
             requestAndGetLocation();
         }   
-        // setPlaces(PLACES);
     }, [isShowParks, isShowCafe]);
 
     const requestAndGetLocation = async () => {
@@ -218,8 +217,6 @@ const ReminderPage = () => {
     };
 
     const renderCards = () => {
-        // Show native map if directions are open
-        // console.log(showMap, selectedPlace, userLocation)
         if (showMap && selectedPlace && userLocation) {
             const placeLocation = {
                 latitude: selectedPlace.geometry.location.lat,
@@ -292,7 +289,7 @@ const ReminderPage = () => {
                 if (itemType === CAFE) {
                     return "cafe";
                 }
-                return "leaf"; // default fallback
+                return "leaf";
             }
 
             return (
@@ -337,7 +334,6 @@ const ReminderPage = () => {
             return <View style={styles.cardContainer}>
                 <Text style={styles.cardTitle}>{isShowParks ? "Walk Recommendations" : "Cafe Recommendations"}</Text>
                 {isLoading ? (
-                    // Loading skeleton
                     <>
                         {[1, 2, 3].map((i) => (
                             <ItemCard key={`skeleton-${i}`}>
@@ -396,9 +392,7 @@ const ReminderPage = () => {
                             source={require("../../assets/sprites/strechingFrog.png")}
                             spriteSheetSize={{ width: 1024, height: 1024 }}
                             size={{ width: 320, height: 320 }}
-                            // offset={offset}
                             columnRowMapping={[2, 2]}
-                            // frameSize={{ width: 128, height: 128 }}
                             defaultAnimationName="dancing"
                             animations={{
                                 dancing: getFrames(0, 3)
@@ -452,7 +446,6 @@ const styles = StyleSheet.create({
     },
     centreCanvas: {
         flex: 2,
-        // backgroundColor: "#467946ff",
         alignItems: "center",
         justifyContent: "space-between",
         paddingHorizontal: 6,
@@ -498,7 +491,6 @@ const styles = StyleSheet.create({
     },
     cardContainer: {
         paddingHorizontal: 30,
-        // alignItems: "stretch",
         marginBottom: 4,
         width: "100%",
     },
@@ -523,12 +515,8 @@ const styles = StyleSheet.create({
         flexDirection: "column",
         width: "100%",
         alignSelf: "stretch",
-        // flex: 1,
-        // flexDirection: "row",
-        // alignItems: "center"
     },
     cardIcon: {
-        // marginRight: 8,
     },
     cardText: {
         color: "#3E893E",
@@ -611,5 +599,6 @@ const styles = StyleSheet.create({
         marginHorizontal: 10,
         borderRadius: 10,
         overflow: "hidden",
+        marginBottom: 10,
     },
 });

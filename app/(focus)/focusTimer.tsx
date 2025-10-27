@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View, AppState } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import useCountdown from "../../components/CountdownTimer";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -7,6 +7,9 @@ import { AnimatedSprite, AnimatedSpriteType, getFrames } from "@darrench3140/rea
 import { addCoins } from "../../src/services/coins";
 import DebugViewer from "../debugViewer";
 import { useCountdownController } from "../../context/CountdownContext";
+import { addMinutesFocused } from "../../src/services/userStats";
+import { formatTime } from "../../utils/timer";
+import { scheduleFocusReminder, cancelFocusReminder, cancelAllNotifications, requestNotificationPermissions } from "../../src/services/focusNotifications";
 
 type Props = {};
 
@@ -36,6 +39,18 @@ function FocusTimer(props: Props) {
     useEffect(() => {
         breakTimerRef.current = secondsLeft
     }, [resetSignal])
+    const notificationIdRef = useRef<string | null>(null);
+
+    // Request notification permissions on mount
+    useEffect(() => {
+        requestNotificationPermissions().then(granted => {
+            if (granted) {
+                console.log('Notification permissions granted');
+            } else {
+                console.log('Notification permissions denied');
+            }
+        });
+    }, []);
 
     useEffect(() => {
         if (secondsLeft === 0 && initialSeconds > 0 && !rewardedOnceRef.current) {
@@ -46,18 +61,28 @@ function FocusTimer(props: Props) {
             setRewardCoins(reward);
 
             if (reward > 0) {
-                addCoins(reward)
+                Promise.all([
+                    addCoins(reward),
+                    addMinutesFocused(minutes)
+                ])
                     .then(() => {
-                        console.log(`🎉 Focus finished (${minutes}min): +${reward} coins`);
+                        console.log(`Focus finished (${minutes}min): +${reward} coins, +${minutes} minutes`);
                         setRewardModalVisible(true);
                     })
                     .catch((err) => {
-                        console.warn("Failed to add coins:", err);
+                        console.warn("Failed to add rewards:", err);
                         setRewardModalVisible(true);
                     });
             } else {
-                console.log(`Focus finished (${minutes}min): no reward (<2min).`);
-                setRewardModalVisible(true);
+                addMinutesFocused(minutes)
+                    .then(() => {
+                        console.log(`Focus finished (${minutes}min): no coins (<2min), +${minutes} minutes`);
+                        setRewardModalVisible(true);
+                    })
+                    .catch((err) => {
+                        console.warn("Failed to add minutes:", err);
+                        setRewardModalVisible(true);
+                    });
             }
         }
     }, [secondsLeft, initialSeconds]);
@@ -89,15 +114,38 @@ function FocusTimer(props: Props) {
         }
     }, [secondsLeft, reminderToggle, initialSeconds, router]);
 
-    const formatTime = (totalSeconds: number): string => {
-        const h = Math.floor(totalSeconds / 3600);
-        const m = Math.floor((totalSeconds % 3600) / 60);
-        const s = totalSeconds % 60;
-        if (h > 0) {
-            return `${h}:${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+    useEffect(() => {
+        if (secondsLeft <= 0 || initialSeconds <= 0) {
+            return;
         }
-        return `${m}:${s.toString().padStart(2, "0")}`;
-    };
+
+        const subscription = AppState.addEventListener('change', async (nextAppState) => {
+            if (nextAppState === 'background' || nextAppState === 'inactive') {
+                // User switched away from the app - schedule notification
+                const id = await scheduleFocusReminder();
+                notificationIdRef.current = id;
+                console.log('User left app during focus - notification scheduled');
+            } else if (nextAppState === 'active') {
+                // User came back to the app - cancel notification
+                await cancelFocusReminder(notificationIdRef.current);
+                notificationIdRef.current = null;
+                console.log('User returned to app - notification cancelled');
+            }
+        });
+
+        return () => {
+            subscription.remove();
+            // Clean up any pending notifications
+            cancelFocusReminder(notificationIdRef.current);
+        };
+    }, [secondsLeft, initialSeconds]);
+
+    // Clean up notifications when focus session ends
+    useEffect(() => {
+        if (secondsLeft === 0) {
+            cancelAllNotifications();
+        }
+    }, [secondsLeft]);
 
     return (
         <LinearGradient
@@ -198,7 +246,7 @@ function FocusTimer(props: Props) {
                             style={[styles.button, styles.confirmBtn]}
                             onPress={() => {
                                 setRewardModalVisible(false);
-                                router.push({ pathname: "/" });
+                                router.replace({ pathname: "/" });
                             }}
                         >
                             {rewardCoins > 0 ? (

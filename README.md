@@ -1,86 +1,189 @@
 # Croakus
 
-## App Rationale and Features
+A playful focus & planning app (Expo/React Native) featuring a frog companion. **Croakus** helps you plan your day, focus in timed sessions, take healthy breaks, and spend earned coins in a cosmetic shop.
 
-### Home Page
-- Central hub featuring the frog mascot.  
-- Overview of progress, rewards collected, and upcoming tasks.  
-- Entry point to focus mode, planner, break activities, and music.
+> Pages: **Home**, **Focus**, **Plan**, **Break**, **Shop**
 
-### Focus Page
-- **Focus Timer** – Start, pause, or quit focus sessions with custom durations.  
-- **Frog Companion** – The frog works alongside the user, reacting positively when they stay focused and becoming sad if distracted.  
-- **Break Reminders** – Optional prompts to take short breaks during long sessions. 
+---
 
-### Music Page
-- **Focus Sound** – Play background music to aid focus or relaxation.  
-- **Sound Library** - Choose desired sound for focus from the library.  
+## 1) Key Features
 
-### Break Page
-- **Break Reminder**
-– Motion detection prompts the user to take breaks if inactive.
-- **Break Recommendation**
-– Suggested break activities (walk, meal, stretch) with timers and checklists.
+- **Plan**: Calendar + per‑day task list with start/end times. Tasks are stored in Firebase Firestore.
+- **Focus**: Distraction‑free timer; periodic break reminders; coins rewarded for sustained focus.
+- **Break**: Suggested break activities (walk/music/café) with Maps & Directions and nearby café lookup.
+- **Shop**: Spend coins to equip hats/boots/accessories on your frog (purely cosmetic).
+- **Cross‑platform**: Expo Router navigation; runs on Android, iOS, and Web.
+- **Persistent coins**: Coins tracked per user in Firestore (demo UID).
 
-### Planner Page
-- **Task Planner** 
-– Create, edit, and delete tasks with start and end times.
-- **Task Tracking**
-– Mark tasks as done and view daily tasks in chronological order.
-- **Cloud Sync**
-– Task data is stored in Firebase Firestore, ensuring persistence across devices.
+---
 
-## Currently Functioning
+## 2) Getting Started — Download, Install, Run
 
-### Home Page
-- Basic navigation to all app features.  
+### Prerequisites
+- **Node.js 18+** (recommend 18 LTS) and **Git**
+- **Expo CLI** (installed automatically via `npx expo`)
+- Optional: **Android Studio** or **Xcode** for device simulators
 
-### Focus Page
-- Start, pause, and quit functionality for the timer.
-- Frog (dummy mascot) reacts to user staying in or leaving focus mode. 
+### Clone
+```bash
+git clone <your-fork-or-class-repo-url>.git
+cd COMP5216-2025-GA-T03-G03
+```
 
-### Music Page
-- Placeholder screen with sound player (library not yet implemented).  
+### Install dependencies
+```bash
+npm install
+```
 
-### Break Page
-- Break reminder with predefined break activities recommendation.
+### Run the app (choose one)
+```bash
+# start the dev server with Expo
+npx expo start
 
-### Planner Page
-- Planner page with calendar, task creation modal, start & end time picker, and per-day task list.
-- Task sorting: daily tasks are sorted by start time in ascending order and then by task title in ascending order.
-- Task persistence – stored locally with AsyncStorage, migrated to Firebase Firestore.
+# then press:
+#   a  - Android emulator (if installed)
+#   i  - iOS simulator (on macOS with Xcode)
+#   w  - Web (runs in the browser)
+```
 
-## TODO Items
+> If the Metro bundler fails on first boot, clear caches:
+> ```bash
+> rm -rf node_modules .expo .expo-shared
+> npm install
+> npx expo start -c
+> ```
 
-### Home Page
-- **Balanced Life Statistic**
-– Show frog mascot with rewards collected and statistics, indicating balanced life.
+---
 
-### Focus Page
-- **Focus Notification** 
-– Prompt user to go back to focus when distracted.
-- **App or Notification Blocking**
-– Limit user access to distraction applications.
-- **Reward System**
-- Finalise end-of-timer celebration screen with frog + virtual gift confirmation.
+## 3) Services, Config & Data Models
 
-### Music Page
-- **Music Library**
-– Design music library selection and integration with sessions.
+### 3.1 Firebase (Firestore)
+Config lives at `config/firebase.ts`. The demo project is already wired so the app runs without login.
 
-### Break Page
-- **Motion Sensor** 
-– Detect user inactivity during focus time using motion sensor.
-- **Geo Location**
-– Give break activities suggestion based on user's current location.
+- **Project ID:** `w6-c6ab4`
+- **Collections**
+  - `users/{uid}`
+    - `coins: number` — user’s coin balance  
+    - Demo UID is hardcoded as **`DEV`** (see `src/services/coins.ts` → `getUid()`).
+  - `tasks/{taskId}`
+    - `title: string`
+    - `date: string` (format `YYYY-MM-DD`)
+    - `startTime: string` (format `HH:mm`)
+    - `endTime: string` (format `HH:mm`)
+    - `done: boolean`
 
-### Planner Page
-- **Task Completion State**
-– Design and implement task completion state (greyed-out, auto-move to bottom).
+**Important:** For a production project you should move credentials to env/secrets and add Firebase Auth. For the assignment demo, the config is embedded for convenience.
 
-### Settings Page
-- Determine what users may want to customise about the app, and implement these as settings that can be changed
+**Firestore Rules (suggested for demo/testing)**
+```js
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if true; // demo only — lock down for production!
+    }
+  }
+}
+```
 
-## Current Challenges
-- Audio player retains its information when the sounds are being played in the background
-- Difficult to keep the visual design perfectly consistent across pages
+### 3.2 Google Maps Platform
+`app/(break)/reminder.tsx` uses:
+- **react-native-maps** for map rendering
+- **react-native-maps-directions** for driving/walking routes
+- **Nearby Places** (café suggestions)
+
+An API key is referenced in code (`GOOGLE_MAPS_API_KEY`). Replace this with your key:
+1. Create a project in **Google Cloud Console**, enable **Maps SDK for Android/iOS**, **Directions API**, **Places API**.
+2. Restrict the key to your bundle IDs / SHA or to `localhost` for web.
+3. Update the constant in `app/(break)/reminder.tsx` (or refactor to read from env).
+
+> On iOS/Android you may also need platform-specific setup (e.g., `AppDelegate`, `AndroidManifest`) for Maps; Expo handles most of this out of the box.
+
+### 3.3 Location Permissions
+Break page requests user location via `expo-location`. Ensure you grant permission on first launch in the emulator or device settings.
+
+---
+
+## 4) Source Code Tour (Key Components)
+
+- **Navigation**: `expo-router`
+  - Layouts at `app/_layout.tsx` and nested layouts per feature folders.
+- **Home**: `app/index.tsx`
+  - Shows frog mascot, coins (via `Header`), quick entry points.
+- **Focus**: `app/(focus)/focusMenu.tsx`, `app/(focus)/focusTimer.tsx`, `app/(focus)/focusFailed.tsx`
+  - `focusTimer.tsx`: core countdown logic, break intervals, rewards via `addCoins(...)`.
+- **Plan**: `app/(planner)/planner.tsx`
+  - Calendar UI (`react-native-calendars`), modal for adding/updating tasks.
+  - Firestore query: `tasks` filtered by selected `date`, ordered by `startTime`.
+- **Break**: `app/(break)/reminder.tsx`
+  - Shows suggested activities and a map. Uses Directions + Places to find nearby cafés and draw routes.
+- **Shop**: `app/shop.tsx`
+  - Cosmetic items defined as local constants; visuals wired to frog sprite layers.
+  - The current equipped state is shown live in the Shop and synchronized to Home.
+  - Realtime updates: The Shop subscribes to both `inventory` and `equipped` collections so the UI reflects purchases instantly.
+- **Shared UI**: `components/`
+  - `Header.tsx`: top bar (coins, navigation).
+  - `ItemCard.tsx`, `Player.tsx`, `Track.tsx`, `MushroomIcon.tsx`, `ShopItemWorn.tsx`.
+- **Services**: `src/services/coins.ts`
+  - `subscribeCoins(cb)` – realtime Firestore listener on `users/DEV`.
+  - `addCoins(amount)` – increments balance (requires `ensureUserDoc()` on first use).
+- **Utils**: `utils/timer.ts`
+  - Time formatting helpers; break timer utilities.
+- **Config**: `config/firebase.ts`
+  - Firestore init (see section 3.1).
+
+---
+
+## 5) Demo Accounts / Test Data
+
+- **Coins / User**: No login — the app uses a fixed demo UID: **`DEV`**.
+  - On first run, `users/DEV` is created with `coins: 0`.
+  - Completing focus sessions calls `addCoins(...)` to increment the balance.
+- **Tasks**: Create tasks directly in the **Plan** page; they are written to `tasks` collection.
+- **Shop**: Items are local. Buying/equipping is UI state; coins are deducted logically when implemented (basic visuals are included).
+
+> You can also seed Firestore manually with a few tasks:
+>
+> ```json
+> // tasks example
+> { "title":"COMP5216 Report", "date":"2025-10-26", "startTime":"09:00", "endTime":"11:00", "done":false }
+> { "title":"Gym", "date":"2025-10-26", "startTime":"18:00", "endTime":"19:00", "done":false }
+> ```
+
+---
+
+## 6) Libraries Used (selected)
+
+- **Expo & React Native**: `expo`, `expo-router`, `react-native`, `react-native-reanimated`, `react-native-gesture-handler`, `react-native-screens`, `react-native-safe-area-context`
+- **UI / Effects**: `expo-linear-gradient`, `@darrench3140/react-native-sprite-sheet`
+- **Data & Storage**: `firebase` (Firestore), `@react-native-async-storage/async-storage`
+- **Planner**: `react-native-calendars`, `@react-native-community/datetimepicker`
+- **Maps & Places**: `react-native-maps`, `react-native-maps-directions`, `expo-location`
+- **Media**: `expo-audio` (player scaffolding), `react-native-webview` (optional future use)
+
+Full list: see `package.json`.
+
+---
+
+## 7) How to Extend
+
+- **Authentication**: Replace demo UID with Firebase Auth (email/password or OAuth) and scope data to `users/{uid}/tasks`.
+- **Task Model**: Add priority, tags, reminders; move to subcollection for per-user isolation.
+- **Shop Economy**: Persist inventory and equipped items in Firestore (`users/{uid}/inventory`, `users/{uid}/equipped`). Deduct coins on purchase.
+- **Music**: Store curated tracks in Firestore/Storage with metadata (name, duration, URL).
+- **Env Management**: Use `expo-env` or `.env.*` files with `app.config.ts` to inject API keys securely.
+
+---
+
+## 8) Troubleshooting
+
+- **Android emulator shows blank map** → Make sure Google APIs system image is used and Maps/Directions/Places are enabled for your key.
+- **`[FirebaseError] Missing or insufficient permissions`** → Loosen Firestore rules for demo or sign in; confirm project ID matches your config.
+- **Location permission denied** → Grant in OS settings or reinstall the app.
+- **Expo Router returning to the same page** → Use `router.replace("/target")` (already used in `Header`) to avoid stacking duplicate routes.
+
+---
+
+## 9) License & Credits
+
+This coursework project is for educational purposes. Third‑party libraries are licensed by their respective owners.
