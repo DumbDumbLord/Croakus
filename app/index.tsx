@@ -35,6 +35,68 @@ const ITEM_WORN_BY_ID: Record<string, ImageSourcePropType> = {
 
 const index = (props: Props) => {
 	const animatedRef = useRef<AnimatedSpriteType>(null);
+	const [userStats, setUserStats] = useState<UserStats>({
+		minutesFocused: 0,
+		tasksCompleted: 0,
+	});
+	const [todayTasks, setTodayTasks] = useState<Task[]>([]);
+	const [equippedHatId, setEquippedHatId] = useState<string | null>(null);
+	const [equippedShoesId, setEquippedShoesId] = useState<string | null>(null);
+	const uid = useMemo(() => getUid(), []);
+
+	useEffect(() => {
+		const unsubscribe = subscribeUserStats((stats) => {
+			setUserStats(stats);
+		});
+		return () => unsubscribe();
+	}, []);
+
+	useEffect(() => {
+		const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+		const q = query(
+			collection(db, "users", uid, "tasks"),
+			where("date", "==", today)
+		);
+
+		const unsubscribe = onSnapshot(q, (snap) => {
+			const tasks: Task[] = snap.docs.map((d) => ({
+				id: d.id,
+				done: d.data().done,
+				date: d.data().date,
+			}));
+			setTodayTasks(tasks);
+		});
+
+		return () => unsubscribe();
+	}, [uid]);
+
+	useEffect(() => {
+		const userRef = doc(db, "users", uid);
+		const unsub = onSnapshot(userRef, (snap) => {
+			const data = snap.data() || {};
+			setEquippedHatId(data?.equipped?.hat ?? null);
+			setEquippedShoesId(data?.equipped?.shoes ?? null);
+		});
+		return () => unsub();
+	}, [uid]);
+
+	const totalTasks = todayTasks.length;
+	const completedTasks = todayTasks.filter(t => t.done).length;
+	const progressPercentage = totalTasks > 0 ? (completedTasks / totalTasks) * 100 : 0;
+
+
+	const { enableTracking, disableTracking } = useInactivityTracker();
+
+	useEffect(() => {
+		// Start tracking when the component mounts
+		enableTracking();
+
+		// Cleanup tracking
+		return () => {
+			disableTracking();
+		};
+	}, []);
+
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
