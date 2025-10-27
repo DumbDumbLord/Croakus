@@ -5,7 +5,7 @@ import useCountdown from "../../components/CountdownTimer";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { AnimatedSprite, AnimatedSpriteType, getFrames } from "@darrench3140/react-native-sprite-sheet";
 import { addCoins } from "../../src/services/coins";
-import { addHoursFocused } from "../../src/services/userStats";
+import { addMinutesFocused } from "../../src/services/userStats";
 import { formatTime } from "../../utils/timer";
 import { scheduleFocusReminder, cancelFocusReminder, cancelAllNotifications, requestNotificationPermissions } from "../../src/services/focusNotifications";
 
@@ -47,17 +47,16 @@ function FocusTimer(props: Props) {
             rewardedOnceRef.current = true;
 
             const minutes = Math.floor(initialSeconds / 60);
-            const hours = initialSeconds / 3600;
             const reward = minutes >= 2 ? 5 : 0;
             setRewardCoins(reward);
 
             if (reward > 0) {
                 Promise.all([
                     addCoins(reward),
-                    addHoursFocused(hours)
+                    addMinutesFocused(minutes)
                 ])
                     .then(() => {
-                        console.log(`Focus finished (${minutes}min): +${reward} coins, +${hours.toFixed(2)} hours`);
+                        console.log(`Focus finished (${minutes}min): +${reward} coins, +${minutes} minutes`);
                         setRewardModalVisible(true);
                     })
                     .catch((err) => {
@@ -65,13 +64,13 @@ function FocusTimer(props: Props) {
                         setRewardModalVisible(true);
                     });
             } else {
-                addHoursFocused(hours)
+                addMinutesFocused(minutes)
                     .then(() => {
-                        console.log(`Focus finished (${minutes}min): no coins (<2min), +${hours.toFixed(2)} hours`);
+                        console.log(`Focus finished (${minutes}min): no coins (<2min), +${minutes} minutes`);
                         setRewardModalVisible(true);
                     })
                     .catch((err) => {
-                        console.warn("Failed to add hours:", err);
+                        console.warn("Failed to add minutes:", err);
                         setRewardModalVisible(true);
                     });
             }

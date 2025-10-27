@@ -8,6 +8,7 @@ import { collection, doc, getDoc, onSnapshot, serverTimestamp, setDoc, updateDoc
 import Header from "../components/Header";
 import { db } from "../config/firebase";
 import { addCoins, ensureUserDoc, getUid, subscribeCoins } from "../src/services/coins";
+import ShopItemWorn from "../components/ShopItemWorn";
 
 type Props = {};
 
@@ -56,6 +57,13 @@ const shopItems = [
 		price: PRICE_PER_ITEM,
 	},
 ];
+
+const ITEM_WORN_BY_ID: Record<string, ImageSourcePropType> = {
+	"hat:mushroom_hat": require("../assets/shopItems/mushroomHatWorn.png"),
+	"hat:flower_crown": require("../assets/shopItems/flowerCrownWorn.png"),
+	"hat:wizard_hat": require("../assets/shopItems/wizardHatWorn.png"),
+	"shoes:duck_boots": require("../assets/shopItems/duckBootsWorn.png"),
+};
 
 const shop = (props: Props) => {
 	const animatedRef = useRef<AnimatedSpriteType>(null);
@@ -212,15 +220,18 @@ const shop = (props: Props) => {
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView style={styles.background}>
-				<Header />
-
-				<View>
-					<Text>My Coins: {coins}</Text>
-				</View>
-
+				<Header variant="shop"/>
 				<View style={styles.centreCanvas}>
-					<Image style={styles.shopItemWorn} source={selectedHat as any} />
-					<Image style={styles.shopItemWorn} source={selectedShoes as any} />
+					{/* <Image style={styles.shopItemWorn} source={selectedHat as any} />
+					<Image style={styles.shopItemWorn} source={selectedShoes as any} /> */}
+					<ShopItemWorn
+						itemType="hat"
+						imgSrcWorn={ITEM_WORN_BY_ID[equippedHatId || ""]}
+					/>
+					<ShopItemWorn
+						itemType="shoes"
+						imgSrcWorn={ITEM_WORN_BY_ID[equippedShoesId || ""]}
+					/>
 					<AnimatedSprite
 						ref={animatedRef}
 						source={require("../assets/sprites/dancingFrog.png")}

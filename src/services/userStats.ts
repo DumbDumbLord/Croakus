@@ -10,7 +10,7 @@ import {
 import { getUid } from "./coins";
 
 export type UserStats = {
-    hoursFocused: number;
+    minutesFocused: number;
     tasksCompleted: number;
 };
 
@@ -33,7 +33,7 @@ export async function ensureUserStatsDoc() {
     if (!snap.exists()) {
         await setDoc(ref, {
             coins: 0,
-            hoursFocused: 0,
+            minutesFocused: 0,
             tasksCompleted: 0,
             weekStartDate: currentWeekStart,
         }, { merge: true });
@@ -45,7 +45,7 @@ export async function ensureUserStatsDoc() {
         if (storedWeekStart !== currentWeekStart) {
             // New week, reset stats
             await updateDoc(ref, {
-                hoursFocused: 0,
+                minutesFocused: 0,
                 tasksCompleted: 0,
                 weekStartDate: currentWeekStart,
             });
@@ -74,18 +74,18 @@ export function subscribeUserStats(
         }
 
         const stats: UserStats = {
-            hoursFocused: (data?.hoursFocused ?? 0) as number,
+            minutesFocused: (data?.minutesFocused ?? 0) as number,
             tasksCompleted: (data?.tasksCompleted ?? 0) as number,
         };
         cb(stats);
     });
 }
 
-export async function addHoursFocused(hours: number) {
+export async function addMinutesFocused(minutes: number) {
     const uid = getUid();
     const ref = doc(db, "users", uid);
     await ensureUserStatsDoc();
-    await updateDoc(ref, { hoursFocused: increment(hours) });
+    await updateDoc(ref, { minutesFocused: increment(minutes) });
 }
 
 export async function incrementTasksCompleted() {

@@ -34,7 +34,7 @@ const ITEM_WORN_BY_ID: Record<string, ImageSourcePropType> = {
 const index = (props: Props) => {
 	const animatedRef = useRef<AnimatedSpriteType>(null);
 	const [userStats, setUserStats] = useState<UserStats>({
-		hoursFocused: 0,
+		minutesFocused: 0,
 		tasksCompleted: 0,
 	});
 	const [todayTasks, setTodayTasks] = useState<Task[]>([]);
@@ -124,8 +124,8 @@ const index = (props: Props) => {
 							<Text style={styles.statisticTitle}>This week's adventures</Text>
 							<Text style={styles.statistic}>
 								{
-									userStats.hoursFocused > 0 ?
-										"focused for "+userStats.hoursFocused.toFixed(1)+" splashy hours." :
+									userStats.minutesFocused > 0 ?
+										"focused for "+userStats.minutesFocused+" splashy minutes" :
 										"haven't focused yet"
 								}
 							</Text>
