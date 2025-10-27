@@ -222,8 +222,8 @@ const shop = (props: Props) => {
 			<SafeAreaView style={styles.background}>
 				<Header variant="shop"/>
 				<View style={styles.centreCanvas}>
-					{/* <Image style={styles.shopItemWorn} source={selectedHat as any} />
-					<Image style={styles.shopItemWorn} source={selectedShoes as any} /> */}
+					<Image style={styles.shopItemWorn} source={selectedHat as any} />
+					<Image style={styles.shopItemWorn} source={selectedShoes as any} />
 					<ShopItemWorn
 						itemType="hat"
 						imgSrcWorn={ITEM_WORN_BY_ID[equippedHatId || ""]}
