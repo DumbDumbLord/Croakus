@@ -119,6 +119,8 @@ Break page requests user location via `expo-location`. Ensure you grant permissi
   - Shows suggested activities and a map. Uses Directions + Places to find nearby cafés and draw routes.
 - **Shop**: `app/shop.tsx`
   - Cosmetic items defined as local constants; visuals wired to frog sprite layers.
+  - The current equipped state is shown live in the Shop and synchronized to Home.
+  - Realtime updates: The Shop subscribes to both `inventory` and `equipped` collections so the UI reflects purchases instantly.
 - **Shared UI**: `components/`
   - `Header.tsx`: top bar (coins, navigation).
   - `ItemCard.tsx`, `Player.tsx`, `Track.tsx`, `MushroomIcon.tsx`, `ShopItemWorn.tsx`.

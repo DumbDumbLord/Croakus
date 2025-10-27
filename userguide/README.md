@@ -73,12 +73,17 @@ Welcome to **Croakus** — a friendly frog that helps you plan tasks, focus, and
 
 1. Open Shop.
 2. Browse hats, shoes, and accessories.
-3. Equip an item to see it on your frog. (Cosmetic — no gameplay effects.)
+3. Tap **Buy** to purchase an item.
+    - If you have enough coins, the item is added to your inventory and your balance decreases.
+    - If not, an alert will appear saying “Insufficient balance”.
+4. Tap **Equipped** again to **unequip** (remove) it.
 
 > _Screenshots:_
-> 
-> ![shop-list](images/shop-list.jpg)
-> ![shop-equip](images/shop-equip.jpg)
+>
+> ![shop-list](images/shop-list.jpg)  
+> ![shop-buy](images/shop-buy.jpg)  
+> ![shop-equip](images/shop-equip.jpg)  
+> ![shop-equipped](images/shop-equipped.jpg)
 
 ---
 
