@@ -599,5 +599,6 @@ const styles = StyleSheet.create({
         marginHorizontal: 10,
         borderRadius: 10,
         overflow: "hidden",
+        marginBottom: 10,
     },
 });

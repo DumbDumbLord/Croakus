@@ -45,6 +45,10 @@ const Header = (props: Props) => {
             <Pressable onPress={() => router.replace("/")}>
                 <Entypo name="home" size={topMenuIconSize} color={mushroomStalkColour} />
             </Pressable>
+            <View style={styles.coinContainer}>
+                <Ionicons name="cash-outline" size={topMenuIconSize - 6} color="#ffd700" />
+                <Text style={styles.coinText}>{coins}</Text>
+            </View>
         </View>
     );
 }
