@@ -19,7 +19,6 @@ import type { AndroidEvent } from "@react-native-community/datetimepicker";
 import { addCoins, getUid } from "../../src/services/coins";
 import { incrementTasksCompleted, decrementTasksCompleted } from "../../src/services/userStats";
 
-// firestore
 import { db } from "../../config/firebase";
 import {
   addDoc,
@@ -102,17 +101,14 @@ const PlannerPage = () => {
   const [selectedDate, setSelectedDate] = useState<string>(toYMD());
   const [tasks, setTasks] = useState<Task[]>([]);
   const [showModal, setShowModal] = useState(false);
-  // 新增：读取来源
   const { source } = useLocalSearchParams<{ source?: string }>();
   const homePath = source && typeof source === "string" && source.length ? source : undefined;
 
-  // shared state of creating and editing
   const [editingId, setEditingId] = useState<string | null>(null);
   const [newTitle, setNewTitle] = useState("");
   const [newStartTime, setNewStartTime] = useState<Date>(new Date());
   const [newEndTime, setNewEndTime] = useState<Date>(addMinutes(new Date(), 30));
 
-  // Android time picker switch
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
 
@@ -183,7 +179,6 @@ const PlannerPage = () => {
     setShowModal(false);
   };
 
-  // toggle complete
   const toggle = async (t: Task) => {
     const uid = getUid();
     const toDone = !t.done;
@@ -196,7 +191,6 @@ const PlannerPage = () => {
     }
   };
 
-  // delete
   const remove = async (id: string) => {
     const uid = getUid();
     await deleteDoc(doc(db, "users", uid, "tasks", id));
@@ -215,7 +209,6 @@ const PlannerPage = () => {
     [selectedDate]: { selected: true, selectedColor: "#2E7D32", selectedTextColor: "#fff" },
   };
 
-  // Android: pick start time
   const onChangeStart = (_: AndroidEvent, date?: Date) => {
     if (Platform.OS === "android") setShowStartPicker(false);
     if (date) {
@@ -226,7 +219,6 @@ const PlannerPage = () => {
     }
   };
 
-  // Android: pick end time
   const onChangeEnd = (_: AndroidEvent, date?: Date) => {
     if (Platform.OS === "android") setShowEndPicker(false);
     if (date) {

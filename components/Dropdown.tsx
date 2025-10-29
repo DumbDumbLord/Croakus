@@ -17,7 +17,6 @@ type PillDropdownProps<T> = {
 
 export const PillDropdown = <T extends string | number>({ selectedValue, onValueChange, options }: PillDropdownProps<T>) => {
     const [isOpen, setIsOpen] = useState(false);
-    // State to store the position of the dropdown
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
     const pillRef = useRef<TouchableOpacityProps | null>(null);
 

@@ -13,15 +13,12 @@ Notifications.setNotificationHandler({
 export async function requestNotificationPermissions(): Promise<boolean> {
   try {
     const { status: existingStatus } = await Notifications.getPermissionsAsync();
-    console.log('Current notification permission status:', existingStatus);
 
     let finalStatus = existingStatus;
 
     if (existingStatus !== 'granted') {
-      console.log('Requesting notification permissions...');
       const { status } = await Notifications.requestPermissionsAsync();
       finalStatus = status;
-      console.log('New permission status:', finalStatus);
     }
 
     return finalStatus === 'granted';
@@ -40,8 +37,6 @@ export async function scheduleFocusReminder(): Promise<string | null> {
       return null;
     }
 
-    console.log('Scheduling focus reminder notification...');
-
     // Schedule a notification to trigger 5 seconds after app goes to background
     const notificationId = await Notifications.scheduleNotificationAsync({
       content: {
@@ -55,8 +50,6 @@ export async function scheduleFocusReminder(): Promise<string | null> {
         seconds: 5,
       },
     });
-
-    console.log('Notification scheduled with ID:', notificationId);
     return notificationId;
   } catch (error) {
     console.error('Failed to schedule notification:', error);

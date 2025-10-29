@@ -56,7 +56,6 @@ function FocusTimer(props: Props) {
                     addMinutesFocused(minutes)
                 ])
                     .then(() => {
-                        console.log(`Focus finished (${minutes}min): +${reward} coins, +${minutes} minutes`);
                         setRewardModalVisible(true);
                     })
                     .catch((err) => {
@@ -66,7 +65,6 @@ function FocusTimer(props: Props) {
             } else {
                 addMinutesFocused(minutes)
                     .then(() => {
-                        console.log(`Focus finished (${minutes}min): no coins (<2min), +${minutes} minutes`);
                         setRewardModalVisible(true);
                     })
                     .catch((err) => {
@@ -114,12 +112,10 @@ function FocusTimer(props: Props) {
                 // User switched away from the app - schedule notification
                 const id = await scheduleFocusReminder();
                 notificationIdRef.current = id;
-                console.log('User left app during focus - notification scheduled');
             } else if (nextAppState === 'active') {
                 // User came back to the app - cancel notification
                 await cancelFocusReminder(notificationIdRef.current);
                 notificationIdRef.current = null;
-                console.log('User returned to app - notification cancelled');
             }
         });
 
@@ -296,7 +292,6 @@ const styles = StyleSheet.create({
     imageContainer: {
         flex: 1.25,
     },
-    // modal
     modalBackdrop: {
         flex: 1,
         backgroundColor: "rgba(0,0,0,0.35)",

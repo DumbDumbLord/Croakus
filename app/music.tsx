@@ -13,8 +13,6 @@ import Header from "../components/Header";
 
 type Props = {};
 
-// TODO: Firebase db to store tracks with their names and durations
-
 const music = (props: Props) => {
 	const router = useRouter();
 	const params = useLocalSearchParams();
