@@ -68,10 +68,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/favicon.png",
-          "sounds": [
-            "./assets/notification_sound.mp3"
-          ]
+          "icon": "./assets/favicon.png"
         }
       ]
     ],

@@ -10,6 +10,7 @@ import { useCountdownController } from "../../context/CountdownContext";
 import { addMinutesFocused } from "../../src/services/userStats";
 import { formatTime } from "../../utils/timer";
 import { scheduleFocusReminder, cancelFocusReminder, cancelAllNotifications, requestNotificationPermissions } from "../../src/services/focusNotifications";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 type Props = {};
 
@@ -143,6 +144,25 @@ function FocusTimer(props: Props) {
         };
     }, [secondsLeft, initialSeconds]);
 
+    const lastMovementRef = useRef(Date.now())
+
+    const loadLogs = async () => {
+        const lastMove = await AsyncStorage.getItem('lastMovement');
+
+        if (lastMove) {
+            const lastMoveTime = parseInt(lastMove);
+
+            lastMovementRef.current = Math.floor((Date.now() - lastMoveTime) / 1000)
+        }
+    };
+
+    useEffect(() => {
+        const interval = setInterval(() => {
+            loadLogs()
+        }, 1000); // Update every 2 seconds
+        return () => clearInterval(interval);
+    }, []);
+
     // Clean up notifications when focus session ends
     useEffect(() => {
         if (secondsLeft === 0) {
@@ -196,9 +216,15 @@ function FocusTimer(props: Props) {
                         <Text style={styles.countdownDigits}>{formatTime(secondsLeft)}</Text>
                         {
                             reminderToggle &&
-                            <Text style={styles.focusSubtext}>{`Next Break Timer: ${formatTime(breakTimerRef.current - BREAK_INTERVAL * 60)}`}</Text>
+                            <View>
+                                {
+                                    breaksLeft > 0 &&
+                                    <Text style={styles.focusSubtext}>{`Next Break Timer: ${formatTime(breakTimerRef.current - BREAK_INTERVAL * 60)}`}</Text>
+                                }
+                                <Text style={styles.focusSubtext}>{`Breaks left: ${breaksLeft}`}</Text>
+                            </View>
                         }
-                        <Text style={styles.focusSubtext}>{`Breaks left: ${breaksLeft}`}</Text>
+                        <Text style={styles.focusSubtext}>{`Last movement: ${lastMovementRef.current}`}</Text>
                         <Text style={styles.timerText}>Shh… In the pond of focus</Text>
                     </View>
                 ) : (

@@ -6,13 +6,13 @@ import * as Notifications from 'expo-notifications';
 import { eventBus } from '../../utils/eventBus';
 
 const locationTask = 'background-location-task';
-const inactivityThreshold = 1 * 30 * 1000; // Will alert the user every minute if they haven't moved
+const inactivityThreshold = 1 * 20 * 1000; // Will alert the user every minute if they haven't moved
 
 // Minimum distance to consider as "real movement" and GPS drift
-const MOVEMENT_THRESHOLD = 20;
+const MOVEMENT_THRESHOLD = 30;
 
 export const startInactivityChecker = (onInactive: () => void) => {
-    const moveCheckInterval = 20 * 1000; // Checks for movement every 15 seconds
+    const moveCheckInterval = 15 * 1000; // Checks for movement every 15 seconds
 
     const interval = setInterval(async () => {
         const lastMovementStr = await AsyncStorage.getItem('lastMovement');
@@ -169,7 +169,7 @@ export const startInactivityTracking = async () => {
     if (!isRegistered) {
         await Location.startLocationUpdatesAsync(locationTask, {
             accuracy: Location.Accuracy.High,
-            distanceInterval: 30,
+            distanceInterval: 40,
             timeInterval: 15 * 1000,
             deferredUpdatesInterval: 30 * 1000,
             foregroundService: {
