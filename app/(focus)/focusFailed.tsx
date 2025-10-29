@@ -50,7 +50,7 @@ const focusFailed = (props: Props) => {
 
                     <View style={styles.returnFocusContainer}>
                         <Pressable style={styles.button} onPress={() => {
-                            router.replace({ pathname: "focusTimer", params: { seconds: secondsLeft, reminderToggle: String(reminderToggle) } })
+                            router.replace({ pathname: "focusTimer", params: { seconds: secondsLeft, reminderToggle: String(reminderToggle), breaksLeft: params.breaksLeft } })
                         }}>
                             <Text style={styles.returnFocusText}>Back to Focus</Text>
                         </Pressable>

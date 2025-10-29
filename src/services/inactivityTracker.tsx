@@ -12,7 +12,7 @@ const inactivityThreshold = 1 * 30 * 1000; // Will alert the user every minute i
 const MOVEMENT_THRESHOLD = 20;
 
 export const startInactivityChecker = (onInactive: () => void) => {
-    const moveCheckInterval = 15 * 1000; // Checks for movement every 15 seconds
+    const moveCheckInterval = 20 * 1000; // Checks for movement every 15 seconds
 
     const interval = setInterval(async () => {
         const lastMovementStr = await AsyncStorage.getItem('lastMovement');

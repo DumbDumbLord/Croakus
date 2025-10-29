@@ -13,8 +13,8 @@ import { scheduleFocusReminder, cancelFocusReminder, cancelAllNotifications, req
 
 type Props = {};
 
-const BREAK_INTERVAL = 1;          // 50 minutes
-const BREAK_DURATION = 15 * 60;     // 15 minutes break
+const BREAK_INTERVAL = 30;          // Break every 30 minutes
+const BREAK_DURATION = 5 * 60;     // 5 minutes break
 
 function FocusTimer(props: Props) {
     const params = useLocalSearchParams();
@@ -35,10 +35,13 @@ function FocusTimer(props: Props) {
 
     const lastBreakMinuteRef = useRef<number>(-1);
     const breakTimerRef = useRef<number>(secondsLeft)
-
+    const breaksLeft = Number.isFinite(parseInt(params.breaksLeft as string))
+        ? Math.floor(parseInt(params.breaksLeft as string))
+        : Math.floor(initialSeconds / (30 * 60));
     useEffect(() => {
         breakTimerRef.current = secondsLeft
     }, [resetSignal])
+
     const notificationIdRef = useRef<string | null>(null);
 
     // Request notification permissions on mount
@@ -151,18 +154,28 @@ function FocusTimer(props: Props) {
         if (secondsLeft > 0) {
             Alert.alert(
                 "Stop Focusing",
-                "Are you sure you want to stop focusing?",
+                `Are you sure you want to stop focusing? \n${breaksLeft > 0 ? "You will lose one of your breaks!" : "You will lose all of your rewards!"}`,
                 [
                     { text: "Cancel", style: "cancel" },
                     {
-                        text: "OK", onPress: () => router.replace({
-                            pathname: "focusFailed",
-                            params: {
-                                seconds: String(secondsLeft),
-                                reminderToggle: String(reminderToggle),
-                            },
-                        })
-                    },
+                        text: "OK", onPress: () => {
+                            {
+                                breaksLeft > 0 ?
+                                    router.replace({
+                                        pathname: "focusFailed",
+                                        params: {
+                                            seconds: String(secondsLeft),
+                                            reminderToggle: String(reminderToggle),
+                                            breaksLeft: breaksLeft - 1
+                                        },
+                                    }) :
+                                    router.replace({
+                                        pathname: "/",
+                                    })
+
+                            }
+                        },
+                    }
                 ]
             );
         } else {
@@ -183,8 +196,9 @@ function FocusTimer(props: Props) {
                         <Text style={styles.countdownDigits}>{formatTime(secondsLeft)}</Text>
                         {
                             reminderToggle &&
-                            <Text style={styles.breakTimerText}>{`Next Break Timer: ${formatTime(breakTimerRef.current - BREAK_INTERVAL * 60)}`}</Text>
+                            <Text style={styles.focusSubtext}>{`Next Break Timer: ${formatTime(breakTimerRef.current - BREAK_INTERVAL * 60)}`}</Text>
                         }
+                        <Text style={styles.focusSubtext}>{`Breaks left: ${breaksLeft}`}</Text>
                         <Text style={styles.timerText}>Shh… In the pond of focus</Text>
                     </View>
                 ) : (
@@ -324,7 +338,7 @@ const styles = StyleSheet.create({
         textAlign: "center",
         alignItems: "center",
     },
-    breakTimerText: {
+    focusSubtext: {
         fontSize: 17,
         color: "white",
         fontWeight: "bold",
