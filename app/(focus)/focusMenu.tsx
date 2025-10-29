@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Pressable, StyleSheet, Text, TouchableOpacity, View, Switch } from "react-native";
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -28,9 +28,11 @@ const focusMenu = (props: Props) => {
 				>
 					<View style={styles.centeredView}>
 						<View style={styles.popup}>
+							{/* Main text */}
 							<Text style={styles.popupTitle}>Set a Timer</Text>
 							<Text style={styles.popupText}>I'll keep swimming beside you</Text>
 
+							{/* Option picking */}
 							<View style={styles.durationArea}>
 								<LinearGradient
 									colors={["#CBDBC2", "#99B78899"]}
@@ -77,6 +79,7 @@ const focusMenu = (props: Props) => {
 								</LinearGradient>
 							</View>
 
+							{/* Start button */}
 							<View>
 								{
 									hours != 0 || minutes != 0 ? (<Pressable style={styles.button} onPress={() => {

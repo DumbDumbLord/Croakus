@@ -5,7 +5,6 @@ import useCountdown from "../../components/CountdownTimer";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { AnimatedSprite, AnimatedSpriteType, getFrames } from "@darrench3140/react-native-sprite-sheet";
 import { addCoins } from "../../src/services/coins";
-import DebugViewer from "../debugViewer";
 import { useCountdownController } from "../../context/CountdownContext";
 import { addMinutesFocused } from "../../src/services/userStats";
 import { formatTime } from "../../utils/timer";
@@ -56,6 +55,7 @@ function FocusTimer(props: Props) {
         });
     }, []);
 
+    // Checks when timer ends and rewards user when focus ends
     useEffect(() => {
         if (secondsLeft === 0 && initialSeconds > 0 && !rewardedOnceRef.current) {
             rewardedOnceRef.current = true;
@@ -91,6 +91,7 @@ function FocusTimer(props: Props) {
         }
     }, [secondsLeft, initialSeconds]);
 
+    // When break timer ends, reroute to break page
     useEffect(() => {
         if (!reminderToggle) return;
         if (initialSeconds <= 0) return;
@@ -102,7 +103,8 @@ function FocusTimer(props: Props) {
         if (
             minutesElapsed > 0 &&
             minutesElapsed % BREAK_INTERVAL === 0 &&
-            minutesElapsed !== lastBreakMinuteRef.current
+            minutesElapsed !== lastBreakMinuteRef.current &&
+            breaksLeft > 0
         ) {
             lastBreakMinuteRef.current = minutesElapsed;
             console.log("rerouting to break page")
@@ -118,6 +120,7 @@ function FocusTimer(props: Props) {
         }
     }, [secondsLeft, reminderToggle, initialSeconds, router]);
 
+    // Send notification to user if they leave the app while in a focus session
     useEffect(() => {
         if (secondsLeft <= 0 || initialSeconds <= 0) {
             return;
@@ -144,6 +147,7 @@ function FocusTimer(props: Props) {
         };
     }, [secondsLeft, initialSeconds]);
 
+    // DEBUG
     const lastMovementRef = useRef(Date.now())
 
     const loadLogs = async () => {
@@ -159,9 +163,10 @@ function FocusTimer(props: Props) {
     useEffect(() => {
         const interval = setInterval(() => {
             loadLogs()
-        }, 1000); // Update every 2 seconds
+        }, 1000); // Update every seconds
         return () => clearInterval(interval);
     }, []);
+    // DEBUG END
 
     // Clean up notifications when focus session ends
     useEffect(() => {
@@ -170,6 +175,7 @@ function FocusTimer(props: Props) {
         }
     }, [secondsLeft]);
 
+    // When stop focusing button is pressed, confirm if the user wants to end the session
     const handleButtonPress = () => {
         if (secondsLeft > 0) {
             Alert.alert(
@@ -210,6 +216,7 @@ function FocusTimer(props: Props) {
             end={{ x: 1, y: 1 }}
             style={styles.centreCanvas}
         >
+            {/* Main countdown text including break timer, no. of breaks left */}
             <View style={styles.countdownContainer}>
                 {secondsLeft > 0 ? (
                     <View>
@@ -224,7 +231,6 @@ function FocusTimer(props: Props) {
                                 <Text style={styles.focusSubtext}>{`Breaks left: ${breaksLeft}`}</Text>
                             </View>
                         }
-                        <Text style={styles.focusSubtext}>{`Last movement: ${lastMovementRef.current}`}</Text>
                         <Text style={styles.timerText}>Shh… In the pond of focus</Text>
                     </View>
                 ) : (
@@ -232,6 +238,7 @@ function FocusTimer(props: Props) {
                 )}
             </View>
 
+            {/* Main frog mascot */}
             <View style={styles.imageContainer}>
                 {secondsLeft > 0 ? (
                     <AnimatedSprite
@@ -268,6 +275,7 @@ function FocusTimer(props: Props) {
             </View> */}
             {/* DEBUG END */}
 
+            {/* Stop focusing/Finish focusing button */}
             <View style={styles.stopFocusContainer}>
                 <Pressable
                     style={styles.button}
@@ -277,6 +285,7 @@ function FocusTimer(props: Props) {
                 </Pressable>
             </View>
 
+            {/* Focus session rewards popup */}
             <Modal
                 animationType="fade"
                 transparent

@@ -24,6 +24,7 @@ type Task = {
 	date: string;
 };
 
+// UNUSED VARIABLES, DELETE?
 const topMenuIconSize: number = 36;
 const bottomMenuFontSize: number = 24;
 
@@ -110,10 +111,13 @@ const index = (props: Props) => {
 					end={{ x: 1, y: 1 }}
 					style={styles.centreCanvas}
 				>
+					{/* Center text */}
 					<View style={styles.greetingContainer}>
 						<Text style={styles.greetingTitle}>I'm all charged up!</Text>
 						<Text style={styles.greetingSubtitle}>Want to hop into focus?</Text>
 					</View>
+
+					{/* Frog mascot image */}
 					<View style={styles.spriteContainer}>
 						<ShopItemWorn
 							itemType="hat"
@@ -137,6 +141,8 @@ const index = (props: Props) => {
 							autoPlay={true}
 						/>
 					</View>
+
+					{/* Stats and main text */}
 					<View style={styles.statsContainer}>
 						<View style={styles.statsTextContainer}>
 							<Text style={styles.statisticTitle}>This week's adventures</Text>
@@ -166,6 +172,8 @@ const index = (props: Props) => {
 						</View>
 					</View>
 				</LinearGradient>
+
+				{/* Bottom navigation bar */}
 				<View style={[styles.bottomMenu, { paddingTop: 10 }]}>
 					<MushroomIcon link="/focusMenu" text="Focus" />
 					<MushroomIcon link="/planner" text="Plan" />
