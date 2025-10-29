@@ -6,13 +6,12 @@ import {
   startInactivityTracking, 
   stopInactivityTracking,
   startInactivityChecker
-} from '../services/inactivityTracker';
+} from '../src/services/inactivityTracker';
 
 export const useInactivityTracker = () => {
   const [tracking, setTracking] = useState(false);
   const [hasPermissions, setHasPermissions] = useState(false);
   const checkIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const lastNotificationRef = useRef(false)
 
   // Cleanup on unmount
   useEffect(() => {
@@ -22,28 +21,6 @@ export const useInactivityTracker = () => {
       }
     };
   }, []);
-
-  // If the user leaves the app, signal that only one more notification should be sent
-	useEffect(() => {
-  const handleAppStateChange = (nextAppState: AppStateStatus) => {
-    if (nextAppState === 'background' || nextAppState === 'inactive') {
-      console.log("last notif")
-      lastNotificationRef.current = true
-    }
-    else if (nextAppState === 'active') {
-      console.log("returned to app")
-      lastNotificationRef.current = false
-      
-      // Restart tracking if it was previously enabled and has permissions
-      if (hasPermissions && !tracking) {
-        enableTracking()
-      }
-    }
-  };
-
-  const subscription = AppState.addEventListener('change', handleAppStateChange);
-  return () => subscription.remove();
-}, [hasPermissions, tracking]); // Add dependencies
 
   const requestPermissions = async () => {
     // Request precise foreground location
@@ -132,14 +109,6 @@ export const useInactivityTracker = () => {
           },
           trigger: null,
         });
-
-        if(lastNotificationRef){
-
-          console.log("ending tracking...")
-
-          disableTracking()
-          setTracking(false)
-        }
       });
       
       setTracking(true);

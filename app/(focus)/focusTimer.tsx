@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View, AppState } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View, AppState, Alert } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import useCountdown from "../../components/CountdownTimer";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -147,6 +147,29 @@ function FocusTimer(props: Props) {
         }
     }, [secondsLeft]);
 
+    const handleButtonPress = () => {
+        if (secondsLeft > 0) {
+            Alert.alert(
+                "Stop Focusing",
+                "Are you sure you want to stop focusing?",
+                [
+                    { text: "Cancel", style: "cancel" },
+                    {
+                        text: "OK", onPress: () => router.replace({
+                            pathname: "focusFailed",
+                            params: {
+                                seconds: String(secondsLeft),
+                                reminderToggle: String(reminderToggle),
+                            },
+                        })
+                    },
+                ]
+            );
+        } else {
+            router.replace({ pathname: "/" });
+        }
+    }
+
     return (
         <LinearGradient
             colors={["#55A369", "#659A48"]}
@@ -158,7 +181,10 @@ function FocusTimer(props: Props) {
                 {secondsLeft > 0 ? (
                     <View>
                         <Text style={styles.countdownDigits}>{formatTime(secondsLeft)}</Text>
-                        <Text style={styles.breakTimerText}>{`Next Break Timer: ${formatTime(breakTimerRef.current - BREAK_INTERVAL * 60)}`}</Text>
+                        {
+                            reminderToggle &&
+                            <Text style={styles.breakTimerText}>{`Next Break Timer: ${formatTime(breakTimerRef.current - BREAK_INTERVAL * 60)}`}</Text>
+                        }
                         <Text style={styles.timerText}>Shh… In the pond of focus</Text>
                     </View>
                 ) : (
@@ -205,19 +231,7 @@ function FocusTimer(props: Props) {
             <View style={styles.stopFocusContainer}>
                 <Pressable
                     style={styles.button}
-                    onPress={() => {
-                        if (secondsLeft > 0) {
-                            router.replace({
-                                pathname: "focusFailed",
-                                params: {
-                                    seconds: String(secondsLeft),
-                                    reminderToggle: String(reminderToggle),
-                                },
-                            });
-                        } else {
-                            router.replace({ pathname: "/" });
-                        }
-                    }}
+                    onPress={handleButtonPress}
                 >
                     <Text style={styles.stopFocusText}>{secondsLeft > 0 ? "Stop Focusing" : "Home"}</Text>
                 </Pressable>

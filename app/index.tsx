@@ -5,7 +5,7 @@ import { AnimatedSprite, getFrames, type AnimatedSpriteType } from '@darrench314
 {/* https://github.com/darrench3140/react-native-sprite-sheet/blob/HEAD/documentation/AnimatedSprite.md */ }
 import MushroomIcon from "../components/MushroomIcon";
 import Header from "../components/Header";
-import '../services/inactivityTracker';
+import '../src/services/inactivityTracker';
 import { useInactivityTracker } from "../hooks/useInactivityTracker";
 
 import { useEffect } from 'react';
@@ -143,14 +143,14 @@ const index = (props: Props) => {
 							<Text style={styles.statistic}>
 								{
 									userStats.minutesFocused > 0 ?
-										"focused for "+userStats.minutesFocused+" splashy minutes" :
+										"focused for " + userStats.minutesFocused + " splashy minutes" :
 										"haven't focused yet"
 								}
 							</Text>
 							<Text style={styles.statistic}>
 								{
 									userStats.tasksCompleted > 0 ?
-										"completed "+userStats.tasksCompleted+" splattering tasks" :
+										"completed " + userStats.tasksCompleted + " splattering tasks" :
 										"haven't completed any tasks yet."
 								}
 							</Text>

@@ -3,7 +3,7 @@ import * as TaskManager from 'expo-task-manager';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
-import { eventBus } from '../utils/eventBus';
+import { eventBus } from '../../utils/eventBus';
 
 const locationTask = 'background-location-task';
 const inactivityThreshold = 1 * 30 * 1000; // Will alert the user every minute if they haven't moved

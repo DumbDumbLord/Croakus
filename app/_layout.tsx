@@ -6,15 +6,6 @@ import { CountdownProvider } from "../context/CountdownContext";
 import { View, ActivityIndicator, StyleSheet } from "react-native";
 import { getUidAsync } from "../src/services/coins";
 
-// Configure how notifications should be displayed
-Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-        shouldShowAlert: true,
-        shouldPlaySound: true,
-        shouldSetBadge: false,
-    }),
-});
-
 const RootLayout = (props: Props) => {
     const [authReady, setAuthReady] = useState(false);
 
