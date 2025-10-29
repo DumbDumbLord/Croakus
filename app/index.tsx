@@ -1,16 +1,18 @@
-import React, { useRef, useContext, useState, useMemo } from "react";
+import React, { useEffect, useMemo, useRef, useState, useMemo } from "react";
 import { StyleSheet, Text, View, Image, ImageSourcePropType, AppState, AppStateStatus } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
-import { AnimatedSprite, getFrames, type AnimatedSpriteType } from '@darrench3140/react-native-sprite-sheet'
-{/* https://github.com/darrench3140/react-native-sprite-sheet/blob/HEAD/documentation/AnimatedSprite.md */ }
+import { AnimatedSprite, getFrames, type AnimatedSpriteType } from "@darrench3140/react-native-sprite-sheet";
 import MushroomIcon from "../components/MushroomIcon";
 import Header from "../components/Header";
 import '../src/services/inactivityTracker';
 import { useInactivityTracker } from "../hooks/useInactivityTracker";
 
-import { useEffect } from 'react';
 import { LinearGradient } from "expo-linear-gradient";
 import ShopItemWorn from "../components/ShopItemWorn";
+import { subscribeUserStats, type UserStats } from "../src/services/userStats";
+import { db } from "../config/firebase";
+import { doc, collection, query, where, onSnapshot } from "firebase/firestore";
+import { getUid } from "../src/services/coins";
 import { subscribeUserStats, type UserStats } from "../src/services/userStats";
 import { db } from "../config/firebase";
 import { doc, collection, query, where, onSnapshot } from "firebase/firestore";
@@ -111,65 +113,53 @@ const index = (props: Props) => {
 					end={{ x: 1, y: 1 }}
 					style={styles.centreCanvas}
 				>
-					{/* Center text */}
-					<View style={styles.greetingContainer}>
-						<Text style={styles.greetingTitle}>I'm all charged up!</Text>
-						<Text style={styles.greetingSubtitle}>Want to hop into focus?</Text>
-					</View>
-
-					{/* Frog mascot image */}
-					<View style={styles.spriteContainer}>
-						<ShopItemWorn
-							itemType="hat"
-							imgSrcWorn={ITEM_WORN_BY_ID[equippedHatId || ""]}
-						/>
-						<ShopItemWorn
-							itemType="shoes"
-							imgSrcWorn={ITEM_WORN_BY_ID[equippedShoesId || ""]}
-						/>
-						<AnimatedSprite
-							ref={animatedRef}
-							source={require("../assets/sprites/dancingFrog.png")}
-							spriteSheetSize={{ width: 320, height: 320 }}
-							size={{ width: 200, height: 200 }}
-							offset={{ x: 0, y: -35 }}
-							columnRowMapping={[2, 2]}
-							defaultAnimationName="dancing"
-							animations={{ dancing: getFrames(0, 4) }}
-							inLoop={true}
-							fps={4}
-							autoPlay={true}
-						/>
-					</View>
-
-					{/* Stats and main text */}
+					{/* TODO: use Firebase-stored var to store currently equipped items */}
+					<ShopItemWorn
+						itemType={"hat"}
+						imgSrcWorn={{}}
+					/>
+					<ShopItemWorn
+						itemType={"shoes"}
+						imgSrcWorn={{}}
+					/>
+					<AnimatedSprite
+						ref={animatedRef}
+						source={require("../assets/sprites/dancingFrog.png")}
+						spriteSheetSize={{ width: 320, height: 320 }}
+						size={{ width: 200, height: 200 }}
+						offset={
+							{
+								x: 0,
+								y: -35
+							}
+						}
+						columnRowMapping={[2, 2]}
+						defaultAnimationName="dancing"
+						animations={{
+							dancing: getFrames(0, 4)
+						}}
+						inLoop={true}
+						fps={4}
+						autoPlay={true}
+					/>
 					<View style={styles.statsContainer}>
-						<View style={styles.statsTextContainer}>
-							<Text style={styles.statisticTitle}>This week's adventures</Text>
-							<Text style={styles.statistic}>
-								{
-									userStats.minutesFocused > 0 ?
-										"focused for " + userStats.minutesFocused + " splashy minutes" :
-										"haven't focused yet"
-								}
-							</Text>
-							<Text style={styles.statistic}>
-								{
-									userStats.tasksCompleted > 0 ?
-										"completed " + userStats.tasksCompleted + " splattering tasks" :
-										"haven't completed any tasks yet."
-								}
-							</Text>
-						</View>
-						<View style={styles.progressTitleContainer}>
-							<Text style={styles.progressTitle}>Today's Progress: </Text>
-							<Text style={styles.progressText}>
-								{completedTasks} / {totalTasks} tasks completed
-							</Text>
-						</View>
-						<View style={styles.progressBarContainer}>
-							<View style={[styles.progressBar, { width: `${progressPercentage}%` }]} />
-						</View>
+						<Text style={styles.greeting}>Hello, {username}!</Text>
+						<Text style={[styles.statistic, { fontWeight: "bold" }]}>This week, you:</Text>
+						<Text style={styles.statistic}>
+							{
+								hoursFocused > 0 ?
+									"focused for " + hoursFocused + " hours." :
+									"haven't focused yet."
+							}
+
+						</Text>
+						<Text style={styles.statistic}>
+							{
+								tasksCompleted > 0 ?
+									"completed " + tasksCompleted + " tasks." :
+									"haven't focused yet."
+							}
+						</Text>
 					</View>
 				</LinearGradient>
 

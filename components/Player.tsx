@@ -18,7 +18,7 @@ const trackResources = [
     require("../assets/gymnopedie-no-1-erik-satie.mp3")
 ];
 
-const nextTracks = []; // TODO: allow queuing of other songs, for now should always be empty
+const nextTracks = [];
 let shouldBePlaying = false;
 
 const Player = (props: Props) => {
@@ -35,9 +35,6 @@ const Player = (props: Props) => {
     let player = useAudioPlayer(trackResources[props.trackId]);
     useEffect( // when a new track is selected (detected a change in trackId passed to props)
         () => {
-            console.log(player);
-            console.log(props.trackId);
-            console.log("Changing selected track in useEffect");
             startOfSong();
             if (shouldBePlaying) {
                 setPlayPauseIcon("pause");
@@ -53,7 +50,7 @@ const Player = (props: Props) => {
                     setDuration(CurrentDurationFormatted({timeInSeconds: player.currentTime}));
                     setPlayedBar([Math.round(player.currentTime), player.duration-Math.round(player.currentTime)]);
                 } catch {
-                    console.log(player);
+                    console.error("Error", player);
                 }
             }, 500)
         return () => clearInterval(intervalId);
@@ -63,7 +60,6 @@ const Player = (props: Props) => {
         if (player.playing) {
             player.pause();
             setPlayPauseIcon("play");
-            console.log("Pausing track");
             shouldBePlaying = false;
         } else {
             shouldBePlaying = true;
@@ -71,7 +67,6 @@ const Player = (props: Props) => {
                 console.log("Can't press play at the end of a track with no queued tracks; replay from start.");
                 startOfSong();
             }
-            console.log("Playing track");
             player.play();
             setPlayPauseIcon("pause");
         }
@@ -86,25 +81,19 @@ const Player = (props: Props) => {
         }
     }
     const advanceForward = () => {
-        console.log("Advancing");
-        if (nextTracks.length === 0) {
+        if (nextTracks.length === 0) { // No other tracks to play, skipping to end and pausing
             player.seekTo(player.duration);
             player.pause();
             setPlayPauseIcon("play");
-            console.log("No other tracks to play, skipping to end and pausing");
         } else {
-            if (player.playing) {
-                // player = useAudioPlayer(trackResources[props.trackId]); // TODO: set to next track
+            if (player.playing) { // Another track to play, go to next and then play
                 player.seekTo(0);
                 player.play();
                 setPlayPauseIcon("pause");
-                console.log("Another track to play, go to next and then play");
-            } else {
-                // player = useAudioPlayer(trackResources[props.trackId]); // TODO: set to next track
+            } else { // Another track to play, go to next and then stay paused as currently paused
                 player.seekTo(0);
                 player.pause();
                 setPlayPauseIcon("play");
-                console.log("Another track to play, go to next and then stay paused as currently paused");
             }
         }
         setDuration(CurrentDurationFormatted({timeInSeconds: player.currentTime}));

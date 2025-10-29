@@ -102,17 +102,14 @@ const ReminderPage = () => {
         try {
             const { status } = await Location.requestForegroundPermissionsAsync();
             setPermission(status);
-            console.log("permission: ", status);
             if (status !== "granted") {
                 setError("Permission to access location was denied");
                 setIsLoading(false);
                 return;
             }
-            console.log("1111", status)
             const current = await Location.getCurrentPositionAsync({
                 accuracy: Location.Accuracy.Balanced,
             });
-            console.log("2222", current)
 
             const currentType = isShowParks ? 'park' : 'cafe';
 
@@ -124,7 +121,6 @@ const ReminderPage = () => {
                 const isSameType = lastFetchedLocationRef.current.type === currentType;
 
                 if (isSameLocation && isSameType) {
-                    console.log("Same location and type, skipping fetch");
                     setIsLoading(false);
                     return;
                 }
@@ -159,16 +155,10 @@ const ReminderPage = () => {
         const radius = 5000; // 5 kilometers
         const type = isShowParks ? 'park' : 'cafe';
         const url = `https://maps.googleapis.com/maps/api/place/nearbysearch/json?location=${latitude},${longitude}&radius=${radius}&type=${type}&key=${GOOGLE_MAPS_API_KEY}`;
-        console.log("3333")
         try {
             const response = await fetch(url);
-            console.log("response: ", response);
-
             const text = await response.text();
-            console.log("response text: ", text);
-
             const json = JSON.parse(text);
-            console.log("5555")
             if (json.results) {
                 const parksWithDistance = json.results
                     .map((park: any) => {
@@ -182,7 +172,6 @@ const ReminderPage = () => {
                     .sort((a: any, b: any) => a.distance - b.distance)
                     .slice(0, 3);
                 setPlaces(parksWithDistance);
-                console.log(parksWithDistance);
             } else {
                 setError(json.error_message || json.status || 'No parks found or API error.');
             }
@@ -211,7 +200,6 @@ const ReminderPage = () => {
     };
 
     const openDirections = (place: Place) => {
-        console.log("Opening directions for:", place);
         setSelectedPlace(place);
         setShowMap(true);
     };
