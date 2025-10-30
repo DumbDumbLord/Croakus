@@ -9,7 +9,6 @@ import { useCountdownController } from "../../context/CountdownContext";
 import { addMinutesFocused } from "../../src/services/userStats";
 import { formatTime } from "../../utils/timer";
 import { scheduleFocusReminder, cancelFocusReminder, cancelAllNotifications, requestNotificationPermissions } from "../../src/services/focusNotifications";
-import AsyncStorage from "@react-native-async-storage/async-storage";
 
 type Props = {};
 
@@ -46,13 +45,7 @@ function FocusTimer(props: Props) {
 
     // Request notification permissions on mount
     useEffect(() => {
-        requestNotificationPermissions().then(granted => {
-            if (granted) {
-                console.log('Notification permissions granted');
-            } else {
-                console.log('Notification permissions denied');
-            }
-        });
+        requestNotificationPermissions()
     }, []);
 
     // Checks when timer ends and rewards user when focus ends
@@ -105,7 +98,6 @@ function FocusTimer(props: Props) {
             breaksLeft > 0
         ) {
             lastBreakMinuteRef.current = minutesElapsed;
-            console.log("rerouting to break page")
             router.replace({
                 pathname: "/reminder",
                 params: {
@@ -243,12 +235,6 @@ function FocusTimer(props: Props) {
                     />
                 )}
             </View>
-
-            {/* DEBUG */}
-            {/* <View>
-                <DebugViewer></DebugViewer>
-            </View> */}
-            {/* DEBUG END */}
 
             {/* Stop focusing/Finish focusing button */}
             <View style={styles.stopFocusContainer}>

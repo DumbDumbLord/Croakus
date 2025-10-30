@@ -22,14 +22,14 @@ const nextTracks = [];
 let shouldBePlaying = false;
 
 const Player = (props: Props) => {
-    const CurrentDurationFormatted = (props: {timeInSeconds: number}) => {
+    const CurrentDurationFormatted = (props: { timeInSeconds: number }) => {
         let currentDurationSeconds = props.timeInSeconds;
-        let minutes = String(Math.floor(Math.round(currentDurationSeconds)/60));
-        let seconds = String(Math.floor(Math.round(currentDurationSeconds)%60));
+        let minutes = String(Math.floor(Math.round(currentDurationSeconds) / 60));
+        let seconds = String(Math.floor(Math.round(currentDurationSeconds) % 60));
         if (seconds.length === 1) {
-            return minutes+":0"+seconds;
+            return minutes + ":0" + seconds;
         } else {
-            return minutes+":"+seconds;
+            return minutes + ":" + seconds;
         }
     }
     let player = useAudioPlayer(trackResources[props.trackId]);
@@ -40,21 +40,21 @@ const Player = (props: Props) => {
                 setPlayPauseIcon("pause");
                 player.play();
             }
-    },  [props.trackId]);
-    const [audioDuration, setDuration] = useState(CurrentDurationFormatted({timeInSeconds: player.currentTime}));
-    const [playedBar, setPlayedBar] = useState([0,1]);
+        }, [props.trackId]);
+    const [audioDuration, setDuration] = useState(CurrentDurationFormatted({ timeInSeconds: player.currentTime }));
+    const [playedBar, setPlayedBar] = useState([0, 1]);
     useEffect(
         () => {
             const intervalId = setInterval(() => {
                 try {
-                    setDuration(CurrentDurationFormatted({timeInSeconds: player.currentTime}));
-                    setPlayedBar([Math.round(player.currentTime), player.duration-Math.round(player.currentTime)]);
+                    setDuration(CurrentDurationFormatted({ timeInSeconds: player.currentTime }));
+                    setPlayedBar([Math.round(player.currentTime), player.duration - Math.round(player.currentTime)]);
                 } catch {
                     console.error("Error", player);
                 }
             }, 500)
-        return () => clearInterval(intervalId);
-    }, [player.currentTime]);
+            return () => clearInterval(intervalId);
+        }, [player.currentTime]);
     const [playPauseIcon, setPlayPauseIcon] = useState("play");
     const playPause = () => {
         if (player.playing) {
@@ -64,7 +64,6 @@ const Player = (props: Props) => {
         } else {
             shouldBePlaying = true;
             if (nextTracks.length === 0 && Math.floor(player.currentTime) === Math.floor(player.duration)) {
-                console.log("Can't press play at the end of a track with no queued tracks; replay from start.");
                 startOfSong();
             }
             player.play();
@@ -96,7 +95,7 @@ const Player = (props: Props) => {
                 setPlayPauseIcon("play");
             }
         }
-        setDuration(CurrentDurationFormatted({timeInSeconds: player.currentTime}));
+        setDuration(CurrentDurationFormatted({ timeInSeconds: player.currentTime }));
     }
     return (
         <View style={styles.mainView}>
@@ -106,12 +105,12 @@ const Player = (props: Props) => {
                 <AntDesign name="forward" size={48} color="white" onPress={() => advanceForward()} />
             </View>
             <View style={styles.durationView}>
-                <View style={[styles.durationBar, styles.played, {flex: playedBar[0]}]}></View>
-                <View style={[styles.durationBar, styles.unplayed, {flex: playedBar[1]}]}></View>
+                <View style={[styles.durationBar, styles.played, { flex: playedBar[0] }]}></View>
+                <View style={[styles.durationBar, styles.unplayed, { flex: playedBar[1] }]}></View>
             </View>
             <View style={styles.durationView}>
                 <Text style={styles.currentTime}>{audioDuration}</Text>
-                <Text style={styles.duration}>{CurrentDurationFormatted({timeInSeconds: player.duration})}</Text>
+                <Text style={styles.duration}>{CurrentDurationFormatted({ timeInSeconds: player.duration })}</Text>
             </View>
         </View>
     );
@@ -120,11 +119,11 @@ const Player = (props: Props) => {
 export default Player;
 
 const styles = StyleSheet.create(
-  	{
+    {
         mainView: {
             justifyContent: "flex-end",
             alignItems: "center",
-			backgroundColor: "#085b2dff",
+            backgroundColor: "#085b2dff",
             borderRadius: "10%",
             paddingTop: 12,
             paddingBottom: 12,
@@ -138,7 +137,7 @@ const styles = StyleSheet.create(
             flexDirection: "row",
             marginLeft: "20%",
             marginRight: "20%"
-		},
+        },
         durationView: {
             flexDirection: "row",
             width: "60%",
@@ -167,5 +166,5 @@ const styles = StyleSheet.create(
             marginLeft: "auto",
             color: mushroomStalkColour
         }
-	}
+    }
 );

@@ -6,13 +6,13 @@ import * as Notifications from 'expo-notifications';
 import { eventBus } from '../../utils/eventBus';
 
 const locationTask = 'background-location-task';
-const inactivityThreshold = 1 * 20 * 1000; // Will alert the user every minute if they haven't moved
+const inactivityThreshold = 30 * 60 * 1000; // Will alert the user every minute if they haven't moved in the last 30 min
 
 // Minimum distance to consider as "real movement" and GPS drift
 const MOVEMENT_THRESHOLD = 30;
 
 export const startInactivityChecker = (onInactive: () => void) => {
-    const moveCheckInterval = 15 * 1000; // Checks for movement every 15 seconds
+    const moveCheckInterval = 5 * 60 * 1000; // Checks for movement every 5 minutes
 
     const interval = setInterval(async () => {
         const lastMovementStr = await AsyncStorage.getItem('lastMovement');
@@ -21,12 +21,6 @@ export const startInactivityChecker = (onInactive: () => void) => {
         if (lastMovementStr) {
             const lastMovement = parseInt(lastMovementStr);
             const timeSinceMovement = now - lastMovement;
-
-            // DEBUG
-            const debugLog = await AsyncStorage.getItem('debugLog') || '';
-            const logMsg = `[${new Date().toISOString()}] ⏱️ Check: ${Math.floor(timeSinceMovement / 1000)}s since movement (threshold: ${inactivityThreshold / 1000}s)\n`;
-            await AsyncStorage.setItem('debugLog', debugLog + logMsg);
-            // END DEBUG
 
             if (timeSinceMovement >= inactivityThreshold) {
                 onInactive();
@@ -60,41 +54,26 @@ function calculateDistance(lat1: number, lon1: number, lat2: number, lon2: numbe
 
 TaskManager.defineTask(locationTask, async ({ data, error }) => {
     try {
-        const debugLog = await AsyncStorage.getItem('debugLog') || '';
         const timestamp = new Date().toISOString();
-        let logMsg = `[${timestamp}] Task fired\n`;
 
         if (error) {
-            logMsg += `[${timestamp}] Error: ${error.message}\n`;
-            console.error('Location task error:', error);
-            await AsyncStorage.setItem('debugLog', debugLog + logMsg);
             return;
         }
 
         if (!data) {
-            logMsg += `[${timestamp}] No data received\n`;
-            await AsyncStorage.setItem('debugLog', debugLog + logMsg);
             return;
         }
 
         const { locations } = data as any;
-        logMsg += `[${timestamp}] Locations array length: ${locations?.length || 0}\n`;
 
         if (!locations || locations.length === 0) {
-            logMsg += `[${timestamp}] Locations array is empty\n`;
-            await AsyncStorage.setItem('debugLog', debugLog + logMsg);
             return;
         }
 
         const location = locations[0];
-        logMsg += `[${timestamp}] Coords: ${location.coords.latitude.toFixed(6)}, ${location.coords.longitude.toFixed(6)}\n`;
-        logMsg += `[${timestamp}] Accuracy: ${location.coords.accuracy?.toFixed(1)}m, Speed: ${location.coords.speed?.toFixed(2)}m/s\n`;
 
         // Check if on iOS and accuracy is poor
         if (Platform.OS === 'ios' && location.coords.accuracy > 100) {
-            logMsg += `[${timestamp}] iOS low precision (${location.coords.accuracy}m) - ignoring\n`;
-            await AsyncStorage.setItem('debugLog', debugLog + logMsg);
-
             await Notifications.scheduleNotificationAsync({
                 identifier: 'low-precision-warning',
                 content: {
@@ -113,7 +92,6 @@ TaskManager.defineTask(locationTask, async ({ data, error }) => {
 
         if (prevLocationStr) {
             const prevLocation = JSON.parse(prevLocationStr);
-            logMsg += `[${timestamp}] 📌 Previous: ${prevLocation.latitude.toFixed(6)}, ${prevLocation.longitude.toFixed(6)}\n`;
 
             const distance = calculateDistance(
                 prevLocation.latitude,
@@ -123,21 +101,15 @@ TaskManager.defineTask(locationTask, async ({ data, error }) => {
             );
 
             const speed = location.coords.speed || 0;
-            logMsg += `[${timestamp}] Distance: ${distance.toFixed(1)}m, Speed: ${speed.toFixed(2)}m/s (ignoring speed)\n`;
 
             // Only use distance for movement detection
             actuallyMoved = distance > MOVEMENT_THRESHOLD;
 
             if (actuallyMoved) {
-                logMsg += `[${timestamp}] REAL MOVEMENT detected (moved ${distance.toFixed(1)}m)\n`;
-
                 eventBus.emit('resetCountdown');
-            } else {
-                logMsg += `[${timestamp}] GPS drift (${distance.toFixed(1)}m < ${MOVEMENT_THRESHOLD}m) - ignoring\n`;
             }
         } else {
             actuallyMoved = true;
-            logMsg += `[${timestamp}] First location - setting baseline\n`;
         }
 
         if (actuallyMoved) {
@@ -146,12 +118,8 @@ TaskManager.defineTask(locationTask, async ({ data, error }) => {
                 latitude: location.coords.latitude,
                 longitude: location.coords.longitude,
             }));
-            logMsg += `[${timestamp}] Saved new position\n`;
-
             await Notifications.dismissNotificationAsync('low-precision-warning');
         }
-
-        await AsyncStorage.setItem('debugLog', debugLog + logMsg);
 
     } catch (err) {
         const errorLog = await AsyncStorage.getItem('debugLog') || '';
@@ -187,7 +155,6 @@ export const stopInactivityTracking = async () => {
     const isRunning = await Location.hasStartedLocationUpdatesAsync(locationTask);
 
     if (isRunning) {
-        console.log('Task is running. Stopping background location...');
         await Location.stopLocationUpdatesAsync(locationTask);
 
         // Clear stored locations so next session starts fresh

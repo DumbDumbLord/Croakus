@@ -27,7 +27,6 @@ export const useInactivityTracker = () => {
     const fgResponse = await Location.requestForegroundPermissionsAsync();
 
     if (fgResponse.status !== 'granted') {
-      console.log('Foreground permission denied');
       Alert.alert(
         'Permission Required',
         'This app needs location access to function. Please enable it in settings.',
@@ -41,7 +40,6 @@ export const useInactivityTracker = () => {
 
     // Check if we have precise accuracy for Android
     if (Platform.OS === 'android' && fgResponse.android?.accuracy !== 'fine') {
-    console.log('Precise location denied on Android');
     Alert.alert(
       'Precise Location Required',
       'This feature needs precise location to detect movement accurately. Please enable "Precise Location" in your app settings.',
@@ -58,7 +56,6 @@ export const useInactivityTracker = () => {
       await Location.requestBackgroundPermissionsAsync();
     
     if (backgroundStatus !== 'granted') {
-      console.log('Background permission denied');
       Alert.alert(
         'Background Location Required',
         'This app needs to access your location in the background to function correctly. Please enable "Allow all the time" in settings.',
@@ -75,7 +72,6 @@ export const useInactivityTracker = () => {
       await Notifications.requestPermissionsAsync();
     
     if (notificationStatus !== 'granted') {
-      console.log('Notification permission denied');
       return false;
     }
 
@@ -96,9 +92,6 @@ export const useInactivityTracker = () => {
       // Starts checking for inactivity, and when inactivity is detected, send a notification
       // If lastNotification is true, send one last notification and stop location tracking until user reopens app
       checkIntervalRef.current = startInactivityChecker(async () => {
-                // DEBUG
-        console.log('User is inactive! Sending notification...');
-        // DEBUG END
 
         // Sends the move reminder notification
         await Notifications.scheduleNotificationAsync({
@@ -117,7 +110,6 @@ export const useInactivityTracker = () => {
 
   // Ends movement tracking
   const disableTracking = async () => {
-    console.log("disabling tracking")
     await stopInactivityTracking();
     
     // Stops the timer and clears the ref
