@@ -31,30 +31,6 @@ const RootLayout = (props: Props) => {
         );
     }
 
-    const [authReady, setAuthReady] = useState(false);
-
-    useEffect(() => {
-        // Wait for auth to initialize before showing app
-        getUidAsync()
-            .then(() => {
-                setAuthReady(true);
-            })
-            .catch(err => {
-                console.error("Failed to initialize auth:", err);
-                setAuthReady(true); // Show app anyway on error
-            });
-    }, []);
-
-    if (!authReady) {
-        return (
-            <SafeAreaProvider>
-                <View style={styles.loadingContainer}>
-                    <ActivityIndicator size="large" color="#55A369" />
-                </View>
-            </SafeAreaProvider>
-        );
-    }
-
     return (
         <SafeAreaProvider>
             <CountdownProvider>
