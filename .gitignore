@@ -46,3 +46,6 @@ yarn-error.*
 
 #vscode
 .vscode/
+
+# Cocoapods
+Pods/
