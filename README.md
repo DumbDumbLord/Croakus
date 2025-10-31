@@ -114,18 +114,58 @@ EXPO_PUBLIC_GOOGLE_MAPS_API_KEY=your_api_key_here
 
 ### Step 4: Run the Application
 
-Start the Expo development server:
-
+Start the dev server with dev build (motion sensor is not available with Expo)
 ```bash
-npx expo start
+# Android
+npm run android
+
+# iOS
+npm run ios
 ```
 
-This will open the Expo DevTools in the terminal. Choose platform:
+If the iOS build error with error code 65:
+```bash
+cd ios
+rm -rf Pods Podfile.lock
+cd ..
+rm -rf node_modules
+npm cache clean —force
+npm install
+cd ios
+pod install —repo-update
+```
 
-- Press **`a`** - Open in Android emulator (requires Android Studio)
-- Press **`i`** - Open in iOS simulator (requires Xcode on macOS)
-- Press **`w`** - Open in web browser
-- Scan QR code with **Expo Go** app (iOS/Android) for physical device testing
+If the iOS build error due to Google Maps dependency:
+- Install dependency
+```bash
+cd ios
+rm -rf Pods Podfile.lock
+cd ..
+rm -rf node_modules
+npm cache clean —force
+npm install
+cd ios
+pod install —repo-update
+```
+- Link AirGoogleMaps in Xcode
+  - Open the project in Xcode (ios/croakus.xcworkspace)
+  - In the Project Navigator, drag the AirGoogleMaps and AirMpas folder into the croakus if it’s missing
+  ```swift
+  node_modules/react-native-maps/lib/ios/AirGoogleMaps
+  node_modules/react-native-maps/lib/ios/AirMaps
+  ```
+  - In the Project Navigator'r root croakus, add this key-value pair to the Build Settings > Preprocessor Macros
+  ```swift
+  HAVE_GOOGLE_MAPS=1
+  ```
+  - Rebuild native iOS project 
+  ```bash
+  npx expo prebuild
+  cd ios
+  pod install
+  cd ..
+  npx expo run:ios
+  ```
 
 ### Step 5: Verify Installation
 

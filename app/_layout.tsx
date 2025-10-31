@@ -2,9 +2,9 @@ import { Stack } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { View, ActivityIndicator, StyleSheet } from "react-native";
+import * as Notifications from 'expo-notifications';
+import { CountdownProvider } from "../context/CountdownContext";
 import { getUidAsync } from "../src/services/coins";
-
-type Props = {};
 
 const RootLayout = (props: Props) => {
     const [authReady, setAuthReady] = useState(false);
@@ -33,37 +33,39 @@ const RootLayout = (props: Props) => {
 
     return (
         <SafeAreaProvider>
-            <Stack
-                screenOptions={{
-                    headerShown: false,
-                    animation: "none"
-                }}
-            >
-                <Stack.Screen
-                    name="index"
-                    options={{
-                        title: "Home",
+            <CountdownProvider>
+                <Stack
+                    screenOptions={{
+                        headerShown: false,
+                        animation: "none"
                     }}
-                />
-                <Stack.Screen
-                    name="(focus)"
-                    options={{
-                        title: "Focus Menu",
-                    }}
-                />
-                <Stack.Screen
-                    name="(break)"
-                    options={{
-                        title: "Break",
-                    }}
-                />
-                <Stack.Screen
-                    name="(planner)"
-                    options={{
-                        title: "Planner",
-                    }}
-                />
-            </Stack>
+                >
+                    <Stack.Screen
+                        name="index"
+                        options={{
+                            title: "Home",
+                        }}
+                    />
+                    <Stack.Screen
+                        name="(focus)"
+                        options={{
+                            title: "Focus Menu",
+                        }}
+                    />
+                    <Stack.Screen
+                        name="(break)"
+                        options={{
+                            title: "Break",
+                        }}
+                    />
+                    <Stack.Screen
+                        name="(planner)"
+                        options={{
+                            title: "Planner",
+                        }}
+                    />
+                </Stack>
+            </CountdownProvider>
         </SafeAreaProvider>
     );
 };

@@ -1,25 +1,29 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View, AppState } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View, AppState, Alert } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import useCountdown from "../../components/CountdownTimer";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { AnimatedSprite, AnimatedSpriteType, getFrames } from "@darrench3140/react-native-sprite-sheet";
 import { addCoins } from "../../src/services/coins";
+import { useCountdownController } from "../../context/CountdownContext";
 import { addMinutesFocused } from "../../src/services/userStats";
 import { formatTime } from "../../utils/timer";
 import { scheduleFocusReminder, cancelFocusReminder, cancelAllNotifications, requestNotificationPermissions } from "../../src/services/focusNotifications";
 
 type Props = {};
 
-const BREAK_INTERVAL = 50;          // 50 minutes
-const BREAK_DURATION = 15 * 60;     // 15 minutes break
+const BREAK_INTERVAL = 30;          // Break every 30 minutes
+const BREAK_DURATION = 5 * 60;     // 5 minutes break
 
 function FocusTimer(props: Props) {
     const params = useLocalSearchParams();
     const router = useRouter();
     const animatedRef = useRef<AnimatedSpriteType>(null);
+    const { resetSignal } = useCountdownController();
 
-    const initialSeconds: number = params.seconds ? parseInt(params.seconds as string) : 0;
+    const [initialSeconds] = useState(
+        params.seconds ? parseInt(params.seconds as string) : 0
+    );
     const reminderToggle: boolean = params.reminderToggle === "true";
 
     const secondsLeft = useCountdown(initialSeconds);
@@ -29,19 +33,22 @@ function FocusTimer(props: Props) {
     const rewardedOnceRef = useRef(false);
 
     const lastBreakMinuteRef = useRef<number>(-1);
+    const breakTimerRef = useRef<number>(secondsLeft)
+    const breaksLeft = Number.isFinite(parseInt(params.breaksLeft as string))
+        ? Math.floor(parseInt(params.breaksLeft as string))
+        : Math.floor(initialSeconds / (30 * 60));
+    useEffect(() => {
+        breakTimerRef.current = secondsLeft
+    }, [resetSignal])
+
     const notificationIdRef = useRef<string | null>(null);
 
     // Request notification permissions on mount
     useEffect(() => {
-        requestNotificationPermissions().then(granted => {
-            if (granted) {
-                console.log('Notification permissions granted');
-            } else {
-                console.log('Notification permissions denied');
-            }
-        });
+        requestNotificationPermissions()
     }, []);
 
+    // Checks when timer ends and rewards user when focus ends
     useEffect(() => {
         if (secondsLeft === 0 && initialSeconds > 0 && !rewardedOnceRef.current) {
             rewardedOnceRef.current = true;
@@ -75,21 +82,22 @@ function FocusTimer(props: Props) {
         }
     }, [secondsLeft, initialSeconds]);
 
+    // When break timer ends, reroute to break page
     useEffect(() => {
         if (!reminderToggle) return;
         if (initialSeconds <= 0) return;
         if (secondsLeft <= 0) return;
 
-        const elapsedSeconds = initialSeconds - secondsLeft;
+        const elapsedSeconds = breakTimerRef.current - secondsLeft;
         const minutesElapsed = Math.floor(elapsedSeconds / 60);
 
         if (
             minutesElapsed > 0 &&
             minutesElapsed % BREAK_INTERVAL === 0 &&
-            minutesElapsed !== lastBreakMinuteRef.current
+            minutesElapsed !== lastBreakMinuteRef.current &&
+            breaksLeft > 0
         ) {
             lastBreakMinuteRef.current = minutesElapsed;
-
             router.replace({
                 pathname: "/reminder",
                 params: {
@@ -102,6 +110,7 @@ function FocusTimer(props: Props) {
         }
     }, [secondsLeft, reminderToggle, initialSeconds, router]);
 
+    // Send notification to user if they leave the app while in a focus session
     useEffect(() => {
         if (secondsLeft <= 0 || initialSeconds <= 0) {
             return;
@@ -133,6 +142,40 @@ function FocusTimer(props: Props) {
         }
     }, [secondsLeft]);
 
+    // When stop focusing button is pressed, confirm if the user wants to end the session
+    const handleButtonPress = () => {
+        if (secondsLeft > 0) {
+            Alert.alert(
+                "Stop Focusing",
+                `Are you sure you want to stop focusing? \n${breaksLeft > 0 ? "You will lose one of your breaks!" : "You will lose all of your rewards!"}`,
+                [
+                    { text: "Cancel", style: "cancel" },
+                    {
+                        text: "OK", onPress: () => {
+                            {
+                                breaksLeft > 0 ?
+                                    router.replace({
+                                        pathname: "focusFailed",
+                                        params: {
+                                            seconds: String(secondsLeft),
+                                            reminderToggle: String(reminderToggle),
+                                            breaksLeft: breaksLeft - 1
+                                        },
+                                    }) :
+                                    router.replace({
+                                        pathname: "/",
+                                    })
+
+                            }
+                        },
+                    }
+                ]
+            );
+        } else {
+            router.replace({ pathname: "/" });
+        }
+    }
+
     return (
         <LinearGradient
             colors={["#55A369", "#659A48"]}
@@ -140,10 +183,21 @@ function FocusTimer(props: Props) {
             end={{ x: 1, y: 1 }}
             style={styles.centreCanvas}
         >
+            {/* Main countdown text including break timer, no. of breaks left */}
             <View style={styles.countdownContainer}>
                 {secondsLeft > 0 ? (
                     <View>
                         <Text style={styles.countdownDigits}>{formatTime(secondsLeft)}</Text>
+                        {
+                            reminderToggle &&
+                            <View>
+                                {
+                                    breaksLeft > 0 &&
+                                    <Text style={styles.focusSubtext}>{`Next Break Timer: ${formatTime(breakTimerRef.current - BREAK_INTERVAL * 60)}`}</Text>
+                                }
+                                <Text style={styles.focusSubtext}>{`Breaks left: ${breaksLeft}`}</Text>
+                            </View>
+                        }
                         <Text style={styles.timerText}>Shh… In the pond of focus</Text>
                     </View>
                 ) : (
@@ -151,6 +205,7 @@ function FocusTimer(props: Props) {
                 )}
             </View>
 
+            {/* Main frog mascot */}
             <View style={styles.imageContainer}>
                 {secondsLeft > 0 ? (
                     <AnimatedSprite
@@ -181,27 +236,17 @@ function FocusTimer(props: Props) {
                 )}
             </View>
 
+            {/* Stop focusing/Finish focusing button */}
             <View style={styles.stopFocusContainer}>
                 <Pressable
                     style={styles.button}
-                    onPress={() => {
-                        if (secondsLeft > 0) {
-                            router.replace({
-                                pathname: "focusFailed",
-                                params: {
-                                    seconds: String(secondsLeft),
-                                    reminderToggle: String(reminderToggle),
-                                },
-                            });
-                        } else {
-                            router.replace({ pathname: "/" });
-                        }
-                    }}
+                    onPress={handleButtonPress}
                 >
                     <Text style={styles.stopFocusText}>{secondsLeft > 0 ? "Stop Focusing" : "Home"}</Text>
                 </Pressable>
             </View>
 
+            {/* Focus session rewards popup */}
             <Modal
                 animationType="fade"
                 transparent
@@ -228,7 +273,11 @@ function FocusTimer(props: Props) {
                                 router.replace({ pathname: "/" });
                             }}
                         >
-                            <Text style={styles.confirmText}>Collect Coins</Text>
+                            {rewardCoins > 0 ? (
+                                <Text style={styles.confirmText}>Collect Coins</Text>
+                            ) : (
+                                <Text style={styles.confirmText}>Return to Home</Text>
+                            )}
                         </Pressable>
                     </View>
                 </View>
@@ -279,6 +328,14 @@ const styles = StyleSheet.create({
     },
     countdownDigits: {
         fontSize: 60,
+        color: "white",
+        fontWeight: "bold",
+        justifyContent: "center",
+        textAlign: "center",
+        alignItems: "center",
+    },
+    focusSubtext: {
+        fontSize: 17,
         color: "white",
         fontWeight: "bold",
         justifyContent: "center",

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, TouchableOpacity, View, Image } from "react-native";
+import { Pressable, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { LinearGradient } from 'expo-linear-gradient';
 
@@ -28,9 +28,11 @@ const focusMenu = (props: Props) => {
 				>
 					<View style={styles.centeredView}>
 						<View style={styles.popup}>
+							{/* Main text */}
 							<Text style={styles.popupTitle}>Set a Timer</Text>
 							<Text style={styles.popupText}>I'll keep swimming beside you</Text>
 
+							{/* Option picking */}
 							<View style={styles.durationArea}>
 								<LinearGradient
 									colors={["#CBDBC2", "#99B78899"]}
@@ -77,11 +79,20 @@ const focusMenu = (props: Props) => {
 								</LinearGradient>
 							</View>
 
-							<Pressable style={styles.button} onPress={() => {
-								router.replace({ pathname: "focusTimer", params: { seconds: (hours * 3600) + (minutes * 60), reminderToggle: String(reminderToggle) } });
-							}}>
-								<Text style={styles.startText}>Start</Text>
-							</Pressable>
+							{/* Start button */}
+							<View>
+								{
+									hours != 0 || minutes != 0 ? (<Pressable style={styles.button} onPress={() => {
+										router.replace({ pathname: "focusTimer", params: { seconds: (hours * 3600) + (minutes * 60), reminderToggle: String(reminderToggle) } });
+									}}>
+										<Text style={styles.startTextValid}>Start</Text>
+									</Pressable>) :
+										(
+											<View style={styles.invalidButton}>
+												<Text style={styles.startTextInvalid}>Start</Text>
+											</View>
+										)
+								}</View>
 						</View>
 					</View>
 				</LinearGradient>
@@ -119,9 +130,23 @@ const styles = StyleSheet.create(
 			elevation: 2,
 			backgroundColor: 'rgba(201, 215, 197, 1)',
 		},
-
-		startText: {
+		invalidButton: {
+			borderRadius: 40,
+			borderWidth: 2,
+			borderColor: "#747e74ff",
+			padding: 10,
+			elevation: 2,
+			backgroundColor: 'rgba(201, 215, 197, 1)',
+		},
+		startTextValid: {
 			color: '#3E893E',
+			fontWeight: 'bold',
+			textAlign: 'center',
+			fontSize: 20,
+			paddingHorizontal: "15%"
+		},
+		startTextInvalid: {
+			color: '#747e74ff',
 			fontWeight: 'bold',
 			textAlign: 'center',
 			fontSize: 20,

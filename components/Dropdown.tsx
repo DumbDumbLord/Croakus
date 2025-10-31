@@ -18,24 +18,26 @@ type PillDropdownProps<T> = {
 export const PillDropdown = <T extends string | number>({ selectedValue, onValueChange, options }: PillDropdownProps<T>) => {
     const [isOpen, setIsOpen] = useState(false);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, width: 0 });
-    const pillRef = useRef<TouchableOpacityProps | null>(null);
+    const pillRef = useRef<React.ElementRef<typeof TouchableOpacity> | null>(null);
 
     const toggleDropdown = () => {
         if (isOpen) {
             setIsOpen(false);
         } else {
             // The 'current' property can be null, so we check for it
-            pillRef.current?.measure((fx, fy, width, height, px, py) => {
+            pillRef.current?.measure((_: number, __: number, width: number, height: number, pageX: number, pageY: number) => {
                 setDropdownPosition({
-                    top: py + height + 5,
-                    left: px,
-                    width: width,
+                    top: pageY + height + 5,
+                    left: pageX,
+                    width,
                 });
                 setIsOpen(true);
             });
+
         }
     };
 
+    // When an option is selected
     const handleSelect = (value: T) => {
         onValueChange(value);
         setIsOpen(false);
@@ -43,7 +45,7 @@ export const PillDropdown = <T extends string | number>({ selectedValue, onValue
 
     return (
         <>
-            {/* 1. The Pill Button */}
+            {/* Pill button */}
             <TouchableOpacity
                 ref={pillRef}
                 style={styles.pillButton}
@@ -53,7 +55,7 @@ export const PillDropdown = <T extends string | number>({ selectedValue, onValue
                 <Text style={styles.arrow}>▼</Text>
             </TouchableOpacity>
 
-            {/* 2. The Modal for the Dropdown List */}
+            {/* Modal for dropdown for options */}
             <Modal
                 visible={isOpen}
                 transparent={true}
@@ -64,7 +66,6 @@ export const PillDropdown = <T extends string | number>({ selectedValue, onValue
                     activeOpacity={1}
                     onPressOut={() => setIsOpen(false)}
                 >
-                    {/* Apply the dynamic position and width here */}
                     <View
                         style={[
                             styles.dropdownContainer,

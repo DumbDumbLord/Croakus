@@ -10,6 +10,7 @@ import { subscribeUserStats, type UserStats } from "../src/services/userStats";
 import { db } from "../config/firebase";
 import { doc, collection, query, where, onSnapshot } from "firebase/firestore";
 import { getUid } from "../src/services/coins";
+import { useInactivityTracker } from "../hooks/useInactivityTracker";
 
 type Props = {};
 
@@ -41,6 +42,18 @@ const index = (props: Props) => {
 	const [equippedHatId, setEquippedHatId] = useState<string | null>(null);
 	const [equippedShoesId, setEquippedShoesId] = useState<string | null>(null);
 	const uid = useMemo(() => getUid(), []);
+
+	const { enableTracking, disableTracking } = useInactivityTracker();
+
+	useEffect(() => {
+		// Start tracking when the component mounts
+		enableTracking();
+
+		// Cleanup tracking
+		return () => {
+			disableTracking();
+		};
+	}, []);
 
 	useEffect(() => {
 		const unsubscribe = subscribeUserStats((stats) => {
@@ -125,14 +138,14 @@ const index = (props: Props) => {
 							<Text style={styles.statistic}>
 								{
 									userStats.minutesFocused > 0 ?
-										"focused for "+userStats.minutesFocused+" splashy minutes" :
+										"focused for " + userStats.minutesFocused + " splashy minutes" :
 										"haven't focused yet"
 								}
 							</Text>
 							<Text style={styles.statistic}>
 								{
 									userStats.tasksCompleted > 0 ?
-										"completed "+userStats.tasksCompleted+" splattering tasks" :
+										"completed " + userStats.tasksCompleted + " splattering tasks" :
 										"haven't completed any tasks yet."
 								}
 							</Text>

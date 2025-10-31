@@ -1,4 +1,4 @@
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import React, { useRef } from 'react'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Header from '../../components/Header';
@@ -26,11 +26,14 @@ const focusFailed = (props: Props) => {
                     end={{ x: 1, y: 1 }}
                     style={styles.centreCanvas}
                 >
+
+                    {/* Title */}
                     <View style={styles.titleContainer}>
                         <Text style={styles.titleText}>You hopped away..! </Text>
                         <Text style={styles.subtitleText}>Come back, I'm lonely</Text>
                     </View>
 
+                    {/* Frog animation */}
                     <View style={styles.imageContainer}>
                         <AnimatedSprite
                             ref={animatedRef}
@@ -48,9 +51,10 @@ const focusFailed = (props: Props) => {
                         />
                     </View>
 
+                    {/* Return button */}
                     <View style={styles.returnFocusContainer}>
                         <Pressable style={styles.button} onPress={() => {
-                            router.replace({ pathname: "focusTimer", params: { seconds: secondsLeft, reminderToggle: String(reminderToggle) } })
+                            router.replace({ pathname: "focusTimer", params: { seconds: secondsLeft, reminderToggle: String(reminderToggle), breaksLeft: params.breaksLeft } })
                         }}>
                             <Text style={styles.returnFocusText}>Back to Focus</Text>
                         </Pressable>
