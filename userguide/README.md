@@ -2,7 +2,7 @@
 
 Welcome to **Croakus** — a friendly frog that helps you plan tasks, focus, and take healthy breaks. This guide walks you through the minimum value path to get productive in minutes.
 
-> Work Flow: **Create a task → Start a focus session → Take a break → Earn coins → Spend in shop**
+> Work Flow: **Create a task → Start a focus session → Take a break → Finish a focus session → Earn coins → Spend in shop**
 
 ---
 
@@ -10,11 +10,24 @@ Welcome to **Croakus** — a friendly frog that helps you plan tasks, focus, and
 
 1. Install the app following the main README (`npx expo start`).
 2. Open on Android/iOS simulator or Web.
-3. When prompted, allow location (Break page needs this).
+3. When prompted, allow location and notification (Break and Focus page needs this).
 
 ---
 
-## 2) Plan — add today’s tasks
+## 2) Home — overview & statistics
+
+1. Open the app to the Home page to see a quick summary of your progress:
+   - Focused hours — cumulative focused time displayed as minutes.
+   - Tasks done — number of tasks completed and number of task for the current day shown as a progress bar.
+2. Frog avatar customised from the Shop Page is reflected on the Home Page.
+
+> _Screenshots:_
+>
+> ![home-stats](images/home-page.png)
+
+---
+
+## 3) Plan — add today’s tasks
 
 1. Tap Plan from Home (or the top header).
 2. Pick a date in the calendar.
@@ -34,12 +47,13 @@ Welcome to **Croakus** — a friendly frog that helps you plan tasks, focus, and
 
 ---
 
-## 3) Focus — stay on track (earn coins)
+## 4) Focus — stay on track (earn coins)
 
 1. Go to Focus.
 2. Choose a session length and press Start.
 3. Keep the app in focus; periodic break reminders appear for long sessions.
 4. When you focus for 2 minutes, you earn 5 coins automatically.
+5. If you leave the app to open another app in between focus session, you will receive a notification to prompt you to go back in focus.
 
 > _Screenshots:_
 > 
@@ -53,9 +67,9 @@ Welcome to **Croakus** — a friendly frog that helps you plan tasks, focus, and
 
 ---
 
-## 4) Break — quick recovery
+## 5) Break — quick recovery
 
-1. Open Break for curated options:
+1. Open Break (or automatically every 30 minutes from Focus page) for curated options:
    - Walk — shows a route from your current location.
    - Music — calming sound suggestions (player scaffolded).
    - Cafés — nearby café recommendations with distance/ratings.
@@ -67,9 +81,21 @@ Welcome to **Croakus** — a friendly frog that helps you plan tasks, focus, and
 > ![break-map-route](images/break-map-route.jpg)
 > ![break-cafes](images/break-cafes.jpg)
 
+--- 
+
+## 6) Music — calming audio (in Break)
+
+1. In Home Page or Break Page tap Music to browse prelisted sounds.
+2. Select a track and to start audio playback.
+3. Use on-screen controls: Play / Pause, Skip / Previous.
+
+> _Screenshots:_
+>
+> ![music-player](images/music-player.png)
+
 ---
 
-## 5) Shop — treat your frog
+## 7) Shop — treat your frog
 
 1. Open Shop.
 2. Browse hats, shoes, and accessories.
@@ -87,7 +113,7 @@ Welcome to **Croakus** — a friendly frog that helps you plan tasks, focus, and
 
 ---
 
-## 6) FAQ
+## 8) FAQ
 
 - **Why don’t I see my coins?**  
   Make sure you completed a focus session; the header shows your balance via a realtime Firestore listener. Check connectivity.
@@ -97,16 +123,3 @@ Welcome to **Croakus** — a friendly frog that helps you plan tasks, focus, and
 
 - **Where are my tasks saved?**  
   In Firestore under the `tasks` collection. Each task has `title`, `date`, `startTime`, `endTime`, `done`.
-
----
-
-## 7) Report a Problem
-
-When reporting, include:
-- What you tried, what you expected, what happened
-- Platform (Android/iOS/Web), OS version, and a screenshot
-- Relevant logs from the Metro console
-
----
-
-Happy focusing!
